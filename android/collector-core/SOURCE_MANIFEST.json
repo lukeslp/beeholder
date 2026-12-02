@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "upstream": {
+    "name": "Release the Bee",
+    "url": "https://github.com/pablo-collantes/Release-the-Bee",
+    "commit": "2cf054485c2b59e735cf82bb79ca6b54ee65047a",
+    "license": "MIT, Copyright (c) 2026 Pablo Collantes"
+  },
+  "adaptation": "FreeBee v10 patch at ec4343f; further narrowed and adapted for owned Beeholder shell",
+  "files": [
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/AudioDecryptor.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/AudioDecryptor.kt",
+      "v10_sha256": "185442c2b6005dbc11fe9a2345d68bd69012e325cabdda964e24c4835a6983cd",
+      "bytes": 2136
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgements.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgements.kt",
+      "v10_sha256": "2acec64b2f5d5c7c7c5351ded7f3f028214a7838d1fa9f490c99416b6fdaf7b4",
+      "bytes": 658
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/Hex.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/Hex.kt",
+      "v10_sha256": "99e91e3e7705335f129074425486b12e3bfb437ea1bf8796996c65d6039077d0",
+      "bytes": 309
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbKey.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbKey.kt",
+      "v10_sha256": "145ff2aa3fe6fae955020fa032fbe4590e479165adc60dcb8be235743234d36c",
+      "bytes": 6600
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbLink.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbLink.kt",
+      "v10_sha256": "96ff4e593ea22cd337e76dbd204b247bcc3db8a5b9eac264c79e57ee44fff827",
+      "bytes": 44051
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbProtocol.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbProtocol.kt",
+      "v10_sha256": "2d4744e249c5e6495328a1db2d884c29744f263ec604d72738e5360a21511f2b",
+      "bytes": 4778
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/SealToken.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/SealToken.kt",
+      "v10_sha256": "450b1cc02a48a7751eb550dca10fbccb3993812ba62cfc40307badc3de514165",
+      "bytes": 2587
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcks.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcks.kt",
+      "v10_sha256": "06fd3bb7c25cde976a2df1cfd004f30ec86a772ea8c3ed30815376ea1853edc0",
+      "bytes": 1104
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/AppStatus.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/AppStatus.kt",
+      "v10_sha256": "d8e17e00b2e45db3d29c5f03b1848b07cff34c2b2868a2042fda1bb9f697ff20",
+      "bytes": 3632
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/BootReceiver.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/BootReceiver.kt",
+      "v10_sha256": "8a99c2b7bee896e4f33fcdb88dd81364f0a9f67e82376c87a5c294aedbf5b897",
+      "bytes": 775
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidence.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidence.kt",
+      "v10_sha256": "67e2ea902d48c02db6161de61d46eeb78862595bacf92256916283d3cd008d5f",
+      "bytes": 3187
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/Haptics.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/Haptics.kt",
+      "v10_sha256": "dba09982ea465144d85fab356d7bc8dfde457243ac5072f7fbe41a23e0872233",
+      "bytes": 990
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycle.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycle.kt",
+      "v10_sha256": "b56c58bd277def8c02a3851d4af97778c89c235dbbaa465237061f61c398ffac",
+      "bytes": 6774
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/Recorder.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/Recorder.kt",
+      "v10_sha256": "925ef9050597e0eeb66487f3a5c27a49f6099e639da7e147ab5c9e8b03349eb4",
+      "bytes": 10581
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/RtbService.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/service/RtbService.kt",
+      "v10_sha256": "309c020f0543ab8b77fc499fe5b5e484af36468006056a194bd0a649de49e312",
+      "bytes": 40384
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AndroidOutbox.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AndroidOutbox.kt",
+      "v10_sha256": "5f3432957f11e7306a376ca9087dced43120cf6dcddb1745ad6150b29aa9cd5f",
+      "bytes": 1391
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AudioSink.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AudioSink.kt",
+      "v10_sha256": "80490ccf16bf2ed2a50353eb87f3580557e3b4fd6079b4ac3a9eb221b2c9da80",
+      "bytes": 1627
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutbox.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutbox.kt",
+      "v10_sha256": "9b49328d5fb1403802eedd0af8b45dd933fb15ac16b811c151bb5fb0dbd311f0",
+      "bytes": 20488
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSink.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSink.kt",
+      "v10_sha256": "43682cb1e86dafd02c88aa2659e99ab203066ee0c5d00f6ad69edf6d950526ca",
+      "bytes": 13760
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchive.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchive.kt",
+      "v10_sha256": "8583b74de2b75a5ca68bbac2b562896afd62500dcb93523f4c429e98f25c1db8",
+      "bytes": 6353
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/StreamProtocol.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/StreamProtocol.kt",
+      "v10_sha256": "b703d213412ea850990b369cf7882611e1e93e39434588eee035ce99ba0f7d0e",
+      "bytes": 3216
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedaction.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedaction.kt",
+      "v10_sha256": "965ab59d6a19429b3578e57df14d6271708d3a431022de133c920c57755d7dc2",
+      "bytes": 636
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/SecretStore.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/store/SecretStore.kt",
+      "v10_sha256": "0e5e19833eb1be65e86d44336682e51f6182e35f66b43948e6c2a33b90238fea",
+      "bytes": 4384
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/Settings.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/store/Settings.kt",
+      "v10_sha256": "3b3f3d2ad20939847efa6692b9e239e15d9e1c2f7df3dcc00712b4cec03b38c2",
+      "bytes": 5346
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeAdtsFramer.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeAdtsFramer.kt",
+      "v10_sha256": "f54c053ab3e171ab923356c954ddbe000d20e32e50447222c3220f83665d1c0c",
+      "bytes": 2585
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeDecoder.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeDecoder.kt",
+      "v10_sha256": "de65c163d7c8ebb7e60c6cb80f24ae090cb99cf76112c5e6d975ad5f236c9b4d",
+      "bytes": 3478
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeDetector.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeDetector.kt",
+      "v10_sha256": "7cf71d5c144a45341fe9f868ae57cfe94633aa96e83d328b29214f7055b7764b",
+      "bytes": 4394
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeGate.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeGate.kt",
+      "v10_sha256": "98e09b49db24f0e67b97e35a0c951fc269ef79ddf2a29821954d67271645debb",
+      "bytes": 5421
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeModelReceipt.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakeModelReceipt.kt",
+      "v10_sha256": "8ad48d7086dc21c5e42ad8effd628a11bcfb0b9d95a582b8af6807cd14c482df",
+      "bytes": 2665
+    },
+    {
+      "source": "android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakePipeline.kt",
+      "target": "android/collector-core/src/main/kotlin/io/github/pablocollantes/releasethebee/wake/WakePipeline.kt",
+      "v10_sha256": "66adf554ab9c059151bfeacff43050df3839f429bb7d60391a9b0184d4ab4425",
+      "bytes": 4173
+    }
+  ],
+  "adapted_targets": [
+    "service/RtbService.kt: owned binder/events, notification launch intent, disabled wake activation and integration-owned retained source hooks",
+    "service/BootReceiver.kt: remove inherited reminders",
+    "wake/WakeDetector.kt: unavailable quality-gate adapter; no model/runtime"
+  ],
+  "excluded": [
+    "all inherited ui/ and data/ files",
+    "App.kt",
+    "ReminderAlarms.kt",
+    "FileSink.kt",
+    "NetworkSink.kt",
+    "TcpSink.kt",
+    "WebSocketSink.kt",
+    "owner-library HTTP API",
+    "debug setup bridge"
+  ],
+  "compatibility": {
+    "legacy_namespace": "io.github.pablocollantes.releasethebee",
+    "keystore_aliases": [
+      "rtb-secrets",
+      "freebee-outbox-v2"
+    ],
+    "storage": [
+      "settings",
+      "secrets",
+      "encrypted-outbox",
+      "encrypted-legacy-audio"
+    ],
+    "outbox": "Original v10 behavior copied exactly at foundation; owned retention integration documented and tested separately."
+  }
+}

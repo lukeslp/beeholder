@@ -1,0 +1,950 @@
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -13,2 +13,2 @@
+-        versionCode = 15
+-        versionName = "0.11.1-agent-dev"
++        versionCode = 17
++        versionName = "0.11.1-bee.2"
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -4,2 +4,2 @@
+-    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
+-    <application android:name=".GadgetApplication" android:label="Dick Tracy Watch" android:icon="@drawable/ic_gadget" android:allowBackup="false" android:appCategory="productivity" android:dataExtractionRules="@xml/backup_rules" android:usesCleartextTraffic="false" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
++    <queries><package android:name="io.github.pablocollantes.releasethebee" /><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
++    <application android:name=".GadgetApplication" android:label="Dick Tracy Watch" android:icon="@drawable/ic_gadget" android:allowBackup="false" android:appCategory="productivity" android:dataExtractionRules="@xml/backup_rules" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/Models.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/Models.kt
+--- a/android/app/src/main/java/com/lukesteuber/gadgetwatch/Models.kt
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/Models.kt
+@@ -38,0 +39 @@
++    val bee:BeeSaved=BeeSaved(),
+@@ -56,0 +58 @@
++    val bee:BeeScreen=BeeScreen(),
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/Station.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/Station.kt
+--- a/android/app/src/main/java/com/lukesteuber/gadgetwatch/Station.kt
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/Station.kt
+@@ -61,0 +62,2 @@
++    val bee = BeeBridge(scope,http,{saved},{block->change(block)},{block->mutable.update(block)},
++        { state.value.host?.let { "$it|${saved.config.watchId}" }.orEmpty() })
+@@ -87,0 +90 @@
++                bee.loaded()
+@@ -476 +479 @@
+-    fun deleteHistory() = launch { cancelNow("History deleted."); change { it.copy(turns=emptyList(),thread=UUID.randomUUID().toString()) };mutable.update { it.copy(handoff=null,status="History deleted. Provider settings kept.") } }
++    fun deleteHistory() = launch { cancelNow("History deleted."); change { it.copy(turns=emptyList(),thread=UUID.randomUUID().toString(),bee=it.bee.copy(bindings=emptyMap())) };bee.loaded();mutable.update { it.copy(handoff=null,status="History deleted. Provider settings kept.") } }
+@@ -477,0 +481,7 @@
++    /** A foreground gesture consumes only its still-current source handoff. */
++    fun reviewBeeSource(id:String,expectedUrl:String,launch:(String)->Boolean):Boolean {
++        if(state.value.handoff!=id || bee.reviewUrl(id)!=expectedUrl)return false
++        if(!launch(expectedUrl))return false
++        if(state.value.handoff==id)dismissHandoff()
++        return true
++    }
+@@ -694 +704 @@
+-        ++generation; resetProviderCheck(); retireOutgoing(); agents.close();scope.cancel(); link.close(); providers.close(); http.close();speech.close()
++        ++generation; resetProviderCheck(); retireOutgoing(); bee.close();agents.close();scope.cancel(); link.close(); providers.close(); http.close();speech.close()
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/MainActivity.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/MainActivity.kt
+--- a/android/app/src/main/java/com/lukesteuber/gadgetwatch/MainActivity.kt
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/MainActivity.kt
+@@ -32,0 +33,2 @@
++import androidx.compose.ui.platform.LocalUriHandler
++import androidx.compose.ui.platform.LocalContext
+@@ -54,0 +57,2 @@
++    val uriHandler=LocalUriHandler.current
++    val context=LocalContext.current
+@@ -108,0 +113,3 @@
++                        station.bee.reviewUrl(id)?.let { url ->
++                            OutlinedButton(onClick={station.reviewBeeSource(id,url) { current -> BeeReviewLaunch.open(current,AndroidBeeReviewLaunch(context,uriHandler::openUri)) }},modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)) { Text("Review Bee source") }
++                        }
+@@ -136 +143 @@
+-                            TurnCard(turn,station,speech,onEdit={station.resume(turn.thread);reading=null;draft=turn.question},onSettings={page="settings"})
++                            TurnCard(turn,station,speech,state.bee,station.bee.canBind(turn.id),onEdit={station.resume(turn.thread);reading=null;draft=turn.question},onSettings={page="settings"})
+@@ -189 +196 @@
+-@Composable private fun TurnCard(turn:Turn,station:Station,speech:SpeechState,onEdit:()->Unit,onSettings:()->Unit) {
++@Composable private fun TurnCard(turn:Turn,station:Station,speech:SpeechState,bee:BeeScreen,canBindBee:Boolean,onEdit:()->Unit,onSettings:()->Unit) {
+@@ -196,0 +204 @@
++            BeeSourceControls(turn,bee,station.bee,canBindBee)
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBinding.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBinding.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBinding.kt
+@@ -0,0 +1,123 @@
++package com.lukesteuber.gadgetwatch
++
++import java.net.URI
++import java.net.URLEncoder
++import java.security.MessageDigest
++import java.util.UUID
++import kotlinx.serialization.Serializable
++import kotlinx.serialization.json.*
++
++/** Only an explicitly imported read-only client grant belongs in this adapter. */
++@Serializable data class BeeGrantRef(val id: String, val baseUrl: String)
++@Serializable data class BeeBinding(
++    val turnId: String, val wire: String, val grantId: String,
++    val recordingId: String, val revision: String, val start: Double,
++    val request: String,
++)
++@Serializable data class BeeSaved(
++    val grant: BeeGrantRef? = null,
++    val bindings: Map<String, BeeBinding> = emptyMap(),
++)
++data class BeeQuote(
++    val key: String, val grantId: String, val recordingId: String,
++    val revision: String, val start: Double, val end: Double,
++    val title: String, val text: String,
++)
++data class BeeScreen(
++    val grant: BeeGrantRef? = null, val query: String = "",
++    val quotes: List<BeeQuote> = emptyList(), val busy: Boolean = false,
++    val message: String = "", val boundTurns: Set<String> = emptySet(),
++)
++class BeeImportedGrant(val reference: BeeGrantRef, val token: String) {
++    override fun toString() = "BeeImportedGrant(redacted)"
++}
++
++/** Pure typed binding policy. It never inspects a model answer or trusts its URLs. */
++object BeeBindingPolicy {
++    private val identity = Regex("[A-Za-z0-9_-]{1,80}")
++    private val recording = Regex("[A-Za-z0-9_-]{1,64}")
++    private val revision = Regex("[a-f0-9]{64}")
++    private val uuid4 = Regex("[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}")
++    private val json = Json { ignoreUnknownKeys = false }
++
++    fun origin(value: String): String {
++        require(value.length <= 2048 && value.none(Char::isISOControl)) { "Invalid Bee origin" }
++        val url = URI(value)
++        val host = url.host?.lowercase().orEmpty()
++        require(host.isNotBlank() && url.rawUserInfo == null && url.rawQuery == null && url.rawFragment == null &&
++            url.rawPath.orEmpty() in setOf("", "/") && url.port in -1..65535 && url.port != 0 &&
++            (url.scheme == "https" || url.scheme == "http" && host in setOf("127.0.0.1", "localhost"))) { "Invalid Bee origin" }
++        return URI(url.scheme, null, host, url.port, null, null, null).toASCIIString()
++    }
++
++    fun importGrant(raw: String): BeeImportedGrant {
++        require(raw.toByteArray().size in 1..16384) { "Invalid Bee grant file" }
++        val value = json.parseToJsonElement(raw).jsonObject
++        require(value.keys == setOf("id", "token", "base_url")) { "Choose a scoped Bee client file" }
++        fun field(name: String) = value[name]?.jsonPrimitive?.takeIf { it.isString }?.content
++            ?: error("Invalid Bee grant field")
++        val id = field("id"); val token = field("token")
++        require(identity.matches(id) && token.length in 32..256 && token.matches(Regex("[A-Za-z0-9_-]+"))) { "Invalid Bee grant" }
++        return BeeImportedGrant(BeeGrantRef(id, origin(field("base_url"))), token)
++    }
++
++    fun quotes(body: String, grant: BeeGrantRef): List<BeeQuote> {
++        require(body.toByteArray().size <= 128 * 1024) { "Bee reply exceeded its limit" }
++        val value = json.parseToJsonElement(body).jsonObject
++        require(value["scope"]?.jsonPrimitive?.content == grant.id) { "Bee grant identity did not match" }
++        val rows = value["quotes"]?.jsonArray ?: error("Invalid Bee quote reply")
++        require(rows.size <= 50) { "Too many Bee quotes" }
++        return rows.mapNotNull { element ->
++            val row = element.jsonObject
++            // Historical text remains readable on the host; a watch binding needs a verified audio clock.
++            if (row["timing_available"] != JsonPrimitive(true)) return@mapNotNull null
++            fun string(name: String) = row[name]?.jsonPrimitive?.takeIf { it.isString }?.content
++                ?: error("Invalid Bee quote field")
++            fun number(name: String): Double {
++                val number = row[name]?.jsonPrimitive?.takeUnless { it.isString }?.doubleOrNull
++                    ?: error("Invalid Bee source time")
++                require(number.isFinite() && number >= 0) { "Invalid Bee source time" }
++                return if (number == 0.0) 0.0 else number
++            }
++            val id = string("recording_id"); val rev = string("revision")
++            val start = number("start"); val end = number("end")
++            val text = string("text"); val title = string("title")
++            require(recording.matches(id) && revision.matches(rev) && start <= end &&
++                text.isNotBlank() && text.length <= 16000 && title.length <= 16000) { "Invalid Bee quote" }
++            val key = MessageDigest.getInstance("SHA-256").digest(
++                listOf(grant.id, id, rev, start.toString(), end.toString(), text).joinToString("\u0000").toByteArray()
++            ).joinToString("") { "%02x".format(it) }
++            BeeQuote(key, grant.id, id, rev, start, end, title.take(160), text)
++        }.distinctBy { it.key }
++    }
++
++    fun answerId(wire: String, peer: String): Int? {
++        if (peer.isBlank() || !wire.startsWith("$peer|")) return null
++        val suffix = wire.removePrefix("$peer|")
++        val id = suffix.toIntOrNull() ?: return null
++        return id.takeIf { it > 0 && suffix == it.toString() }
++    }
++
++    fun bind(turnId: String, state: String, wire: String, peer: String,
++             quote: BeeQuote, grant: BeeGrantRef, request: String = UUID.randomUUID().toString()): BeeBinding {
++        require(turnId.isNotBlank() && state == "ready" && answerId(wire, peer) != null) { "Choose a current watch reply" }
++        require(quote.grantId == grant.id && uuid4.matches(request)) { "Invalid Bee selection" }
++        return BeeBinding(turnId, wire, grant.id, quote.recordingId, quote.revision, quote.start, request)
++    }
++
++    fun reviewUrl(binding: BeeBinding, grant: BeeGrantRef, turnId: String,
++                  state: String, wire: String, peer: String): String {
++        require(binding.turnId == turnId && state == "ready" && binding.wire == wire &&
++            binding.grantId == grant.id && recording.matches(binding.recordingId) &&
++            revision.matches(binding.revision) && binding.start.isFinite() && binding.start >= 0 &&
++            uuid4.matches(binding.request)) { "Bee binding changed" }
++        val answer = answerId(wire, peer) ?: error("The watch destination changed")
++        val fields = linkedMapOf("recording" to binding.recordingId, "at" to binding.start.toString(),
++            "watch_review" to "1", "grant" to grant.id, "revision" to binding.revision,
++            "request" to binding.request, "watch_request" to answer.toString())
++        val fragment = fields.entries.joinToString("&") {
++            URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
++        }
++        return origin(grant.baseUrl) + "/freebee/#" + fragment
++    }
++}
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBridge.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBridge.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBridge.kt
+@@ -0,0 +1,139 @@
++package com.lukesteuber.gadgetwatch
++
++import io.ktor.client.HttpClient
++import io.ktor.client.request.*
++import io.ktor.client.statement.bodyAsChannel
++import io.ktor.http.*
++import io.ktor.utils.io.*
++import kotlinx.coroutines.*
++import kotlinx.coroutines.CancellationException
++import java.io.ByteArrayOutputStream
++import java.net.URLEncoder
++
++/** Read-only native retrieval. Owner mutations happen only after browser review. */
++class BeeBridge(
++    private val scope: CoroutineScope,
++    http: HttpClient,
++    private val read: () -> Saved,
++    private val write: suspend ((Saved) -> Saved) -> Unit,
++    private val update: ((Screen) -> Screen) -> Unit,
++    private val peer: () -> String,
++) : AutoCloseable {
++    private val client = http.config { followRedirects = false; expectSuccess = false }
++    private var epoch = 0L
++    private var choices = emptyMap<String, BeeQuote>()
++
++    private fun publish(message: String = "", busy: Boolean = false, query: String? = null,
++                        quotes: List<BeeQuote>? = null) = update { screen ->
++        screen.copy(bee = screen.bee.copy(grant = read().bee.grant,
++            boundTurns = read().bee.bindings.keys, message = message, busy = busy,
++            query = query ?: screen.bee.query, quotes = quotes ?: screen.bee.quotes))
++    }
++    fun loaded() { choices = emptyMap(); publish(quotes = emptyList()) }
++
++    private fun work(expectedEpoch: Long? = null, block: suspend () -> Unit): Job = scope.launch {
++        if (expectedEpoch != null && expectedEpoch != epoch) return@launch
++        try { block() }
++        catch (error: CancellationException) { throw error }
++        catch (error: ProviderFailure) { if (expectedEpoch == null || expectedEpoch == epoch) publish(error.message ?: "Bee request failed") }
++        catch (_: Exception) { if (expectedEpoch == null || expectedEpoch == epoch) publish("Bee request failed; review its selected grant and connection") }
++    }
++
++    fun importGrant(raw: String) = work {
++        val parsed = try { BeeBindingPolicy.importGrant(raw) }
++            catch (_: Exception) { throw ProviderFailure("Choose a valid scoped Bee client file") }
++        ++epoch
++        write { saved ->
++            val old = saved.bee.grant?.let { "bee:grant:${it.id}" }
++            saved.copy(keys = (saved.keys - listOfNotNull(old).toSet()) +
++                ("bee:grant:${parsed.reference.id}" to parsed.token), bee = BeeSaved(parsed.reference))
++        }
++        choices = emptyMap(); publish("Bee grant imported", query = "", quotes = emptyList())
++    }
++
++    fun clearGrant() = work {
++        ++epoch
++        write { saved -> saved.copy(keys = saved.keys - listOfNotNull(saved.bee.grant?.let { "bee:grant:${it.id}" }).toSet(), bee = BeeSaved()) }
++        choices = emptyMap(); publish("Bee grant removed from this phone; revoke it in Bee to end access", query = "", quotes = emptyList())
++    }
++
++    fun search(query: String): Job {
++      val mine = ++epoch
++      return work(mine) {
++        val grant = read().bee.grant ?: throw ProviderFailure("Import a scoped Bee client file")
++        val token = read().keys["bee:grant:${grant.id}"] ?: throw ProviderFailure("Bee grant credential is unavailable")
++        if (query.isBlank() || query.length > 512) throw ProviderFailure("Enter a Bee search of 1–512 characters")
++        choices = emptyMap(); publish(busy = true, query = query, quotes = emptyList())
++        val body = try {
++            withTimeout(12_000) {
++                val response = client.get(BeeBindingPolicy.origin(grant.baseUrl) +
++                    "/freebee/share/quotes?q=" + URLEncoder.encode(query, "UTF-8")) {
++                    accept(ContentType.Application.Json)
++                    header(HttpHeaders.Authorization, "Bearer $token")
++                }
++                if (response.status.value !in 200..299) {
++                    response.bodyAsChannel().cancel()
++                    throw ProviderFailure(when (response.status.value) {
++                        401, 403 -> "Bee grant expired, changed or was revoked; review access in Bee"
++                        in 300..399 -> "Bee redirects are disabled; import the final endpoint"
++                        else -> "Bee retrieval failed; check the receiver"
++                    })
++                }
++                val channel = response.bodyAsChannel(); val output = ByteArrayOutputStream(); val bytes = ByteArray(8192)
++                while (true) {
++                    val count = channel.readAvailable(bytes, 0, bytes.size)
++                    if (count < 0) break
++                    if (output.size() + count > 128 * 1024) {
++                        channel.cancel(); throw ProviderFailure("Bee reply exceeded 128 KiB")
++                    }
++                    output.write(bytes, 0, count)
++                }
++                output.toString(Charsets.UTF_8.name())
++            }
++        } catch (_: TimeoutCancellationException) { throw ProviderFailure("Bee retrieval timed out") }
++        catch (error: CancellationException) { throw error }
++        catch (error: ProviderFailure) { throw error }
++        catch (_: Exception) { throw ProviderFailure("Could not reach the selected Bee receiver") }
++        if (mine != epoch || read().bee.grant != grant) return@work
++        val quotes = try { BeeBindingPolicy.quotes(body, grant) }
++            catch (_: Exception) { throw ProviderFailure("Bee returned an invalid or mismatched scoped source") }
++        choices = quotes.associateBy { it.key }
++        publish(if (quotes.isEmpty()) "No permitted matches with verified audio timing" else "Select the source for this watch reply", quotes = quotes)
++      }
++    }
++
++    fun bind(turnId: String, choice: String) = work {
++        val grant = read().bee.grant ?: throw ProviderFailure("Import a scoped Bee client file")
++        val quote = choices[choice] ?: throw ProviderFailure("Search and select the source again")
++        val turn = read().turns.firstOrNull { it.id == turnId } ?: throw ProviderFailure("The watch reply is unavailable")
++        val binding = try { BeeBindingPolicy.bind(turn.id, turn.state, turn.wire, peer(), quote, grant) }
++            catch (_: Exception) { throw ProviderFailure("Choose a ready reply from the current watch") }
++        write { saved ->
++            if (saved.bee.grant != grant || saved.turns.none { it.id == turn.id && it.wire == binding.wire && it.state == "ready" })
++                throw ProviderFailure("The watch reply or Bee grant changed")
++            val live = saved.turns.map { it.id }.toSet()
++            saved.copy(bee = saved.bee.copy(bindings = saved.bee.bindings.filterKeys { it in live } + (turn.id to binding)))
++        }
++        publish("Bee source selected; watch handoff opens owner review")
++    }
++
++    fun unbind(turnId: String) = work {
++        write { saved -> saved.copy(bee = saved.bee.copy(bindings = saved.bee.bindings - turnId)) }
++        publish("Bee source unlinked")
++    }
++
++    fun reviewUrl(turnId: String): String? {
++        val saved = read(); val grant = saved.bee.grant ?: return null
++        val binding = saved.bee.bindings[turnId] ?: return null
++        val turn = saved.turns.firstOrNull { it.id == turnId } ?: return null
++        return try { BeeBindingPolicy.reviewUrl(binding, grant, turn.id, turn.state, turn.wire, peer()) }
++        catch (_: Exception) { null }
++    }
++
++    fun canBind(turnId: String): Boolean {
++        val turn = read().turns.firstOrNull { it.id == turnId } ?: return false
++        return turn.state == "ready" && BeeBindingPolicy.answerId(turn.wire, peer()) != null
++    }
++
++    override fun close() { ++epoch; choices = emptyMap(); client.close() }
++}
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBridgeScreens.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBridgeScreens.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeBridgeScreens.kt
+@@ -0,0 +1,82 @@
++package com.lukesteuber.gadgetwatch
++
++import androidx.activity.compose.rememberLauncherForActivityResult
++import androidx.activity.result.contract.ActivityResultContracts
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.semantics.*
++import androidx.compose.ui.unit.dp
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++
++@Composable internal fun BeeSourceControls(turn: Turn, state: BeeScreen, bridge: BeeBridge, canBind: Boolean) {
++    var open by rememberSaveable(turn.id) { mutableStateOf(false) }
++    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++        TextButton(onClick = { open = true }, enabled = canBind,
++            modifier = Modifier.heightIn(min = 48.dp)) {
++            Text(if (turn.id in state.boundTurns) "Bee source selected" else "Bee source…")
++        }
++        if (turn.id in state.boundTurns) TextButton(onClick = { bridge.unbind(turn.id) }) { Text("Unlink") }
++    }
++    if (open) BeeSourcePicker(turn.id, state, bridge) { open = false }
++}
++
++@Composable private fun BeeSourcePicker(turnId: String, state: BeeScreen, bridge: BeeBridge, close: () -> Unit) {
++    val context = LocalContext.current
++    val scope = rememberCoroutineScope()
++    var query by rememberSaveable(turnId) { mutableStateOf("") }
++    var fileError by remember { mutableStateOf("") }
++    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
++        if (uri != null) scope.launch {
++            try {
++                val raw = withContext(Dispatchers.IO) {
++                    context.contentResolver.openInputStream(uri)?.use { stream ->
++                        val output = java.io.ByteArrayOutputStream(); val buffer = ByteArray(4096)
++                        while (true) {
++                            val count = stream.read(buffer)
++                            if (count < 0) break
++                            require(output.size() + count <= 16384)
++                            output.write(buffer, 0, count)
++                        }
++                        require(output.size() > 0)
++                        output.toString(Charsets.UTF_8.name())
++                    } ?: error("File unavailable")
++                }
++                fileError = ""; bridge.importGrant(raw)
++            } catch (error: CancellationException) { throw error }
++            catch (_: Exception) { fileError = "Could not read that scoped client file" }
++        }
++    }
++    AlertDialog(onDismissRequest = close, title = { Text("Bee source") }, text = {
++        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
++            Text("Select a permitted source for this watch reply. Handoff offers Open or Bookmark in Bee’s owner browser.")
++            if (state.grant == null) Text("No grant") else Text(state.grant.baseUrl, style = MaterialTheme.typography.bodySmall)
++            Row {
++                TextButton(onClick = { importer.launch(arrayOf("application/json", "text/plain")) }) { Text("Import client file…") }
++                if (state.grant != null) TextButton(onClick = { bridge.clearGrant() }) { Text("Remove grant") }
++            }
++            if (state.grant != null) {
++                OutlinedTextField(query, { query = it.take(512) }, label = { Text("Search permitted excerpts") },
++                    modifier = Modifier.fillMaxWidth(), singleLine = true)
++                TextButton(onClick = { bridge.search(query) }, enabled = !state.busy && query.isNotBlank()) { Text("Search") }
++                for (quote in state.quotes) OutlinedCard(Modifier.fillMaxWidth()) {
++                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
++                        Text(quote.title.ifBlank { "Recording" }, style = MaterialTheme.typography.titleSmall)
++                        Text("${quote.start}s", style = MaterialTheme.typography.labelSmall)
++                        Text(quote.text)
++                        TextButton(onClick = { bridge.bind(turnId, quote.key) }) { Text("Select this source") }
++                    }
++                }
++            }
++            Text(fileError.ifBlank { state.message }, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
++        }
++    }, confirmButton = { TextButton(onClick = close) { Text("Close") } })
++}
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeReviewLaunch.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeReviewLaunch.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/BeeReviewLaunch.kt
+@@ -0,0 +1,33 @@
++package com.lukesteuber.gadgetwatch
++
++/** Availability is separate from a successful launch, which is not an opened ACK. */
++internal data class BeeReviewActivity(
++    val packageName:String, val className:String,
++    val enabled:Boolean, val applicationEnabled:Boolean, val exported:Boolean,
++)
++internal enum class BeeReviewLaunchResult { Started, Rejected, Uncertain }
++internal interface BeeReviewDestination {
++    fun nativeActivity(url:String):BeeReviewActivity?
++    fun startNative(url:String):BeeReviewLaunchResult
++    fun startBrowser(url:String):BeeReviewLaunchResult
++}
++
++/** Only called from the existing explicit foreground source-review gesture. */
++internal object BeeReviewLaunch {
++    const val packageName="io.github.pablocollantes.releasethebee"
++    const val className="com.lukesteuber.beeholder.MainActivity"
++
++    fun open(url:String,destination:BeeReviewDestination):Boolean {
++        val native=try { destination.nativeActivity(url) } catch(_:Exception) { null }
++        if(native?.packageName==packageName && native.className==className && native.enabled &&
++                native.applicationEnabled && native.exported) {
++            val result=try { destination.startNative(url) } catch(_:Exception) { BeeReviewLaunchResult.Uncertain }
++            when(result) {
++                BeeReviewLaunchResult.Started -> return true
++                BeeReviewLaunchResult.Uncertain -> return false
++                BeeReviewLaunchResult.Rejected -> Unit
++            }
++        }
++        return try { destination.startBrowser(url)==BeeReviewLaunchResult.Started } catch(_:Exception) { false }
++    }
++}
+diff --git a/android/app/src/main/java/com/lukesteuber/gadgetwatch/AndroidBeeReviewLaunch.kt b/android/app/src/main/java/com/lukesteuber/gadgetwatch/AndroidBeeReviewLaunch.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/java/com/lukesteuber/gadgetwatch/AndroidBeeReviewLaunch.kt
+@@ -0,0 +1,42 @@
++package com.lukesteuber.gadgetwatch
++
++import android.content.ActivityNotFoundException
++import android.content.ComponentName
++import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.net.Uri
++
++/** No extras, owner token, text, or automatic network request enter the intent. */
++internal class AndroidBeeReviewLaunch(
++    private val context:Context, private val browser:(String)->Unit,
++):BeeReviewDestination {
++    private val component=ComponentName(BeeReviewLaunch.packageName,BeeReviewLaunch.className)
++    private fun intent(url:String)=Intent(Intent.ACTION_VIEW,Uri.parse(url)).setComponent(component)
++    private fun enabled(setting:Int)=setting !in setOf(
++        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
++        PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER,
++        PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED,
++    )
++
++    override fun nativeActivity(url:String):BeeReviewActivity? {
++        val manager=context.packageManager
++        val info=manager.resolveActivity(intent(url),0)?.activityInfo ?: return null
++        return BeeReviewActivity(info.packageName,info.name,
++            info.enabled && enabled(manager.getComponentEnabledSetting(component)),
++            info.applicationInfo.enabled && enabled(manager.getApplicationEnabledSetting(BeeReviewLaunch.packageName)),
++            info.exported)
++    }
++
++    override fun startNative(url:String):BeeReviewLaunchResult = try {
++        context.startActivity(intent(url))
++        BeeReviewLaunchResult.Started
++    } catch(_:ActivityNotFoundException) { BeeReviewLaunchResult.Rejected
++    } catch(_:SecurityException) { BeeReviewLaunchResult.Rejected
++    } catch(_:RuntimeException) { BeeReviewLaunchResult.Uncertain }
++
++    override fun startBrowser(url:String):BeeReviewLaunchResult = try {
++        browser(url)
++        BeeReviewLaunchResult.Started
++    } catch(_:Exception) { BeeReviewLaunchResult.Uncertain }
++}
+diff --git a/android/app/src/main/res/xml/network_security_config.xml b/android/app/src/main/res/xml/network_security_config.xml
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/res/xml/network_security_config.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<network-security-config>
++    <base-config cleartextTrafficPermitted="false" />
++    <domain-config cleartextTrafficPermitted="true">
++        <domain includeSubdomains="false">127.0.0.1</domain>
++        <domain includeSubdomains="false">localhost</domain>
++    </domain-config>
++</network-security-config>
+diff --git a/android/app/src/main/assets/bee-bridge-LICENSE.txt b/android/app/src/main/assets/bee-bridge-LICENSE.txt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/main/assets/bee-bridge-LICENSE.txt
+@@ -0,0 +1,21 @@
++The MIT License (MIT)
++
++Copyright (c) 2026 Luke Steuber
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeBindingTest.kt b/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeBindingTest.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeBindingTest.kt
+@@ -0,0 +1,122 @@
++package com.lukesteuber.gadgetwatch
++
++import java.net.URI
++import java.net.URLDecoder
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class BeeBindingTest {
++    private val token = "synthetic-scoped-grant-key-0123456789"
++    private val grant = BeeGrantRef("synthetic-grant", "http://127.0.0.1:8740")
++    private val revision = "a".repeat(64)
++    private fun imported(base: String = grant.baseUrl) = buildJsonObject {
++        put("id", grant.id); put("token", token); put("base_url", base)
++    }.toString()
++    private fun response(scope: String = grant.id, start: JsonElement = JsonPrimitive(6.0), rev: String = revision) = buildJsonObject {
++        put("scope", scope)
++        putJsonArray("quotes") { addJsonObject {
++            put("recording_id", "garden"); put("revision", rev); put("start", start); put("end", 12.0)
++            put("title", "Synthetic garden"); put("text", "Bring the seed packets.")
++            put("timing_available",true)
++            put("source_url", "https://untrusted.invalid/#recording=other&at=999")
++        } }
++    }.toString()
++    private fun quote() = BeeBindingPolicy.quotes(response(), grant).single()
++    private fun fragment(url: String) = URI(url).rawFragment.split('&').associate {
++        val pair = it.split('=', limit = 2)
++        URLDecoder.decode(pair[0], "UTF-8") to URLDecoder.decode(pair[1], "UTF-8")
++    }
++
++    @Test fun scopedGrantParsingKeepsSecretsOutOfItsReferenceAndDescription() {
++        val parsed = BeeBindingPolicy.importGrant(imported())
++        assertEquals(grant, parsed.reference); assertEquals(token, parsed.token)
++        assertFalse(parsed.toString().contains(token)); assertFalse(parsed.reference.toString().contains(token))
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.importGrant(imported().dropLast(1) + ",\"owner_token\":\"unexpected\"}") }
++    }
++
++    @Test fun originsRejectCredentialsQueriesFragmentsAndRemoteCleartext() {
++        for (base in listOf("http://remote.invalid", "https://user:password@host.invalid", "https://host.invalid?q=x",
++            "https://host.invalid#fragment", "https://host.invalid/freebee", "https://host.invalid:0", "https://host.invalid:65536")) {
++            assertThrows(Exception::class.java) { BeeBindingPolicy.importGrant(imported(base)) }
++        }
++        assertEquals("http://localhost:8740", BeeBindingPolicy.origin("http://LOCALHOST:8740/"))
++        assertEquals("https://selected.invalid", BeeBindingPolicy.origin("https://selected.invalid"))
++    }
++
++    @Test fun selectedQuoteBuildsOnlyTheAgreedOwnerReviewFragment() {
++        val source = quote()
++        val binding = BeeBindingPolicy.bind("turn", "ready", "host|watch|42", "host|watch", source, grant,
++            "11111111-1111-4111-8111-111111111111")
++        val url = BeeBindingPolicy.reviewUrl(binding, grant, "turn", "ready", "host|watch|42", "host|watch")
++        assertEquals("http://127.0.0.1:8740/freebee/", url.substringBefore('#'))
++        assertEquals(mapOf("recording" to "garden", "at" to "6.0", "watch_review" to "1", "grant" to grant.id,
++            "revision" to revision, "request" to binding.request, "watch_request" to "42"), fragment(url))
++        assertFalse(url.contains(token)); assertFalse(url.contains(source.text)); assertFalse(url.contains("untrusted.invalid"))
++        assertEquals(url, BeeBindingPolicy.reviewUrl(binding, grant, "turn", "ready", binding.wire, "host|watch"))
++    }
++
++    @Test fun wireIdentityIsTheExactSelectedPeerAndCanonicalPositiveAnswer() {
++        assertEquals(42, BeeBindingPolicy.answerId("host|watch|42", "host|watch"))
++        assertEquals(Int.MAX_VALUE, BeeBindingPolicy.answerId("host|watch|${Int.MAX_VALUE}", "host|watch"))
++        for (wire in listOf("host|other|42", "host|watch|042", "host|watch|-1", "host|watch|0", "host|watch|2147483648", "host|watch|42|extra"))
++            assertNull(BeeBindingPolicy.answerId(wire, "host|watch"))
++    }
++
++    @Test fun staleTurnGrantAndDestinationCannotReuseTheBinding() {
++        val binding = BeeBindingPolicy.bind("turn", "ready", "host|watch|42", "host|watch", quote(), grant)
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.reviewUrl(binding, grant, "other", "ready", binding.wire, "host|watch") }
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.reviewUrl(binding, grant, "turn", "cancelled", binding.wire, "host|watch") }
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.reviewUrl(binding, grant.copy(id="new-grant"), "turn", "ready", binding.wire, "host|watch") }
++        assertThrows(IllegalStateException::class.java) { BeeBindingPolicy.reviewUrl(binding, grant, "turn", "ready", binding.wire, "other|watch") }
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.bind("turn", "working", binding.wire, "host|watch", quote(), grant) }
++    }
++
++    @Test fun malformedOrCrossScopeSourcesCannotBecomeChoices() {
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.quotes(response(scope="other-grant"), grant) }
++        assertThrows(IllegalStateException::class.java) { BeeBindingPolicy.quotes(response(start=JsonPrimitive("6")), grant) }
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.quotes(response(start=JsonPrimitive(-1)), grant) }
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.quotes(response(rev="not-a-source-revision"), grant) }
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.quotes("x".repeat(128*1024+1), grant) }
++    }
++
++    @Test fun rearmingCreatesANewIntentWhileRetriesKeepTheOldOne() {
++        val first = BeeBindingPolicy.bind("turn", "ready", "host|watch|42", "host|watch", quote(), grant)
++        val second = BeeBindingPolicy.bind("turn", "ready", "host|watch|42", "host|watch", quote(), grant)
++        assertNotEquals(first.request, second.request)
++        assertTrue(java.util.UUID.fromString(first.request).version() == 4)
++        assertThrows(IllegalArgumentException::class.java) { BeeBindingPolicy.bind("turn", "ready", first.wire, "host|watch", quote(), grant, "not-a-uuid") }
++    }
++    @Test fun legacyQuotesCannotBecomeTimedWatchBindings() {
++        val legacy = buildJsonObject {
++            put("scope", grant.id)
++            putJsonArray("quotes") {
++                add(buildJsonObject {
++                    put("timing_available", false)
++                    put("start", JsonNull); put("end", JsonNull)
++                })
++            }
++        }.toString()
++        assertTrue(BeeBindingPolicy.quotes(legacy, grant).isEmpty())
++    }
++    @Test fun missingTimingProvenanceCannotBecomeAWatchBinding() {
++        val reply = Json.parseToJsonElement(response()).jsonObject
++        val original = reply["quotes"]!!.jsonArray.single().jsonObject
++        val body = buildJsonObject {
++            put("scope", grant.id)
++            putJsonArray("quotes") { add(JsonObject(original.filterKeys { it != "timing_available" })) }
++        }.toString()
++        assertTrue(BeeBindingPolicy.quotes(body, grant).isEmpty())
++    }
++    @Test fun timingProvenanceMustBeALiteralJsonBoolean() {
++        val original = Json.parseToJsonElement(response()).jsonObject["quotes"]!!.jsonArray.single().jsonObject
++        for (marker in listOf(JsonPrimitive("true"), JsonPrimitive("false"), JsonPrimitive(1), JsonNull, JsonObject(emptyMap()))) {
++            val body = buildJsonObject {
++                put("scope", grant.id)
++                putJsonArray("quotes") { add(JsonObject(original + ("timing_available" to marker))) }
++            }.toString()
++            assertTrue(BeeBindingPolicy.quotes(body, grant).isEmpty())
++        }
++        assertEquals(1, BeeBindingPolicy.quotes(response(), grant).size)
++    }
++}
+diff --git a/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeBridgeTest.kt b/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeBridgeTest.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeBridgeTest.kt
+@@ -0,0 +1,173 @@
++package com.lukesteuber.gadgetwatch
++
++import io.ktor.client.HttpClient
++import io.ktor.client.engine.mock.*
++import io.ktor.http.*
++import io.rebble.pebblekit2.common.model.*
++import kotlinx.coroutines.*
++import kotlinx.coroutines.test.*
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++@OptIn(ExperimentalCoroutinesApi::class)
++class BeeBridgeTest {
++    private val token = "synthetic-scoped-grant-key-0123456789"
++    private val revision = "a".repeat(64)
++    private fun grant(id: String = "synthetic-grant") = buildJsonObject {
++        put("id",id);put("token",token);put("base_url","http://127.0.0.1:8740")
++    }.toString()
++    private fun quoteReply(id: String = "synthetic-grant") = buildJsonObject {
++        put("scope",id);putJsonArray("quotes") {addJsonObject {
++            put("recording_id","garden");put("revision",revision);put("start",6);put("end",12)
++            put("title","Synthetic garden");put("text","Bring the seed packets.")
++            put("timing_available",true)
++            put("source_url","https://untrusted.invalid/#recording=not-selected&at=999")
++        }}
++    }.toString()
++    private fun turn() = Turn("synthetic-turn","thread",1,"Synthetic question","fixture","fixture",
++        answer="Untrusted model text: http://127.0.0.1:8740/freebee/#recording=unselected&at=999",
++        state="ready",wire="host|watch|42")
++    private class State(var saved: Saved) { var screen = Screen(loaded=true) }
++    private fun TestScope.client(handler: suspend MockRequestHandleScope.(io.ktor.client.request.HttpRequestData) -> io.ktor.client.request.HttpResponseData) =
++        HttpClient(MockEngine(MockEngineConfig().apply {dispatcher=StandardTestDispatcher(testScheduler);addHandler(handler)}))
++    private fun TestScope.bridge(state: State, http: HttpClient) = BeeBridge(this,http,{state.saved},
++        {block->state.saved=block(state.saved)}, {block->state.screen=block(state.screen)}, {"host|watch"})
++
++    @Test fun explicitScopedChoiceBindsOnlyReadOnlyEvidenceAndNeverCallsOwnerEndpoints() = runTest {
++        val calls=mutableListOf<String>()
++        val http=client { request ->
++            calls+=request.method.value+" "+request.url.encodedPath
++            assertEquals(HttpMethod.Get,request.method)
++            assertEquals("/freebee/share/quotes",request.url.encodedPath)
++            assertEquals("Bearer $token",request.headers[HttpHeaders.Authorization])
++            respond(quoteReply(),headers=headersOf(HttpHeaders.ContentType,"application/json"))
++        }
++        val state=State(Saved(turns=listOf(turn())));val bridge=bridge(state,http)
++        try {
++            bridge.importGrant(grant());runCurrent()
++            assertTrue(calls.isEmpty())
++            assertFalse(state.screen.toString().contains(token))
++            bridge.bind(turn().id,"forged-source-from-model-text");runCurrent()
++            assertTrue(state.saved.bee.bindings.isEmpty())
++            bridge.search("seed");runCurrent()
++            val choice=state.screen.bee.quotes.single()
++            bridge.bind(turn().id,choice.key);runCurrent()
++            val url=bridge.reviewUrl(turn().id)!!
++            assertTrue(url.contains("recording=garden") && url.contains("at=6.0") && url.contains("watch_request=42"))
++            assertFalse(url.contains("unselected") || url.contains("untrusted.invalid") || url.contains(token))
++            assertEquals(url,bridge.reviewUrl(turn().id))
++            assertEquals(listOf("GET /freebee/share/quotes"),calls)
++            assertEquals(setOf(turn().id),state.screen.bee.boundTurns)
++            val restored=Json.decodeFromString<Saved>(Json.encodeToString(state.saved))
++            assertEquals(state.saved.bee,restored.bee)
++            bridge.clearGrant();runCurrent()
++            assertTrue(state.saved.bee.bindings.isEmpty());assertFalse(state.saved.keys.values.contains(token))
++            assertNull(bridge.reviewUrl(turn().id));assertTrue(state.screen.bee.quotes.isEmpty())
++        } finally {bridge.close();http.close()}
++    }
++
++    @Test fun lateScopeFailureCannotOverwriteANewerImportedGrant() = runTest {
++        val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
++        val http=client {entered.complete(Unit);release.await();respond("{}",HttpStatusCode.Forbidden)}
++        val state=State(Saved(turns=listOf(turn())));val bridge=bridge(state,http)
++        try {
++            bridge.importGrant(grant());runCurrent();bridge.search("seed");runCurrent()
++            assertTrue(entered.isCompleted)
++            bridge.importGrant(grant("new-synthetic-grant"));runCurrent()
++            release.complete(Unit);runCurrent()
++            assertEquals("new-synthetic-grant",state.screen.bee.grant!!.id)
++            assertEquals("Bee grant imported",state.screen.bee.message)
++            assertFalse(state.screen.bee.busy);assertTrue(state.screen.bee.quotes.isEmpty())
++            assertTrue(state.saved.bee.bindings.isEmpty())
++        } finally {release.complete(Unit);bridge.close();http.close()}
++    }
++
++    @Test fun revokedOrRedirectedScopeNeverOffersNewSelectableEvidence() = runTest {
++        for(status in listOf(HttpStatusCode.Forbidden,HttpStatusCode.Found)) {
++            var calls=0
++            val http=client {calls++;respond(quoteReply(),status,headersOf(HttpHeaders.Location,"https://untrusted.invalid"))}
++            val state=State(Saved(turns=listOf(turn())));val bridge=bridge(state,http)
++            try {
++                bridge.importGrant(grant());runCurrent();bridge.search("seed");runCurrent()
++                assertTrue(state.screen.bee.quotes.isEmpty());assertTrue(state.saved.bee.bindings.isEmpty())
++                assertEquals(1,calls);assertFalse(state.screen.bee.message.contains(token))
++            } finally {bridge.close();http.close()}
++        }
++    }
++
++    @Test fun legacySavedDefaultsAndGrantChangesPreserveExistingKeysTasksAndTurns() = runTest {
++        val codec=Json {ignoreUnknownKeys=true;encodeDefaults=true}
++        val originalKeys=mapOf("fixture-provider" to "synthetic-provider-key","host:fixture" to "synthetic-host-key")
++        val tasks=listOf(HostTask("existing-task",state="ready",result="Synthetic saved result",hostId="fixture"))
++        val legacy=buildJsonObject {
++            put("config",codec.encodeToJsonElement(Config(watchId="watch")))
++            put("keys",codec.encodeToJsonElement(originalKeys))
++            put("turns",codec.encodeToJsonElement(listOf(turn())))
++            put("agents",codec.encodeToJsonElement(AgentState(tasks=tasks)))
++        }
++        val decoded=codec.decodeFromJsonElement<Saved>(legacy)
++        assertNull(decoded.bee.grant);assertTrue(decoded.bee.bindings.isEmpty())
++        val state=State(decoded)
++        val http=client {error("Grant import/removal must not make a network request")}
++        val bridge=bridge(state,http)
++        try {
++            bridge.importGrant(grant());runCurrent()
++            assertEquals(originalKeys,state.saved.keys.filterKeys {!it.startsWith("bee:grant:")})
++            assertEquals(tasks,state.saved.agents.tasks);assertEquals(decoded.turns,state.saved.turns)
++            bridge.clearGrant();runCurrent()
++            assertEquals(originalKeys,state.saved.keys)
++            assertEquals(tasks,state.saved.agents.tasks);assertEquals(decoded.turns,state.saved.turns)
++        } finally {bridge.close();http.close()}
++    }
++
++    private class MemoryStore(var value: Saved):SavedStore {
++        override suspend fun load()=value
++        override suspend fun save(saved:Saved) {value=saved}
++    }
++    private class FakeLink:WatchTransport {
++        val sent=mutableListOf<PebbleDictionary>()
++        override fun apps()=listOf("host")
++        override fun start()=Unit
++        override suspend fun select(host:String?)=Unit
++        override suspend fun open(watch:String)=Unit
++        override suspend fun send(watch:String,data:PebbleDictionary):Boolean {sent+=data;return true}
++        override fun close()=Unit
++    }
++
++    @Test fun actualStationContinuePhoneUsesThePersistedSelectedBindingWithoutNewMutationOrInference() = runTest {
++        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
++        var calls=0
++        val http=client {calls++;respond(quoteReply(),headers=headersOf(HttpHeaders.ContentType,"application/json"))}
++        val store=MemoryStore(Saved(config=Config(watchId="watch"),turns=listOf(turn())))
++        val link=FakeLink();val station=Station(store,{_,_->link},http)
++        val handoff=mapOf(Wire.TYPE to PebbleDictionaryItem.Text("continue-phone"),Wire.ID to PebbleDictionaryItem.Int32(42))
++        try {
++            station.start();runCurrent();station.updateConnection(listOf(Watch("watch","Synthetic watch")),"host")
++            station.bee.importGrant(grant());runCurrent();station.bee.search("seed");runCurrent()
++            station.bee.bind(turn().id,station.state.value.bee.quotes.single().key);runCurrent()
++            val first=station.bee.reviewUrl(turn().id)
++            assertNotNull(first)
++            assertEquals(ReceiveResult.Ack,station.receive("watch",handoff));runCurrent()
++            assertEquals(turn().id,station.state.value.handoff)
++            assertEquals(first,station.bee.reviewUrl(station.state.value.handoff!!))
++            assertTrue(link.sent.any {(it[Wire.COMMAND] as? PebbleDictionaryItem.Text)?.value=="handoff"})
++            assertEquals(ReceiveResult.Ack,station.receive("watch",handoff));runCurrent()
++            assertEquals(first,station.bee.reviewUrl(turn().id));assertEquals(1,calls)
++            val sentBeforeLaunch=link.sent.size
++            var launched=0
++            assertFalse(station.reviewBeeSource(turn().id,first!!) { launched++;false })
++            assertEquals(turn().id,station.state.value.handoff)
++            assertFalse(station.reviewBeeSource(turn().id,first+"-stale") { error("Stale UI must not launch") })
++            assertTrue(station.reviewBeeSource(turn().id,first) { url -> launched++;assertEquals(first,url);true })
++            assertNull(station.state.value.handoff)
++            assertFalse(station.reviewBeeSource(turn().id,first) { error("Consumed foreground action must not launch twice") })
++            assertEquals(2,launched)
++            assertEquals(sentBeforeLaunch,link.sent.size) // Launching is not a watch opened ACK.
++            assertEquals(1,calls) // No owner request, inference or opened receipt.
++            station.deleteHistory();runCurrent()
++            assertNull(station.state.value.handoff);assertNull(station.bee.reviewUrl(turn().id))
++            assertTrue(store.value.bee.bindings.isEmpty());assertNotNull(store.value.bee.grant)
++        } finally {station.close();http.close();Dispatchers.resetMain()}
++    }
++}
+diff --git a/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeReviewLaunchTest.kt b/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeReviewLaunchTest.kt
+new file mode 100644
+--- /dev/null
++++ b/android/app/src/test/java/com/lukesteuber/gadgetwatch/BeeReviewLaunchTest.kt
+@@ -0,0 +1,91 @@
++package com.lukesteuber.gadgetwatch
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class BeeReviewLaunchTest {
++    private val url="https://synthetic.example.test/freebee/#recording=garden&at=5.0&watch_review=1&grant=11111111-1111-4111-8111-111111111111&revision=${"a".repeat(64)}&request=22222222-2222-4222-8222-222222222222&watch_request=42"
++    private val available=BeeReviewActivity(BeeReviewLaunch.packageName,BeeReviewLaunch.className,true,true,true)
++    private class Destination(var activity:BeeReviewActivity?):BeeReviewDestination {
++        val calls=mutableListOf<Pair<String,String>>()
++        var native=BeeReviewLaunchResult.Started
++        var browser=BeeReviewLaunchResult.Started
++        var nativeThrows=false
++        var probeThrows=false
++        override fun nativeActivity(url:String):BeeReviewActivity? {
++            calls += "resolve" to url
++            if(probeThrows)throw IllegalStateException("Synthetic package resolution failure")
++            return activity
++        }
++        override fun startNative(url:String):BeeReviewLaunchResult {
++            calls += "native" to url
++            if(nativeThrows)throw IllegalStateException("Synthetic uncertain launch")
++            return native
++        }
++        override fun startBrowser(url:String):BeeReviewLaunchResult { calls += "browser" to url;return browser }
++    }
++
++    @Test fun exactOwnedActivityIsPreferredAndKeepsTheUnchangedReviewUrl() {
++        val destination=Destination(available)
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve" to url,"native" to url),destination.calls)
++    }
++
++    @Test fun oldInterimCollectorWithoutTheOwnedComponentFallsBackToExistingBrowser() {
++        val destination=Destination(null)
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve" to url,"browser" to url),destination.calls)
++    }
++
++    @Test fun disabledActivityFallsBack() {
++        val destination=Destination(available.copy(enabled=false))
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve","browser"),destination.calls.map { it.first })
++    }
++
++    @Test fun disabledApplicationFallsBack() {
++        val destination=Destination(available.copy(applicationEnabled=false))
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve","browser"),destination.calls.map { it.first })
++    }
++
++    @Test fun unexportedActivityFallsBack() {
++        val destination=Destination(available.copy(exported=false))
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve","browser"),destination.calls.map { it.first })
++    }
++
++    @Test fun anotherPackageOrActivityCannotReceiveTheExplicitNativeHandoff() {
++        for(target in listOf(available.copy(packageName="synthetic.other"),available.copy(className="synthetic.Alias"))) {
++            val destination=Destination(target)
++            assertTrue(BeeReviewLaunch.open(url,destination))
++            assertEquals(listOf("resolve","browser"),destination.calls.map { it.first })
++        }
++    }
++
++    @Test fun removedOrSecurityRejectedNativeLaunchFallsBackWithSameUrl() {
++        val destination=Destination(available).apply {native=BeeReviewLaunchResult.Rejected}
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve" to url,"native" to url,"browser" to url),destination.calls)
++    }
++
++    @Test fun uncertainNativeLaunchNeverAutomaticallyResendsToBrowser() {
++        for(throws in listOf(false,true)) {
++            val destination=Destination(available).apply {native=BeeReviewLaunchResult.Uncertain;nativeThrows=throws}
++            assertFalse(BeeReviewLaunch.open(url,destination))
++            assertEquals(listOf("resolve","native"),destination.calls.map { it.first })
++        }
++    }
++
++    @Test fun browserFailureCannotReportSuccessfulLaunch() {
++        val destination=Destination(null).apply {browser=BeeReviewLaunchResult.Uncertain}
++        assertFalse(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve","browser"),destination.calls.map { it.first })
++    }
++
++    @Test fun packageProbeFailureUsesOnlyTheExistingBrowserFallback() {
++        val destination=Destination(null).apply {probeThrows=true}
++        assertTrue(BeeReviewLaunch.open(url,destination))
++        assertEquals(listOf("resolve","browser"),destination.calls.map { it.first })
++    }
++}

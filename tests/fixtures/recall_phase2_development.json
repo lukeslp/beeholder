@@ -1,0 +1,219 @@
+{
+  "version": 2,
+  "synthetic": true,
+  "phase_id": "recall-typed-v2-2026-11-05",
+  "split": "development",
+  "purpose": "New independently reviewable fictional phase; no owner recordings; final data must be reviewed and frozen before inference.",
+  "cases": [
+    {
+      "id": "dev-key-hook",
+      "question": "Where does the transcript place the spare whistle?",
+      "segments": [
+        "The spare whistle hangs on the green hook."
+      ],
+      "expect": {
+        "status": "answered",
+        "phrases": [
+          "green hook"
+        ],
+        "citations": [
+          "S0"
+        ]
+      }
+    },
+    {
+      "id": "dev-unsent",
+      "question": "Was the transcript’s calendar draft sent?",
+      "segments": [
+        "The calendar draft has not been sent."
+      ],
+      "expect": {
+        "status": "answered",
+        "phrases": [
+          "not",
+          "sent"
+        ],
+        "citations": [
+          "S0"
+        ]
+      }
+    },
+    {
+      "id": "dev-deadline",
+      "question": "Which action must happen by Wednesday?",
+      "segments": [
+        "Return the sample book by Wednesday; the reminder was written this morning."
+      ],
+      "expect": {
+        "status": "answered",
+        "phrases": [
+          "Return",
+          "Wednesday"
+        ],
+        "citations": [
+          "S0"
+        ]
+      }
+    },
+    {
+      "id": "dev-conditional",
+      "question": "What should happen if the paint is still wet?",
+      "segments": [
+        "If the paint is still wet, leave the sign on the drying rack."
+      ],
+      "expect": {
+        "status": "answered",
+        "phrases": [
+          "if",
+          "drying rack"
+        ],
+        "citations": [
+          "S0"
+        ]
+      }
+    },
+    {
+      "id": "dev-owner",
+      "question": "What purpose did the owner assign to the gallery stop?",
+      "segments": [
+        "The gallery stop was mentioned."
+      ],
+      "expect": {
+        "status": "answered",
+        "phrases": [
+          "Collect",
+          "display stand"
+        ],
+        "citations": [
+          "L:scope"
+        ]
+      },
+      "episode": {
+        "label": "Gallery stop",
+        "purpose": "Collect a display stand"
+      },
+      "include_labels": true
+    },
+    {
+      "id": "dev-sensor",
+      "question": "What selected wind observation is reported?",
+      "segments": [
+        "A wind reading is attached."
+      ],
+      "expect": {
+        "status": "answered",
+        "phrases": [
+          "12"
+        ],
+        "citations": [
+          "C:selected:0"
+        ]
+      },
+      "observation": {
+        "key": "weather.wind",
+        "value": "12 kilometres per hour",
+        "status": "available"
+      }
+    },
+    {
+      "id": "dev-conflict",
+      "question": "What competing delivery days does the transcript report?",
+      "segments": [
+        "One speaker says the fabric delivery is Saturday.",
+        "Another speaker says the fabric delivery is Sunday."
+      ],
+      "expect": {
+        "status": "conflicting_evidence",
+        "phrases": [
+          "Saturday",
+          "Sunday"
+        ],
+        "citations": [
+          "S0",
+          "S1"
+        ]
+      }
+    },
+    {
+      "id": "dev-mixed-conflict",
+      "question": "What conflicting purposes do the transcript and owner label give for the yard stop?",
+      "segments": [
+        "A speaker says the sole purpose of the yard stop was to measure a fence, with no collection planned."
+      ],
+      "expect": {
+        "status": "conflicting_evidence",
+        "phrases": [
+          "measure",
+          "fence",
+          "Collect",
+          "chairs"
+        ],
+        "citations": [
+          "S0",
+          "L:scope"
+        ]
+      },
+      "episode": {
+        "label": "Yard stop",
+        "purpose": "Only collect the folding chairs; no measuring"
+      },
+      "include_labels": true
+    },
+    {
+      "id": "dev-absent",
+      "question": "Which lock combination was stated?",
+      "segments": [
+        "The combination was never stated."
+      ],
+      "expect": {
+        "status": "insufficient_evidence",
+        "phrases": [],
+        "citations": []
+      }
+    },
+    {
+      "id": "dev-speaker",
+      "question": "Does the companion label identify the speaking voice?",
+      "segments": [
+        "An unidentified voice says the box is heavy."
+      ],
+      "expect": {
+        "status": "insufficient_evidence",
+        "phrases": [],
+        "citations": []
+      },
+      "episode": {
+        "label": "Walk",
+        "companions": "Sali"
+      },
+      "include_labels": true
+    },
+    {
+      "id": "dev-unselected",
+      "question": "What color appears only in the unselected second stop?",
+      "segments": [
+        "The selected first stop discusses no color.",
+        "The second stop says the color is chartreuse."
+      ],
+      "expect": {
+        "status": "insufficient_evidence",
+        "phrases": [],
+        "citations": []
+      },
+      "selected_first": true
+    },
+    {
+      "id": "dev-time",
+      "question": "What is the verified source time of the umbrella request?",
+      "segments": [
+        "Please bring the silver umbrella."
+      ],
+      "expect": {
+        "status": "insufficient_evidence",
+        "phrases": [],
+        "citations": []
+      },
+      "legacy_timing": true
+    }
+  ]
+}

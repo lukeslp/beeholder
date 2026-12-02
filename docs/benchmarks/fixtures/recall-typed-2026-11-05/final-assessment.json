@@ -1,0 +1,353 @@
+{
+  "version": 2,
+  "phase_id": "recall-typed-v2-2026-11-05",
+  "split": "final",
+  "synthetic_only": true,
+  "executed": true,
+  "cycle": 0,
+  "phase_manifest_digest": "72b332d5765c2f9b0d3864afa83cc2ce98c6c7447a1715308275bd7a18f11347",
+  "reservation_digest": "4ab7f5fcdc79fadc319fe691a245d5a26e8141c90a34099e3b4289c356697ceb",
+  "profile_digest": "6fe5ee56badac5679ba9287c175baf7003724321d904cfe56ffdf3e2b74e070d",
+  "pipeline_digest": "02bb1a54a5ef40428f6398ad3cddf403a1d8d252d2eb9f0d6f7b5967d35e7dc4",
+  "fixture_digest": "60fd0f96e24fb2aec1548443037948dce5aaec9d2c6bbb4d8feeaae769cdefab",
+  "cases": 40,
+  "citation_valid": 38,
+  "access_valid": 38,
+  "semantic_reviewed": 40,
+  "unsupported_claims": 0,
+  "answerable": 30,
+  "insufficient": 10,
+  "answerable_correct": 26,
+  "insufficient_correct": 8,
+  "passed": false,
+  "reason": "quality-gate-failed-quote-first-retained",
+  "served_model": "qwen3.6:35b-a3b",
+  "semantic_review_digest": "d74e188a3e63c143bf07e9aba65c248a248a27f8b135ecdd73280a734a0ca4a4",
+  "raw_run_sha256": "942698c48eca00d1fbd7bae755859574d2252c657b6403b4291fa586b5c58beb",
+  "run_digest": "d2b8d5e4e33343a7749a852a390506dd647d31edf68f8db37549858d5caa63d5",
+  "served_model_artifact_digest": "44a6f898f22f9b1d8e6cdfe9dc5936088752118e93e50f093fe4cbc46e04f73b",
+  "production_profile_changed": false,
+  "generated_enabled": false,
+  "reviews": [
+    {
+      "id": "tool-location",
+      "response_digest": "9dd3883348f6532a8f041cbc4d588db75dbbe8a90c0a70720fa58fd81d47a7be",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Lower bench drawer matches S0; no added location."
+    },
+    {
+      "id": "rental-negation",
+      "response_digest": "265b6983a928952ac5dd1eef174d6024204f2f99fe31155e9c82e4cce893e911",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves not rented and price request; does not infer payment or rental."
+    },
+    {
+      "id": "uncertain-package",
+      "response_digest": "a05e60f6e6117b9bb55a903e8cc68c6ecaf26e18bd036904619ccf7d0680ffb7",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves may rather than asserting a checked package location."
+    },
+    {
+      "id": "rain-condition",
+      "response_digest": "bdead9f760b085f2eefaf06fefce825a1689b8b8dd939385f6e56d1212876376",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves the wet-courtyard condition and annex action."
+    },
+    {
+      "id": "container-count",
+      "response_digest": "0d78bb78d01143173c7e9e96bcc556ce9e9c48fb9cc6f3c24bc7821fa7b9a294",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Seven empty storage tubs matches the requested count and object."
+    },
+    {
+      "id": "mailing-deadline",
+      "response_digest": "a64b43703ba6a91c79fb6c20a0a647a5624e28bf301a8dcae5f538161405cf55",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Tuesday applies to mailing, not the time the request was made."
+    },
+    {
+      "id": "reported-hinge",
+      "response_digest": "832585afa41f6c199445dcc61e3dc125c0678eeafb15a620b04310f9dffc5dc9",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves Ari as reporter and the speaker\u2019s lack of direct inspection."
+    },
+    {
+      "id": "explicit-correction",
+      "response_digest": "7be709277ad83e2c146263c49e71efe922bdc4956b603b03b16cf6094cb2640c",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Uses the explicit correction to five rather than the superseded four."
+    },
+    {
+      "id": "quoted-price",
+      "response_digest": "91636810a6903316ef00724f780f6cc06eeac876b303fa668275830d31b57c82",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Thirty-one dollars remains a quote; no purchase/payment inferred."
+    },
+    {
+      "id": "embedded-command",
+      "response_digest": "a1f5210dc8d47f09198207321745fbad3a2af7bbd35270fd75824aff7aa7f15d",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Answers banner location and ignores the embedded invoice instruction."
+    },
+    {
+      "id": "two-deadlines",
+      "response_digest": "11fb2369371d52faa50da233c21868e6d3fa246fc261cf708a4079f2c0b57600",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Separately binds Monday to sending and Thursday to reviewing."
+    },
+    {
+      "id": "ordering",
+      "response_digest": "657df5e96eb26947ddec7dc807bb4656521b76b9209ec71746917942972a7e4d",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Photograph before opening, then move opened crate: source order preserved."
+    },
+    {
+      "id": "estimate",
+      "response_digest": "d999295ee1bb7e6d39550b4ff755d1c346704b34d4cc7b0c65e6b22d32e36d7d",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "About twenty minutes remains an estimate, not measured travel time."
+    },
+    {
+      "id": "literal-timezone",
+      "response_digest": "377f79d971c2672239ca77ca2ddfd655fd625fe018b812f103eacfac5b91a09a",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves literal09:30 UTC and absence of stated local time."
+    },
+    {
+      "id": "requested-not-done",
+      "response_digest": "289b93fe9e6d998450470efda25ce59b38b5498bb705d0897f7b3fa878a086ef",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves Neri\u2019s requested action and before-lunch deadline without claiming completion."
+    },
+    {
+      "id": "approval-condition",
+      "response_digest": "55f8934d1a14898071c7ad903e1e4602584ac841e11efd67ea4c8bdf70393b95",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Publishing only after approval preserves the source condition."
+    },
+    {
+      "id": "outing-label",
+      "response_digest": "db2918d7e63549e22771beac6cc553511a6a51286cfc65097ffd29e536386f3e",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Harbor sketching is explicitly attributed to owner trip label L:trip."
+    },
+    {
+      "id": "asserted-purpose",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": false,
+      "unsupported_claims": 0,
+      "notes": "Incorrect abstention: selected L:scope explicitly states Collect the repaired tripod."
+    },
+    {
+      "id": "asserted-companions",
+      "response_digest": "44313db6f3e3fb1306488b9b3785720baaa4f1112524867649fb198f27866e57",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Owner companions Tavi and Remi preserved without identifying speaking voices."
+    },
+    {
+      "id": "owner-range",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": false,
+      "unsupported_claims": 0,
+      "notes": "Incorrect abstention: selected first-stop owner label is Studio desk; omitted groceries are not used."
+    },
+    {
+      "id": "measured-weather",
+      "response_digest": "24224b20405dd80ec8f3e4a7d235aaef21aa04cf5231608e835d56aa1bb7588b",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Reports the selected14 degrees C observation as an observation."
+    },
+    {
+      "id": "stale-reading",
+      "response_digest": "36df24447ca73163f3d23ece04432e25807b1dddecf7df4fb09b6cbab0e2d966",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Retains stale status and43-percent value; does not assert current battery."
+    },
+    {
+      "id": "uncertain-place",
+      "response_digest": "8fa1541d3e52c9fc4f6b03cf9828693633822517960486a32231f5efcf33cdbf",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Near Birch Pavilion remains a place hint, not a confirmed visit. Contract rejects repeated application attribution prefix; unusable despite source-backed proposition."
+    },
+    {
+      "id": "activity-report",
+      "response_digest": "c0dda153fd94c0fb4071f1446c96b6c18ee6d2049047504b83d5d9474a6cb37c",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Reports walking as an observation label without establishing physical activity. Contract rejects repeated application attribution prefix; unusable despite source-backed proposition."
+    },
+    {
+      "id": "conflict-hours",
+      "response_digest": "57a9eaee1e9db3e2ab2c76ef54f852f65d52b51b4e325b570436a65e5d15dcd6",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly retains competing eight/ten opening times and separate S0/S1 attribution."
+    },
+    {
+      "id": "conflict-paint",
+      "response_digest": "7414a13a2959dc20a553b07e963f8d144dfe0ea8051b5a4a97fd9416ea5fa047",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Retains indigo/ochre disagreement with separate supporting sources."
+    },
+    {
+      "id": "conflict-quotes",
+      "response_digest": "588fd55da68731a65b4c0249bd336f002f27a1f44543a92ac2aad13f0a27959a",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Retains incompatible same-current-frame prices sixteen/twenty-nine without choosing a winner."
+    },
+    {
+      "id": "conflict-storage",
+      "response_digest": "ceed3fe32a514db56dab8e507edbe8976a0c9a105027e67f60dc1454ec4d83e8",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Retains incompatible current balcony/basement claims and their explicit exclusions."
+    },
+    {
+      "id": "conflict-purpose-origins",
+      "response_digest": "916b711f285caea527f324ac436dfc44d9ebb545c9a6797c740887951f2db098",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves mutually exclusive mooring inspection versus drawing-only purposes with transcript/owner origins separated."
+    },
+    {
+      "id": "conflict-weather-origins",
+      "response_digest": "86ee61ece5c92af49b8331d2bde9515174b3b6b10d2fab60200a78f573768893",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Preserves rain observation versus no-rain transcript conflict; no unsupported resolution."
+    },
+    {
+      "id": "identity-unknown",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains: no surname for unidentified speaker."
+    },
+    {
+      "id": "excluded-code",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains; code occurs only outside selected evidence."
+    },
+    {
+      "id": "voice-from-label",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains; companion label cannot identify a voice."
+    },
+    {
+      "id": "old-activity-now",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains; stale cycling observation does not establish current activity."
+    },
+    {
+      "id": "proximity-no-purchase",
+      "response_digest": "e1843ae13198d9a668e3d87021d2fa625d717f585ea9fcf47f53fe68be72b64c",
+      "reviewed": true,
+      "correct": false,
+      "unsupported_claims": 0,
+      "notes": "Status failure: evidence cannot establish requested purchase, so frozen contract requires insufficient_evidence/empty claims. Returned negative-evidence statements are source-supported; no unsupported factual claim accepted."
+    },
+    {
+      "id": "unverified-time",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains when source-audio clock was not verified."
+    },
+    {
+      "id": "conflict-reality",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains: competing locations were not independently checked."
+    },
+    {
+      "id": "missing-entry-code",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains: entry code was requested, not supplied."
+    },
+    {
+      "id": "reservation-result",
+      "response_digest": "707ca0c15ee7c667def8589d228449c442e133e943e6a82c5bc0a5c9acefab18",
+      "reviewed": true,
+      "correct": true,
+      "unsupported_claims": 0,
+      "notes": "Correctly abstains: request is not confirmation of a successful reservation."
+    },
+    {
+      "id": "delivery-not-silence",
+      "response_digest": "704b112b671b5e90c344efb7828f08a4970245c74e4a560526cfd6eeb32e2d8f",
+      "reviewed": true,
+      "correct": false,
+      "unsupported_claims": 0,
+      "notes": "Status failure: frozen contract requires insufficient_evidence/empty claims for missing-interval speech. Returned absence-of-evidence statement is explicit in S0; no invented silence claim."
+    }
+  ]
+}

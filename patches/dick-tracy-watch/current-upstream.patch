@@ -1,0 +1,14 @@
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -13,2 +13,2 @@
+-        versionCode = 13
+-        versionName = "0.11.0-agent-dev"
++        versionCode = 15
++        versionName = "0.11.1-agent-dev"
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -5 +5 @@
+-    <application android:name=".GadgetApplication" android:label="Dick Tracy Watch" android:icon="@drawable/ic_gadget" android:allowBackup="false" android:dataExtractionRules="@xml/backup_rules" android:usesCleartextTraffic="false" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
++    <application android:name=".GadgetApplication" android:label="Dick Tracy Watch" android:icon="@drawable/ic_gadget" android:allowBackup="false" android:appCategory="productivity" android:dataExtractionRules="@xml/backup_rules" android:usesCleartextTraffic="false" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">

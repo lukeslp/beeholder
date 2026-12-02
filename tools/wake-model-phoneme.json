@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "phase_id": "wake-phoneme-2026-11-05",
+  "evaluation_contract": "source-components-phrase-window-v2",
+  "model_id": "sherpa-kws-zh-en-3M-int8-2025-12-20-phone",
+  "phrase": "hey geepers",
+  "spoken_form": "hey jeepers",
+  "archive": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20.tar.bz2",
+    "sha256": "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6",
+    "bytes": 32885699,
+    "root": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20"
+  },
+  "runtime": {
+    "version": "2.0.1",
+    "name": "sherpa-onnx-2.0.1.aar",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-2.0.1.aar",
+    "sha256": "a8d09d1d32f3eb8520482c6d3d43fae674681c5b050385967c70a3c2c9bf0ee7",
+    "bytes": 49441341
+  },
+  "license": {
+    "identifier": "Apache-2.0",
+    "model_evidence": "Official model archive contains no README or LICENSE; upstream collaborator csukuangfj explicitly names this model and states Apache-2.0 at the linked comment.",
+    "maintainer_statement": "https://github.com/k2-fsa/sherpa-onnx/issues/3802#issuecomment-6415898531",
+    "model_card": "https://www.modelscope.cn/models/pkufool/icefall-kws-zipformer-zh-en-3M-2025-12-20",
+    "runtime_evidence": "https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.1/LICENSE"
+  },
+  "files": {
+    "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx": {
+      "sha256": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48",
+      "bytes": 4599656
+    },
+    "decoder-epoch-13-avg-2-chunk-16-left-64.onnx": {
+      "sha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21",
+      "bytes": 759829
+    },
+    "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx": {
+      "sha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1",
+      "bytes": 86629
+    },
+    "tokens.txt": {
+      "sha256": "2d3f32311f9b692b964da3c90e830258d3e78e013cb0c992dbfb15cd5a1a71b0",
+      "bytes": 1928
+    },
+    "en.phone": {
+      "sha256": "f7000ec3a90544c0c7c16090d8951779c2b322e14dad5006290f498567d439ea",
+      "bytes": 3330061
+    }
+  },
+  "model_config": {
+    "model_type": "zipformer2",
+    "encoder": "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "decoder": "decoder-epoch-13-avg-2-chunk-16-left-64.onnx",
+    "joiner": "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "tokens": "tokens.txt",
+    "compile_time_tokens_type": "phone+ppinyin",
+    "compile_time_lexicon": "en.phone"
+  },
+  "keywords": "HH EY1 JH IY1 P ER0 Z @hey_geepers\n",
+  "detector": {
+    "sample_rate": 16000,
+    "num_threads": 1,
+    "max_active_paths": 4,
+    "keywords_score": 1.0,
+    "keywords_threshold": 0.25,
+    "num_trailing_blanks": 1
+  }
+}

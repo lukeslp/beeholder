@@ -1,0 +1,175 @@
+{
+  "runtime_source_commit": "2a9273bcd109a4d7d90d023847cce85421801120",
+  "base_source_commit": "84b7e0de5e6eb4a45a9ba416df420bb2165c1859",
+  "source_manifest_sha256": "4187d4dfda01dde878746335b04cbc51a1a5f8aa0d70945d38e513e08b4e26d0",
+  "source_input_files": 183,
+  "apk": {
+    "package": "io.github.pablocollantes.releasethebee",
+    "version_code": 23,
+    "version_name": "0.5.4-beeholder.2",
+    "signer_sha256": "e1faa235dbdd132ac86856639b60b12ad9f9b658fc921fd8160db84ed8dfa28d",
+    "sha256": "22cf43b9949e1b4a3b02970d862c3f19bb7ada3e80800739fe449c24dfcf9c2c",
+    "bytes": 38892591,
+    "wake_activation": false,
+    "installed": false
+  },
+  "jvm": {
+    "tests": 374,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 17
+  },
+  "native": {
+    "passed_distinct": 65,
+    "failed": 0,
+    "skipped": 0,
+    "compact_cases": 8,
+    "emulator": "Beeholder_Cover_20261105",
+    "api": "36.1",
+    "normal_display_px": [
+      1080,
+      2400
+    ],
+    "density_dpi": 420,
+    "synthetic_compact_height_dp": 320,
+    "synthetic_font_scale": [
+      1,
+      2
+    ],
+    "egress": "loopback-only IPv4/IPv6; explicit fictional server fixtures; no owner configuration/model/library",
+    "cleanup": "temporary fixtures, enrollments and reverse removed; owned display overrides restored and emulator stopped"
+  },
+  "red_case": {
+    "apk_sha256": "719aaa842467f28295c68664c2bc9b4815470195a7e777862a05902438b2c4ec",
+    "case": "CoverWindowInteractionTest#directControlsRemainReachableWithLargeStatusNotice",
+    "failure": "Play control not displayed despite scrolling at2x text and long notice; generic scroll-to-first-item avoids implementation-key coupling",
+    "same_case_passes_candidate": true
+  },
+  "physical": {
+    "install": {
+      "observed_at": "2026-11-06T10:00:49.850962+00:00",
+      "runtime_commit": "2a9273bcd109a4d7d90d023847cce85421801120",
+      "before_apk_sha256": "719aaa842467f28295c68664c2bc9b4815470195a7e777862a05902438b2c4ec",
+      "installed_apk_sha256": "22cf43b9949e1b4a3b02970d862c3f19bb7ada3e80800739fe449c24dfcf9c2c",
+      "same_manifest": true,
+      "uid_preserved": true,
+      "home_role_preserved": true,
+      "ime_preserved": true,
+      "collector_and_playback_inactive_before_after": true,
+      "install": "same-key in-place -r; code23 unchanged; no uninstall/data clear/downgrade/operational action"
+    },
+    "model": "SM-F776U1",
+    "android": "17",
+    "api": 37,
+    "oneui": "9",
+    "multistar_version": "11.2.03",
+    "surface": "actual closed cover through ordinary Samsung App Tray touch",
+    "cover_display_px": [
+      948,
+      1048
+    ],
+    "observed_upper_allocation_px": [
+      948,
+      839
+    ],
+    "entry_verified": true,
+    "recordings_and_bee_navigation": true,
+    "header_scroll_observed": true,
+    "inactive_unconfigured_state_only": true,
+    "hardware_actions": "none",
+    "saved_settings": "none",
+    "actual_unfold_refold": "one actual quiet cover/inner/cover draft round trip passed on these exact APKs; no process-death or operational acceptance",
+    "talkback": "off; not accepted",
+    "gadget18": {
+      "apk_sha256": "f39aa235b057f9128e38d46bf5643fa6916d6be2022af91a54db10dc4911b313",
+      "normal_cover_tray_entry": true,
+      "composer_reachable": true,
+      "content_not_recorded": true,
+      "fold_comparison": "same private draft digest before unfold, automatically foreground inner observation before input, and normal cover App Tray resume after refold",
+      "current_draft_snapshot_retained_for_fold": true,
+      "no_text_replacement_or_clear": true,
+      "pre_focus_value_not_measured": true,
+      "composer_after_refold": "one Tab did not expose the lazy footer; normal body scroll did",
+      "cover_refold_field_bounds_px": [
+        24,
+        620,
+        747,
+        679
+      ],
+      "draft_left_unchanged": true
+    },
+    "fold_check": {
+      "observed_at": "2026-11-06T11:53:34.964589+00:00",
+      "inner_posture": "OPENED (3)",
+      "inner_display": 0,
+      "inner_display_px": [
+        1080,
+        2520
+      ],
+      "refold_posture": "CLOSED (0)",
+      "cover_display": 1,
+      "bee_inner_resume": "existing Recents task card",
+      "bee_cover_resume": "ordinary Samsung App Tray touch",
+      "bee_settings_route_and_unsaved_sample_retained_both_transitions": true,
+      "bee_cover_field_bounds_px": [
+        76,
+        634,
+        872,
+        762
+      ],
+      "bee_sample_restored_empty_only_after_exact_match_without_save": true,
+      "bee_save_control_reachable": true,
+      "bee_settings_back_returns_to_bee": true,
+      "new_runtime_defect_found": false,
+      "talkback": "off throughout; accessibility_enabled0",
+      "final_launcher": "Almanac via ordinary Samsung shortcut",
+      "home_and_honeyboard_unchanged": true,
+      "service_state": {
+        "passive_rtb_binding_present": true,
+        "service_enabled": false,
+        "current_build_opt_in": false,
+        "playback_service_present": false
+      },
+      "limits": [
+        "one physical round trip",
+        "no process-death test",
+        "no live collector/provider/watch action",
+        "no TalkBack acceptance",
+        "no simultaneous/dual-fold hardware claim"
+      ]
+    }
+  },
+  "media": [
+    {
+      "file": "docs/images/compact-current23-20261106/physical-bee-recordings.png",
+      "sha256": "59782a60ac34f3c7487fab5e5a8d8c4b9b592105235b6fe3b01c319cadb749e8",
+      "width": 948,
+      "height": 1048,
+      "kind": "original physical-device screen capture; camera holes omitted",
+      "alt": "Closed Flip cover Recordings page showing the separate Bee tab and an empty, inactive phone library; header and body share the compact scroll owner."
+    },
+    {
+      "file": "docs/images/compact-current23-20261106/physical-bee-bee.png",
+      "sha256": "6f5d10b871376b41ea49c78bf26d26984ed19f2ef8250e9218c53f50a2a9d806",
+      "width": 948,
+      "height": 1048,
+      "kind": "original physical-device screen capture; camera holes omitted",
+      "alt": "Closed Flip cover Bee page showing its retained connection and microphone controls in the inactive state, with Recordings still available."
+    },
+    {
+      "file": "docs/images/compact-current23-20261106/physical-bee-scrolled.png",
+      "sha256": "de1aa0ca00a03c8dab88d12c38e8536109e58ab6b0cd97c425cf94f59170a542",
+      "width": 948,
+      "height": 1048,
+      "kind": "original physical-device screen capture; camera holes omitted",
+      "alt": "Closed Flip cover Bee page after scrolling the header away, exposing lower device-key and wake-listening information without invoking hardware actions."
+    }
+  ],
+  "distribution": "private candidate; no main/public download/F-Droid/store/firmware change",
+  "physical_candidate_installed": true,
+  "build_identity_note": "apk.installed=false is the unchanged build-tool identity field; actual same-key installation and pulled-byte proof are recorded under physical.install."
+}

@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Bee</title>
+    <link rel="stylesheet" href="/freebee/assets/web.css" />
+    <link rel="stylesheet" href="/freebee/assets/native_reader_web.css" />
+    <script defer src="/freebee/assets/native_reader_web.js"></script>
+    <script defer src="/freebee/assets/web.js"></script>
+  </head>
+  <body>
+    <!-- CVD matrices: Machado et al. (2009), via Colorspacious; see colorspacious-LICENSE.txt. -->
+    <svg class="simulation-defs" aria-hidden="true" width="0" height="0">
+      <defs>
+        <filter id="cvd-deuteranopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"
+          />
+        </filter>
+        <filter id="cvd-protanopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"
+          />
+        </filter>
+        <filter id="cvd-tritanopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0"
+          />
+        </filter>
+      </defs>
+    </svg>
+    <div id="appRoot">
+      <a class="skip-link" href="#main">Skip to sessions</a>
+      <header class="console-head">
+        <div class="toolbar">
+          <h1><a class="wordmark" href="#notebook">Bee</a></h1>
+          <nav aria-label="Views">
+            <button data-page="notebook" aria-current="page">Sessions</button
+            ><button data-page="sharing">Access</button
+            ><button data-page="storage">Storage</button
+            ><button id="showLive" hidden>Live</button>
+          </nav>
+          <details class="export-menu">
+            <summary>Export</summary>
+            <div class="menu-content">
+              <label for="exportFormat">Approved tasks</label
+              ><select id="exportFormat">
+                <option value="md">Markdown</option>
+                <option value="json">JSON</option>
+                <option value="ics">ICS</option></select
+              ><button id="downloadTasks">Export</button>
+            </div>
+          </details>
+          <button
+            id="helpButton"
+            class="help-key"
+            aria-label="Keyboard shortcuts"
+          >
+            ?
+          </button>
+        </div>
+        <section class="status-strip" aria-label="Capture and transport">
+          <div class="mic-state">
+            <span
+              id="micShape"
+              class="mic-shape unknown"
+              aria-hidden="true"
+            ></span
+            ><strong id="micTitle">unknown</strong
+            ><span id="micDetail" class="meta">no report</span>
+          </div>
+          <div class="capture-actions">
+            <button
+              id="record"
+              aria-keyshortcuts="R"
+              aria-describedby="recordReason"
+              disabled
+            >
+              Record</button
+            ><button id="mute" aria-keyshortcuts="M">Mute</button
+            ><button id="connect" aria-keyshortcuts="C">Connect</button
+            ><button id="stop" aria-keyshortcuts="D">Disconnect</button
+            ><button id="armWake" aria-describedby="wakeState" disabled>Listen for “hey geepers”</button
+            ><button id="disarmWake" aria-describedby="wakeState" disabled>Disarm wake word</button>
+          </div>
+          <span id="wakeState" class="meta" role="status">Wake listening requires an updated collector</span>
+          <span id="commandState" class="meta" role="status"></span
+          ><span id="recordReason" class="sr-only"></span>
+          <dl class="status-list">
+            <div>
+              <dt>BLE</dt>
+              <dd id="beeLink">unknown</dd>
+            </div>
+            <div>
+              <dt>Rx</dt>
+              <dd id="phoneLink">offline</dd>
+            </div>
+            <div>
+              <dt>Queue</dt>
+              <dd id="phoneSaved">unknown</dd>
+            </div>
+            <div>
+              <dt>ASR</dt>
+              <dd id="workerState">loading</dd>
+            </div>
+          </dl>
+          <details id="deviceDetails" class="diagnostics">
+            <summary>Diag</summary>
+            <pre id="diagnostics" tabindex="0"></pre>
+          </details>
+          <details id="deliveryDetails" class="diagnostics" hidden>
+            <summary id="deliverySummary">Delivery conflicts</summary>
+            <div id="deliveryConflicts"></div>
+            <p id="deliveryRetryState" class="meta" role="status"></p>
+          </details>
+        </section>
+      </header>
+      <div id="demoBanner" class="demo-banner" hidden>
+        <span>Synthetic data</span>
+        <details>
+          <summary>Preview</summary>
+          <label for="demoState">State</label
+          ><select id="demoState">
+            <option value="muted">Muted</option>
+            <option value="recording">Recording</option>
+            <option value="waiting">Pending</option>
+            <option value="record-pending">Record pending</option>
+            <option value="unconfirmed">Unconfirmed</option>
+            <option value="unknown">Unknown</option>
+            <option value="offline">Queued on phone</option></select
+          ><label for="demoVision">Vision</label
+          ><select id="demoVision">
+            <option value="none">Normal</option>
+            <option value="deuteranopia">Deuteranopia</option>
+            <option value="protanopia">Protanopia</option>
+            <option value="tritanopia">Tritanopia</option>
+            <option value="grayscale">Grayscale</option>
+          </select>
+        </details>
+      </div>
+      <div class="messages">
+        <div id="notice" role="status" aria-live="polite"></div>
+        <div id="error" role="alert" hidden>
+          <span id="errorMessage"></span
+          ><button id="dismissError" aria-label="Dismiss error">×</button>
+        </div>
+      </div>
+      <div
+        id="announcer"
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+      <main id="main" tabindex="-1">
+        <section id="page-notebook" class="page" aria-label="Sessions">
+          <div class="notebook-layout">
+            <aside class="recording-list" aria-label="Session list">
+              <div class="list-modes" role="group" aria-label="Session list mode">
+                <button id="sessionsMode" aria-pressed="true">Sessions</button>
+                <button id="reviewMode" aria-pressed="false">Needs review</button>
+              </div>
+              <form id="searchForm" role="search">
+                <label class="sr-only" for="search">Search sessions</label>
+                <div class="search-row">
+                  <input
+                    id="search"
+                    type="search"
+                    placeholder="Search (/)"
+                    autocomplete="off"
+                    aria-keyshortcuts="/"
+                  /><button type="submit">Find</button>
+                </div>
+              </form>
+              <div class="list-heading">
+                <h2 id="listTitle">Sessions</h2>
+                <span id="listHint" class="meta"></span>
+              </div>
+              <div id="recordings"></div>
+            </aside>
+            <article id="note" class="note" aria-label="Session">
+              <a id="allRecordings" class="back-link" href="#recordings"
+                >Sessions</a
+              >
+              <div id="emptyNote" class="empty">No session selected.</div>
+              <div id="liveNote" hidden>
+                <div class="section-heading">
+                  <h2>Live</h2>
+                  <span id="captionState" class="meta">draft</span
+                  ><button id="jumpNewest" hidden>Latest</button>
+                </div>
+                <p id="captionHint" class="meta"></p>
+                <div
+                  id="captions"
+                  class="captions"
+                  tabindex="0"
+                  aria-label="Live captions"
+                ></div>
+                <fieldset class="caption-options">
+                  <legend class="sr-only">Caption settings</legend>
+                  <label for="captionSize">Size</label
+                  ><select id="captionSize">
+                    <option value="1.25">20</option>
+                    <option value="1.5" selected>24</option>
+                    <option value="2">32</option>
+                    <option value="2.5">40</option></select
+                  ><label for="captionTiming">Window</label
+                  ><select id="captionTiming">
+                    <option value="4">4s</option>
+                    <option value="6">6s</option></select
+                  ><label class="check-label"
+                    ><input id="readCaptions" type="checkbox" />Announce</label
+                  >
+                </fieldset>
+              </div>
+              <div id="savedNote" hidden>
+                <div class="session-heading">
+                  <h2 id="noteTitle" tabindex="-1"></h2>
+                  <span id="noteMeta" class="meta"></span>
+                </div>
+                <audio
+                  id="audio"
+                  controls
+                  preload="none"
+                  aria-label="Session audio"
+                ></audio>
+                <p id="audioUnavailable" class="meta" hidden>Audio expired.</p>
+                <p id="legacyTiming" class="meta" hidden>This transcript predates source-aligned timing. Playback starts from the player; reprocess this recording to align its source times.</p>
+                <div class="note-actions">
+                  <button id="reprocessNote">Reprocess</button>
+                  <button id="editTranscript" aria-keyshortcuts="E">Edit</button
+                  ><button id="chooseShare">Select</button
+                  ><button id="grantCurrent" aria-keyshortcuts="G">
+                    Grant...</button
+                  ><button id="sendNativeReader">Send to Beeholder...</button
+                  ><button id="copySource">Link</button
+                  ><button id="bookmarkSource" aria-keyshortcuts="B">
+                    Bookmark</button
+                  ><a id="noteDownload" class="button" href="#">Markdown</a
+                  ><button id="entryJson">JSON</button
+                  ><button id="deleteNote">Delete...</button>
+                </div>
+                <p id="captureWarning" role="status" hidden></p>
+                <section id="summarySection">
+                  <div class="section-heading">
+                    <h3>Summary</h3>
+                    <button id="summarySource" class="text-action">
+                      Source</button
+                    ><span id="summaryStale" class="meta" hidden
+                      >stale
+                      <button id="rewriteSummary" class="text-action">
+                        Refresh
+                      </button></span
+                    >
+                  </div>
+                  <p id="summary" class="spoken"></p>
+                </section>
+                <section>
+                  <div class="section-heading">
+                    <h3>Transcript</h3>
+                    <span id="editStatus" class="meta" role="status"></span>
+                  </div>
+                  <div id="selectionTools" class="inline-tools" hidden>
+                    <button id="selectAll">All</button
+                    ><button id="clearSelection">None</button
+                    ><span id="selectionCount" class="meta"></span
+                    ><button id="reviewShare">Grant...</button
+                    ><button id="cancelSelection">Close</button>
+                  </div>
+                  <div id="conflict" class="conflict" hidden>
+                    Source changed. <button id="loadLatest">Reload</button
+                    ><button id="keepEditing">Keep draft</button>
+                  </div>
+                  <div id="segments"></div>
+                  <div id="editActions" class="inline-tools" hidden>
+                    <button id="saveTranscript">Save</button
+                    ><button id="cancelEdit">Cancel</button>
+                  </div>
+                </section>
+                <section>
+                  <div class="section-heading"><h3>Tasks</h3></div>
+                  <div id="tasks"></div>
+                </section>
+                <details id="episodeDetails" class="metadata">
+                  <summary>Episodes &amp; context</summary>
+                  <div class="section-heading">
+                    <p id="episodeTrip" class="spoken"></p>
+                    <button id="editEpisodes" type="button" disabled>Edit ranges</button>
+                  </div>
+                  <p id="episodeStatus" role="status" aria-live="polite">Loading ranges…</p>
+                  <div id="episodeList"></div>
+                  <form id="episodeForm" class="episode-form" hidden>
+                    <label for="tripLabel">Trip label</label>
+                    <input id="tripLabel" maxlength="160" autocomplete="off" />
+                    <p class="meta">Labels are my assertions. Ranges use seconds; audio stays intact.</p>
+                    <div id="episodeRows"></div>
+                    <div class="inline-tools">
+                      <button id="addEpisode" type="button">Add range</button>
+                      <button id="saveEpisodes" type="submit">Save</button>
+                      <button id="cancelEpisodes" type="button">Cancel</button>
+                    </div>
+                  </form>
+                  <div id="episodeConflict" class="conflict" hidden>
+                    Ranges or source changed. Draft retained.
+                    <button id="reloadEpisodes" type="button">Discard draft and reload</button>
+                  </div>
+                  <form id="episodePreviewForm" class="episode-form">
+                    <label for="episodeQuestion">Recall question</label>
+                    <input id="episodeQuestion" maxlength="512" required autocomplete="off" />
+                    <fieldset id="episodeScope"><legend>Source scope</legend>
+                      <label class="check-label"><input id="episodeWholeSession" name="episodeScopeMode" type="radio" value="whole" checked /> Whole session</label>
+                      <label class="check-label"><input id="episodeSelectedRanges" name="episodeScopeMode" type="radio" value="ranges" /> Selected ranges</label>
+                      <div id="episodeChoices" hidden></div>
+                    </fieldset>
+                    <label class="check-label"><input id="episodeIncludeLabels" type="checkbox" /> Include owner labels</label>
+                    <fieldset id="episodeContextScope"><legend>Imported context</legend><div id="episodeContexts"></div></fieldset>
+                    <div class="inline-tools"><button id="previewEpisodes" type="submit" disabled>Preview input</button><span class="meta">No model request.</span></div>
+                  </form>
+                  <section id="episodePreview" aria-labelledby="episodePreviewTitle" hidden>
+                    <h3 id="episodePreviewTitle" tabindex="-1">Evidence preview</h3>
+                    <p id="episodePreviewStatus" role="status"></p>
+                    <p id="episodeCoverage"></p>
+                    <p id="episodeOmissions"></p>
+                    <div id="recallEvidence" class="recall-evidence"></div>
+                    <details id="episodeExactInput"><summary>Exact input</summary><pre id="episodeMessages" tabindex="0" aria-label="Exact model input"></pre></details>
+                    <details><summary>Manifest, coverage &amp; omissions</summary><pre id="episodeManifest" tabindex="0"></pre></details>
+                    <form id="recallSubmitForm" class="episode-form">
+                      <p id="recallDestination" class="meta"></p>
+                      <p id="recallQuality" class="meta" role="status">Generated answers are unavailable until this profile passes its quality checks.</p>
+                      <label class="check-label"><input id="recallReviewed" type="checkbox" /> I reviewed these exact excerpts and the destination.</label>
+                      <label id="recallRemoteChoice" class="check-label" hidden><input id="recallRemoteConsent" type="checkbox" /> Send these selected owner labels and imported observations to this remote destination for this request.</label>
+                      <button id="recallSubmit" type="submit" disabled>Generate reviewed answer</button>
+                      <p id="recallSubmitStatus" class="meta" role="status"></p>
+                    </form>
+                  </section>
+                  <section id="recallResults" aria-labelledby="recallResultsTitle">
+                    <h3 id="recallResultsTitle">Saved recall jobs</h3>
+                    <p class="meta">Failed or interrupted work needs a fresh preview and explicit submission.</p>
+                    <div id="recallUncertain" class="conflict" hidden>
+                      <p id="recallUncertainStatus" role="status"></p>
+                      <button id="recallCheckSubmission" type="button">Check submission</button>
+                    </div>
+                    <button id="recallRefresh" type="button">Refresh jobs</button>
+                    <p id="recallJobsStatus" class="meta" role="status"></p>
+                    <div id="recallJobs"></div>
+                    <section id="recallAnswer" aria-labelledby="recallAnswerTitle" hidden>
+                      <h4 id="recallAnswerTitle" tabindex="-1">Reviewed answer</h4>
+                      <p id="recallAnswerQuestion"></p>
+                      <p id="recallAnswerStatus" role="status"></p>
+                      <div id="recallClaims" class="recall-evidence"></div>
+                      <p class="meta">Citations identify the reviewed evidence. They do not independently verify a generated claim.</p>
+                    </section>
+                  </section>
+                </details>
+                <details id="historyDetails" class="metadata">
+                  <summary>History</summary>
+                  <p id="historyStatus" class="meta" role="status"></p>
+                  <div id="historyList"></div>
+                  <pre id="historyPayload" tabindex="0" aria-label="Read-only historical version" hidden></pre>
+                </details>
+                <details class="metadata">
+                  <summary>Meta</summary>
+                  <pre id="entryMeta" tabindex="0"></pre>
+                  <div id="bookmarks"></div>
+                </details>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section
+          id="page-sharing"
+          class="page settings-page"
+          aria-labelledby="sharingTitle"
+          hidden
+        >
+          <div class="section-heading">
+            <h2 id="sharingTitle" tabindex="-1">Access</h2>
+            <button id="chooseRecording">New grant...</button>
+          </div>
+          <div id="shares"></div>
+          <div id="nativeReaders"></div>
+          <div id="nativeReviewers"></div>
+          <details class="metadata">
+            <summary>Scope</summary>
+            <p>
+              Read-only text snapshots. No audio. Expiry, revocation or source
+              edits end access. Downloaded copies remain with the client.
+            </p>
+          </details>
+        </section>
+        <section
+          id="page-storage"
+          class="page settings-page"
+          aria-labelledby="storageTitle"
+          hidden
+        >
+          <h2 id="storageTitle">Storage</h2>
+          <p id="vaultState" class="mono">checking</p>
+          <dl class="storage-facts">
+            <div>
+              <dt>Sessions</dt>
+              <dd id="vaultRecords">unknown</dd>
+            </div>
+            <div>
+              <dt>Phone backlog</dt>
+              <dd id="backlog">unknown</dd>
+            </div>
+            <div>
+              <dt>Phone report</dt>
+              <dd id="lastPhoneReport">unknown</dd>
+            </div>
+          </dl>
+          <p id="storageWarning" class="attention" hidden></p>
+          <p id="ownerDeleteNotice" class="attention" hidden></p>
+          <p id="localStorageAdmin" class="meta" hidden>Open the notebook on your Mac to change storage settings.</p>
+          <section aria-labelledby="backupTitle">
+            <h3 id="backupTitle">Recovery snapshots</h3>
+            <p id="backupVerified">No verified recovery point</p>
+            <p id="backupState" class="meta">Backup status unavailable</p>
+            <p id="backupWarning" class="attention" role="status" hidden></p>
+          </section>
+          <form id="retentionForm" class="inline-tools retention">
+            <label for="keepNotes">Notes</label
+            ><select id="keepNotes">
+              <option value="">Keep</option>
+              <option value="7">7d</option>
+              <option value="30">30d</option>
+              <option value="90">90d</option>
+              <option value="365">365d</option></select
+            ><label for="keepAudio">Audio</label
+            ><select id="keepAudio">
+              <option value="">Keep</option>
+              <option value="7">7d</option>
+              <option value="30">30d</option>
+              <option value="90">90d</option>
+              <option value="365">365d</option></select
+            ><button type="submit">Save</button
+            ><button id="reviewExpiry" type="button">Expire...</button>
+          </form>
+          <details class="metadata">
+            <summary>Boundaries</summary>
+            <ul>
+              <li>
+                Mac application data: AES-GCM, Keychain key, in-memory search.
+              </li>
+              <li>Phone outbox: Keystore key, acknowledged delivery.</li>
+              <li>
+                Phone archives, research files and exports have separate
+                lifetimes.
+              </li>
+              <li>
+                Deleting a Mac session revokes its grants. An offline phone
+                receives the tombstone on reconnect.
+              </li>
+              <li>
+                Key loss prevents recovery. Encryption does not isolate an
+                unlocked process.
+              </li>
+            </ul>
+          </details>
+        </section>
+      </main>
+      <dialog id="shareDialog" aria-labelledby="shareTitle">
+        <form id="shareForm">
+          <h2 id="shareTitle">Grant</h2>
+          <p id="shareDescription" class="meta"></p>
+          <div
+            id="sharePreview"
+            class="share-preview"
+            tabindex="0"
+            aria-label="Grant preview"
+          ></div>
+          <div class="grant-fields">
+            <label for="shareName">Client</label
+            ><input
+              id="shareName"
+              required
+              maxlength="80"
+              autocomplete="off"
+            /><label for="shareExpiry">TTL</label
+            ><select id="shareExpiry">
+              <option value="3600">1h</option>
+              <option value="86400" selected>24h</option>
+              <option value="604800">7d</option>
+            </select>
+          </div>
+          <label class="check-label"
+            ><input
+              id="shareReviewed"
+              type="checkbox"
+              required
+            />Reviewed</label
+          >
+          <div class="dialog-actions">
+            <button type="submit">Export grant</button
+            ><button id="cancelShare" type="button">Cancel</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="deleteDialog" aria-labelledby="deleteTitle">
+        <h2 id="deleteTitle">Delete session?</h2>
+        <p>Mac audio, text and tasks. Grants revoked.</p>
+        <div class="dialog-actions">
+          <button id="confirmDelete">Delete</button
+          ><button id="cancelDelete">Cancel</button>
+        </div>
+      </dialog>
+      <dialog id="expiryDialog" aria-labelledby="expiryTitle">
+        <h2 id="expiryTitle">Expire</h2>
+        <p id="expiryDescription"></p>
+        <pre id="expiryPreview" tabindex="0"></pre>
+        <div class="dialog-actions">
+          <button id="applyExpiry">Delete expired</button
+          ><button id="cancelExpiry">Cancel</button>
+        </div>
+      </dialog>
+      <dialog id="helpDialog" aria-labelledby="helpTitle">
+        <h2 id="helpTitle">Keys</h2>
+        <label class="check-label"
+          ><input id="enableKeys" type="checkbox" checked />Single-key
+          shortcuts</label
+        >
+        <dl class="key-map">
+          <div>
+            <dt>/</dt>
+            <dd>Search</dd>
+          </div>
+          <div>
+            <dt>j / k</dt>
+            <dd>Next / previous session</dd>
+          </div>
+          <div>
+            <dt>r / m</dt>
+            <dd>Record / mute</dd>
+          </div>
+          <div>
+            <dt>c / d</dt>
+            <dd>Connect / disconnect</dd>
+          </div>
+          <div>
+            <dt>l</dt>
+            <dd>Live</dd>
+          </div>
+          <div>
+            <dt>e</dt>
+            <dd>Edit transcript</dd>
+          </div>
+          <div>
+            <dt>g</dt>
+            <dd>Grant</dd>
+          </div>
+          <div>
+            <dt>b</dt>
+            <dd>Bookmark playback position</dd>
+          </div>
+          <div>
+            <dt>Esc</dt>
+            <dd>Close / cancel</dd>
+          </div>
+        </dl>
+        <button id="closeHelp">Close</button>
+      </dialog>
+      <dialog id="watchDialog" aria-labelledby="watchTitle">
+        <h2 id="watchTitle">Watch source</h2>
+        <p id="watchMeta" class="meta"></p>
+        <blockquote
+          id="watchQuote"
+          class="share-preview"
+          tabindex="0"
+          aria-label="Selected watch source"
+        ></blockquote>
+        <p id="watchOpenNote" class="meta">
+          Open shows the full recording in this browser, including lines outside
+          this excerpt.
+        </p>
+        <span id="watchStatus" class="meta" role="status"></span>
+        <div class="dialog-actions">
+          <button id="watchOpen" aria-describedby="watchOpenNote">Open full recording</button
+          ><button id="watchBookmark">Bookmark</button
+          ><button id="watchCancel">Cancel</button>
+        </div>
+      </dialog>
+    </div>
+  </body>
+</html>

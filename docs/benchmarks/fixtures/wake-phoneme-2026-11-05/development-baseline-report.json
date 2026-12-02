@@ -1,0 +1,2816 @@
+{
+  "schema": 2,
+  "phase_id": "wake-phoneme-2026-11-05",
+  "evaluation_contract": "source-components-phrase-window-v2",
+  "model_id": "sherpa-kws-zh-en-3M-int8-2025-12-20-phone",
+  "runtime_version": "2.0.1",
+  "candidate_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+  "model_manifest_sha256": "b97e85c860582832a839f7ab55f90916616120b6a69ef2b0c884283a70af2bfe",
+  "profile_sha256": "ef63254392708a51719451037cea549c889dcd4cea6882622b53599f26da685b",
+  "phase_receipt": {
+    "attempt": 1,
+    "stage": "development",
+    "status": "reserved",
+    "candidate_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+    "dataset_sha256": "1524375313cfeaefe2133d55de7c92b2e9e358efe3d44caddd0144dca5edb680",
+    "protocol_sha256": "85b2c39b6c6a9fcd24454f62451c3972c3eb827c2795475744fb2ba63ee8b9db",
+    "selection_sha256": null
+  },
+  "dataset": {
+    "schema": 2,
+    "phase_id": "wake-phoneme-2026-11-05",
+    "split": "tuning",
+    "kind": "licensed-speech",
+    "positive_max_delay_seconds": 0.8,
+    "items": [
+      {
+        "id": "negative-LibriSpeech-dev-clean-1272-128104",
+        "sha256": "0270ae8978dd72b62b117761a4cb47c889a7b08d088a739cbf6975ac3181f024",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0000",
+            "sha256": "4e25e22555cd16e90edb0a3b49fdcf1fe652b2a1250ab643634db33895c75b41",
+            "text_sha256": "9ed9a726f8b973252de284bf878668198435473d4af80795424178eff5e7fb48",
+            "frames": 93680,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0001",
+            "sha256": "46a9d58622b4675b29564da2d9ba73e702241c5fa969f12c387cad4aa984276a",
+            "text_sha256": "40402bb3c5333804fe25892134f56d0cb726e428464c2fde185e2989544b58c6",
+            "frames": 77040,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0002",
+            "sha256": "59bf7bb1129c11734a8dd362ad52b4e10ae31c03f0879fc92f7107ecd513513f",
+            "text_sha256": "0d7fe75e82db9bc05001924fb526cb0ee00147c979b93d61c88ebc70a74b2eb5",
+            "frames": 199760,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0003",
+            "sha256": "60d72657439cd3092fc2313efe0fabd31f0cd2f28f8ca46a21380c290b2e031d",
+            "text_sha256": "5b7bc82298c83c66f0723c947b336f5c12b10817862b301bed0fa3951f9d7d4b",
+            "frames": 158400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0004",
+            "sha256": "07244790e9a8300bfcbf12c28ac5230792e75238d03b2ac167a72bf3943c5404",
+            "text_sha256": "81055ff5043b8d6ddf17a888d6a1d3e8265a2a0665dcc5aaf19ab0fd9f4236fe",
+            "frames": 470400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0005",
+            "sha256": "870faa0669d19ca8416b9923cdf722ba9fd6ccce766a50583fa9c0f808b39eba",
+            "text_sha256": "71f2a6f05b10a884af21360bb77be58f51d06739e31f960079f81686b22bdf95",
+            "frames": 144160,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0006",
+            "sha256": "12475ade3c01c9f750bfc95e1c5a5dd05afcfe30141a0f5464da59f0c01d26e4",
+            "text_sha256": "8cfe3f582a8e1001336765423a8d5f546b33c3bbc2a1c158f05a4af0db457e27",
+            "frames": 90240,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0007",
+            "sha256": "84998a43cb534e09801f5522b9ed0aa58e88035c9727bc8e4d362a7bc158d0b6",
+            "text_sha256": "2d177ce8ced9c7725d94a75fed2d93c2afd8f986f380c93a8da62876493692ea",
+            "frames": 147840,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0008",
+            "sha256": "08a3f099d544fac5df1b6105bfd4952d911995f271b494c9a689c083c39ab855",
+            "text_sha256": "64c261881dffd548ad063fadd8327ebb6c86be2b43a2513710e0c726bad475f9",
+            "frames": 81920,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0009",
+            "sha256": "2bfbcdfab6024ccd3bfeb4e883cc7f9cc613235e504bfc068fd34069056513b7",
+            "text_sha256": "fbca69ac54c82666dcffc809728401c36385797be020c824a1b8249fbf48a172",
+            "frames": 292640,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0010",
+            "sha256": "2ebbcaa44f14c15fd8afd0e4a71cae494377d30812a0ba05d6be07c55d00bbea",
+            "text_sha256": "d58dbe014a590945516fdc93ed333e6dd47adcd86bf70b6ffa83dbd5ff2e88bf",
+            "frames": 89600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0011",
+            "sha256": "d481b97c34ef7c5087dcd53f93d311e050834ba5e4b0f9165f6a8e9e8c7fb245",
+            "text_sha256": "a3df71c5c612cab9596fe610d4a9939a492ea4806281df62a24c79d2a4d658af",
+            "frames": 241840,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0012",
+            "sha256": "222cd90cd9edf086096fb0abba901b772f8ca4e763d5becb803b0a7f9b16ace9",
+            "text_sha256": "f722d80bbed9aecc395fb97de0620259e313e35d04635d2d3ea061b58a81db10",
+            "frames": 86080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0013",
+            "sha256": "4e090445122aee10fe3045cf79fb234f5059e6b911c0ffcbedb91e04c20473ae",
+            "text_sha256": "2e5d4250268bbdcbdec22daecba9d1ff4b9f2195096b20bfbc22eb7741ee2390",
+            "frames": 113600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-128104-0014",
+            "sha256": "5e7e3b96d975c74c952209a4d3a0731ec57019689685e1cf5f3c73a76f6f8a36",
+            "text_sha256": "2776be62081fecda1e8a7ea7c71148af8eb6df8173a5a66e59e8d87374514d8a",
+            "frames": 35920,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "44c73cf5b1c815ddebb53a207cc2c8ca5e8f8d54e8606472cc45e2e137bb9c8e",
+        "source_seconds": 145.195,
+        "padding_frames": 0
+      },
+      {
+        "id": "negative-LibriSpeech-dev-clean-1272-135031",
+        "sha256": "a43375ef31e3ac15e5215b5a88d79ce9dab83ca2c0790fbf3377e473438a5e5c",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0000",
+            "sha256": "26cbebbdd8954104c936dc38fbb8a80958f2169ada0fa6fe46a89cfa9e3d824c",
+            "text_sha256": "377564e8f3e8f6c752cb7e8aadfb8a56542bca20edcc5c4734747ee34eb27d0b",
+            "frames": 174160,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0001",
+            "sha256": "7565c448f1e4cab4eebce19116ad20b22b24a5c38a82a2f98ae19bb068a3aecb",
+            "text_sha256": "2b142c5dc2b2c60945611bcecbb8a5cdb360c49fecc032b9b833d33b2e93d2a4",
+            "frames": 178080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0002",
+            "sha256": "6fbbe1b5e143f2ac7baa9c62bbf3575d34ab79a79f9fcbaa0cac60c2e08e1703",
+            "text_sha256": "a57d56e1a2ce9b8045a490a26966ecc617a5e57573e248c2850fe619816fd4a9",
+            "frames": 183600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0003",
+            "sha256": "80f47603018506ec4a646b68d9f7716b132d8d5ee740dc503ed4f9122cd76243",
+            "text_sha256": "39c50b981b7ede3a11d11e6961c053a0389d467917c06817f6d991bb50cb1441",
+            "frames": 76080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0004",
+            "sha256": "919d80690bed932be273b0e6e3512b18a6166ed974400ca7e03903760ef24420",
+            "text_sha256": "dbbe05ec7e81cbae2f7111b322c1fc61425eff798e290127c138db9e91318b77",
+            "frames": 67600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0005",
+            "sha256": "d3da297f1f6a0f933ce6d778b8dc8fecff4cc7c21616dbd536146e76ebb98fbe",
+            "text_sha256": "2c39c51738aacafef3c1fa88d707f639d7837c712d979a337cc08f42d4edc2f1",
+            "frames": 74000,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0006",
+            "sha256": "65ae3678b861333fb9ba2e5d7db9a0f77fe58ad89d4480872eeb62d22e894dd3",
+            "text_sha256": "cec64d4fba4eb13f5b1800fb208fd024f31c3194be80dd09537eb0fd8e5c69c5",
+            "frames": 65440,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0007",
+            "sha256": "1d1b4106711196bcf15091b2df60096dfa234132df32f5d7a57ef4931dfc5d83",
+            "text_sha256": "fe4f8ff5624bb27052a647d090ae9300c1bcba8fbb6e20535135e671ac7e1d4e",
+            "frames": 64880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0008",
+            "sha256": "bc3c6a74fccbe7a7c86f9f59ed4589d8be65dc84d00a3d413b58d4722a341570",
+            "text_sha256": "4ddfc5aa97b30a2d7f44a776a176fba25fdc67bd64165df8401c1d7725ec8010",
+            "frames": 58720,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0009",
+            "sha256": "d23fc0e9c9ccb35f6ec9223954c921e1c9daa0cc9d8e8ad10b3b9cb4b14b6617",
+            "text_sha256": "dc0b2701472c05392e6dac8c6904b6386377b1da466ac8321d11f81a7e6caf89",
+            "frames": 30560,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0010",
+            "sha256": "cec411cc16334eae88f793cf4cc0c2c6f83087c06b4e11a451c329a33b26b884",
+            "text_sha256": "bb5721e78b1b1798181b23f82d293d9c5358ba150a44216fcc3ca19a376b2b82",
+            "frames": 143920,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0011",
+            "sha256": "765c97d18eb1aa76ab4223359dd403ab8e606d9dc195c0b82f4b6b40b5b91a14",
+            "text_sha256": "6da65f8914d72b3efa57927edaab9018314c5030d88831ad9bdc399d9fe2e84a",
+            "frames": 50880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0012",
+            "sha256": "2da8a3d5a915be58a29cae9520c94e96395619f1dd3a0968486c9d5154b77b12",
+            "text_sha256": "ebdd80bbce3e4629efbf4b28bf6ddeb1f77b9cf5a365635938417cf74ee39001",
+            "frames": 32640,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0013",
+            "sha256": "52e72bda6f458ffea420adc0044fd93392d16d3f0393f03c71888b773e9ad02c",
+            "text_sha256": "1c2d8ecc648daa8c28d3b446d47afb335d8bd649490fe9115ce8f800be468c70",
+            "frames": 59200,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0014",
+            "sha256": "659d4e11b195fa5e15dcb1fa860d703cbb9e1a57fa307d4ac6a6093435cf49cb",
+            "text_sha256": "1732ed15b851c48c1fb715533478ac130bd4cb7c49f17b4e7036bc42233d7fe6",
+            "frames": 27840,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0015",
+            "sha256": "95eb0d408f2f4275bd44995e2202b1b1377ac00538662d5cae509de32e9d353f",
+            "text_sha256": "b40624c84b0c20defc7bd0f01235dbadd956881d70c60447eaaa82aa9e740d1e",
+            "frames": 118000,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0016",
+            "sha256": "e4ef839a12f5e01279f449fbec8decd9917a2a01516a8a67635c4cde526caee5",
+            "text_sha256": "6635035eef3452e0488ba8878556fba78061c8b66b81616a4abc17dfed709578",
+            "frames": 36480,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0017",
+            "sha256": "18bf640efb70a8735f674c4289ab2cc9ee42a529e097dca376d0f69a3907e56f",
+            "text_sha256": "fd7ef42c2a68d05aea9684229ff9656926e48967aee8d0eaff4e8d44401d562e",
+            "frames": 109760,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0018",
+            "sha256": "db055fdf17b99b4e68f2e2bdbd01a5a8388321df44e0fcb1600e6b4387466fc3",
+            "text_sha256": "9b0b9b3887cc247b794d4facaed14b740e468e1521ffcbbca567ef3e89d23426",
+            "frames": 39119,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0019",
+            "sha256": "c19e0c3de6100627ffbca103dc5d8502dc6d74a3e1f06e00d5e6dc6ffbb25d94",
+            "text_sha256": "bafb2c865b57de597b842c9ebaa6a9729372a7355bbaf780c34fafe678b7f1f5",
+            "frames": 56400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0020",
+            "sha256": "293af6add35a8f87e03f4ec59ef6e23538293c6fc8be45346dd17f6a69cc7f1f",
+            "text_sha256": "74d5fc2a681cb5a2cb50d1d2e0b6b6eee6e6288380c052a5e8596c315bdf28af",
+            "frames": 74400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0021",
+            "sha256": "cce5a7959d35cd34310e6868853d7d755b5aa13caa9579ddbaf0e5b28ffd29fd",
+            "text_sha256": "afcbe5811a10946423948c5484f79ae664453771be5cb4878d57c3d05cac05c4",
+            "frames": 41520,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0022",
+            "sha256": "0d3573eac7e74ab8c05a5743b050bd6bda2e6f73629bc7ec338394206a29e7f2",
+            "text_sha256": "9cfd3b1ba3fb4e0ce08ca407158b0691f7ab905de7976f369afc173969e96901",
+            "frames": 43120,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0023",
+            "sha256": "9d37ebdf780a28eaeebaada1f12bc2b2a2fca2278c09a2652f5e5b7e9420aa04",
+            "text_sha256": "ed291471d6e789ab94ef62453409c2322366559772e336ce94dce0978d7c9589",
+            "frames": 120320,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-135031-0024",
+            "sha256": "f1359484fb8e3647248cc1f6fd978d331f83fbfe20e173e287110c087c45d967",
+            "text_sha256": "104f0ecbab4790ab66151310ae142a0a2bd2786cab7cc9e22311b8c2a9ced7e4",
+            "frames": 231520,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "a806cac4edb4aea3e54bb5484e5cd73a50de271d91d75c8a674b1f3d74f7249b",
+        "source_seconds": 134.8899375,
+        "padding_frames": 0
+      },
+      {
+        "id": "negative-LibriSpeech-dev-clean-1272-141231",
+        "sha256": "6c955fb3ba6ae4ba689432a26e03e0cb38acc388cc2fd11f54c18dd205eff9f0",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0000",
+            "sha256": "adb240047a1e0732c96b029b7dbd7c81a17c853cbd30aec0ee0d9c4e59fe720a",
+            "text_sha256": "119a42e0e6a35dc5600e4d0136218057265a328119f6ca48510664ea35588433",
+            "frames": 74400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0001",
+            "sha256": "5ec33d1ae2a06430ddd4faa6090673f7dbb09f71405ce401a08301eedb313275",
+            "text_sha256": "1caa9917b528372ddbbef563053aa2cdc235e551b0702658a63352528440fa63",
+            "frames": 104560,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0002",
+            "sha256": "9a490059a63cd2f92fbc8c447135ed87f97ed36ee53714987b01c8ac7c33dec4",
+            "text_sha256": "5af7f61460c174b71df9a8d61729f761b49548c7d436790a939bc2247ab50030",
+            "frames": 213360,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0003",
+            "sha256": "da658227a61fdfefa7a54ad9bb4614a7da33e335358e5b3620ddcf7c93c3e77f",
+            "text_sha256": "15210628303fc3bb85072136afae9381fb699da6ad902a4a63097a3b63a48c9e",
+            "frames": 86720,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0004",
+            "sha256": "34c4339d921ca363faa292996ea12864c9bbdb5a69fa40178e41629f069a36e0",
+            "text_sha256": "3f59f90d9a3c4edd82d63d805373f9fb77ab51c725eefde873843d8d57bc729f",
+            "frames": 81440,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0005",
+            "sha256": "65265556f1956c0f20f5234b6aa2166dfdcde396ffc3cd1287d9e9e64489afbb",
+            "text_sha256": "5131cacf345ef78d384f342ffe2de410f54c65f196debb63bd38eb9168f3aa08",
+            "frames": 92960,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0006",
+            "sha256": "c3e32102b9faeb6dc3ec5203440d4e2a365cc0ea44fa6aeaefe5e3668a9a8585",
+            "text_sha256": "5362a5d44c66b9cc33ac5e8d3cc549d1841d954c075f78cff3b98b9d76823e60",
+            "frames": 78880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0007",
+            "sha256": "1cc95ce7c6be4352b94c10d77a4b0475ccc5ad543b0d3a5f791459963ce4efb1",
+            "text_sha256": "e26bd331c6fa569eee47183ade5adb9561726501ff809e85caf02bcf96ed60d2",
+            "frames": 75760,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0008",
+            "sha256": "1d5eb4bf16f57e21ac034f012f37c9b97a61f8e2552a441352b9d0eab58c48e7",
+            "text_sha256": "e114c0d9404ca70d43c343c9b94983a2f1395a59ff471e775607a445513afeec",
+            "frames": 73520,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0009",
+            "sha256": "42cf54411f05e2cd4397d9e7cbfb566c204954e1d6dc3f892b57499433c8e7fd",
+            "text_sha256": "23b783c5ebc0a99ab08564d6bae24ca3eff93a63077a693b4a14fbcbefc174d2",
+            "frames": 137920,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0010",
+            "sha256": "b0316adbccaff2af04f6d397c03905f157a6b2418a9b54e88a16d5859b000211",
+            "text_sha256": "db82c4dd88409f3bf4774d14572f37925fbf28ba1947db7ceeba0780180cd0b2",
+            "frames": 172160,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0011",
+            "sha256": "49975adce742d343d7755ad7e52f75f93bf28ee6f9f038b4dab9a217336b78f7",
+            "text_sha256": "b3c6d42eeee2a7c49cc9025d1a0c497486023e44a213ed621648f4e8f6e0cbb2",
+            "frames": 80240,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0012",
+            "sha256": "3559a8ddb75104a20769c00b17226fb86de0e4329bfca313833eb83c0561efef",
+            "text_sha256": "5aaef669bf1ddf6ec8f05bd04433b3da248f6113cd9480a1b39897cb2f61bf42",
+            "frames": 123840,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0013",
+            "sha256": "ff87e7b407cf5355d492e618dbc87e9800a688ccb950ab1ac693d64a1bcfb80f",
+            "text_sha256": "75254e93e6a82fe21435d21f37afbb48186c47b72ec6817a6546595e424720b8",
+            "frames": 26239,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0014",
+            "sha256": "9a2410edf224fc38005243625b49e18fba5b297867171177906f9ed1f808b714",
+            "text_sha256": "529a1c7b22636112b92ad284a688c8ccdf774336c5583cd7e548de67ee32c00f",
+            "frames": 116880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0015",
+            "sha256": "24727264f148b3bbe587338e1456281298e6cbd7a29eff07ab06ea096cbdd174",
+            "text_sha256": "df6f9a9a03db8edfd6ae5f8155fa30af23b15bf39b7fba579b94736d1ce93301",
+            "frames": 90880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0016",
+            "sha256": "2de6e800e9a973de275a2c57ef2a8ccf0e25655f0158a0a551bdc0e944607ebc",
+            "text_sha256": "117845809ebf8cb5c42df412023029d7ef561a984c547b3116e8cf75eeb0f511",
+            "frames": 29600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0017",
+            "sha256": "54aac47c491c01ca59b3be862b9f53cf4fd93862e1363b02471d910f76e3b4ac",
+            "text_sha256": "04011187b36ff28951f7a9317c4ec8ebe7c5c4ba0b0028586da9d32b2338fae9",
+            "frames": 59760,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0018",
+            "sha256": "dcc9cc41630ec440e639cf8349899f6e76000d728659ca42ef7ac0ef003ca201",
+            "text_sha256": "1a39e8d88485c67d9167c8fc09156484af912dc19cd49546c564886ac37ec188",
+            "frames": 96000,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0019",
+            "sha256": "42735cf9485cd4c93d766d01cddebabed5a21f49e26a9c6dd15f8e5db2f6b5a6",
+            "text_sha256": "528e3d48b6ed9a09c1986317acd4a2a4fd4b2628cf438ecb1dedb0ae96fc826f",
+            "frames": 75200,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0020",
+            "sha256": "3998b463548c90f6686faf96432cc237c96f0bd784d8124a1a3c851fd4451acf",
+            "text_sha256": "e17a4dac066ab35601bf908381cd080def8fbb15462c8ff9abd0f4b51cf11dd9",
+            "frames": 69120,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0021",
+            "sha256": "f40d906923ec180a258635ec7bf5bfdaeac2c1ee3bef24c32ef6361b420d6ea8",
+            "text_sha256": "74d69d43b0d9aadd4f91743bb3555774e5d0df97a21da7fd18af5849f2897225",
+            "frames": 74400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0022",
+            "sha256": "6fca2f211411ffd83f84ccfe38ac1434a83ba02497c68cd1819cb63da57fb3a4",
+            "text_sha256": "a61aca395900eb8dcc7f7d1f96dafcdd163c28341e2cfa27d53e5239895f78bc",
+            "frames": 133600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0023",
+            "sha256": "e4eee59ba1119187a240da9e67bc4f60af77b023b2aac7b33ffe2a6258e8a7f8",
+            "text_sha256": "e7722947007da337e177eeb819fc832313de58c0dfab821731af8ecb5971fd67",
+            "frames": 138560,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0024",
+            "sha256": "84bd6220942701e8973dc0e8a2c8a7ac5f794a15d1a884994e95c5e3b8efa96e",
+            "text_sha256": "3f6452ceed0ce856ab904025b9e985fc7b29513ac31cac75aa90f493beb1df4a",
+            "frames": 58240,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0025",
+            "sha256": "b3819f4ebe697500f8fdb302dcf832e73e08c8d8e3abc69e04328f1cdce5dceb",
+            "text_sha256": "924f03c44a03745379ffe473b7e5a18a2124c849d076885e33dda1b245ba1703",
+            "frames": 139600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0026",
+            "sha256": "78bbbfada3676e97548fe946e252cfffc5fba916542d2c6e39d5ecbb8be76710",
+            "text_sha256": "2b50e434bca5fbc423df93ecb86dc1d690280fb1f6f55c39da6dd7539798410a",
+            "frames": 106160,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0027",
+            "sha256": "b676f024fec3c98d3e7783e5bf3846739b47807aa30c1ed0c9066e3988b2dfeb",
+            "text_sha256": "70264f502170eed81bba94519b0a63dff3ecf13c701d37666a90e42cbc985743",
+            "frames": 105120,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0028",
+            "sha256": "a6833433f5c62c5ffae8a368811c507dde2401d3ff7e9669a492c150f6afe8d4",
+            "text_sha256": "73fb1401197b002cf217b3c0db3652f938a9e5f8303ba7710c9331050ed479ff",
+            "frames": 90400,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0029",
+            "sha256": "8b76b5e12d811444604a97633f4cfeb6e4228273f734d3c14ee0f8aa9c8df860",
+            "text_sha256": "6815cae5fc51f80eea46257a7fb530cf6a063be919a458917f624345be717e8e",
+            "frames": 110080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0030",
+            "sha256": "f65aeae1485f33072d636c36ad06ae205627f59619b2113a0c91d91126afed3e",
+            "text_sha256": "d29e57570d7c19f28511ba8a3adcf2d6cc9e6dbcbb408463a63ff575493ef632",
+            "frames": 114080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0031",
+            "sha256": "8b2218bd45e5df4d097c0f6a7ca9ac44e3b3f5add0a4d035d3da2f4e3f1e31c6",
+            "text_sha256": "64ea063e4a7e96dfa88045c3df5ad209dd5986a5aef48e26b678775eaf57bb29",
+            "frames": 113840,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1272-141231-0032",
+            "sha256": "57a830871a87def230b541a41898aca9ef444b2ae420cdc776a4e6debf74d50c",
+            "text_sha256": "372467e6a5f14fa89becac0f73390da88845cb033bed625ebfcb24011ae6d874",
+            "frames": 71680,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "09f73f8495f9d97546a6fedfaef319a68e889e79e37020f4a74f87270854c9cb",
+        "source_seconds": 200.9499375,
+        "padding_frames": 0
+      },
+      {
+        "id": "negative-LibriSpeech-dev-clean-1462-170138",
+        "sha256": "d8b5988394151f1c24a2c8db5b50854bc2cc6e0b72d843c2f7bcaa267b3f414f",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0000",
+            "sha256": "0db52d84970679037bc6c95364086159db5f051e3ba14d723efb7000facf23b5",
+            "text_sha256": "2f4255adacf983bdb17dad6a818411ed34e59f8f2f15dea4db85d746c6f1bb5a",
+            "frames": 232800,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0001",
+            "sha256": "0962f97611ce393f6b507e372e5768eda3545b2bd4517571085203ee13ab05e2",
+            "text_sha256": "be149695987633c57329f0340fe1d15d69c77c17648a159e56a0d5f19bd82cea",
+            "frames": 63760,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0002",
+            "sha256": "aebfe8babf177961e81d043327d7b18ed2c674fd0832cef3f71212633a8145d4",
+            "text_sha256": "6685041c4d7c6847abd6c0fbb800756cd5a4400b958a386e1638683e4647678a",
+            "frames": 74320,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0003",
+            "sha256": "cf9b30f9c6263e8a53e49cf55c011c6373ceec5083abc07ed5f4b5b99b70d2b4",
+            "text_sha256": "444d4a9abd7250b572d9a8000ec14e2448b093958c61545a6d7ce5a711b609f5",
+            "frames": 37120,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0004",
+            "sha256": "fa66491a707c64f0b10cf1727820e681f48ba981d94861f25dc5bc7ed2f99c96",
+            "text_sha256": "119d7bd6246b29e401ccaa853db653030be6b411d163d0cdda5be41af74a2abe",
+            "frames": 40160,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0005",
+            "sha256": "ab18539674f6c189f88ee965bea770ca885fb50e111fdad9162d07b5d00599fa",
+            "text_sha256": "475994ee47ec591447f3865965066df8f2975bd7831d56a9c98270d14dd4f2bf",
+            "frames": 210640,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0006",
+            "sha256": "ecaddfdff6449400a4d4e5131bfc3d32c51cf483c30f21893318c605675c391e",
+            "text_sha256": "790b67623cd7e21bffa4ff953c313331a4c7139f3deba02d746e46d878d3c9c6",
+            "frames": 137280,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0007",
+            "sha256": "70e86d916ad59bfaf35479e5a3a5b422b337b4247ae59ccbff0785fb43aff884",
+            "text_sha256": "515ec93dcb749ae1c6e9f54c99a545f14543c6702efe43aa65de2e29315cac82",
+            "frames": 84080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0008",
+            "sha256": "41859b349bbe0ea5dd7bc5d2863aa7e9ea1b3ec87794479a96058ee7e4e65529",
+            "text_sha256": "bf1d37395c1ab6fbc20cbb172133cb4bb616c90d0ac36d2f00de0df46e719f21",
+            "frames": 101120,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0009",
+            "sha256": "1cbcb43b8a73d42379cd5e22dfacb40a0fe1de603dbab2a6837dd2ee3e6df0c9",
+            "text_sha256": "9e146cdaaef6c61ceae16f23d0c21866b3e47642410eabe58adcc35d64c96032",
+            "frames": 40080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0010",
+            "sha256": "9b8511c230b6febd3ada6d9cea4aac75fe8681f10abd15e52b3707467ee178b6",
+            "text_sha256": "eda028d150357138f42fb5db6d7ad758bac7ad95222916f50fd659042d61e8a0",
+            "frames": 137840,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0011",
+            "sha256": "693377b0d717c6e3c9ee1846c22b84e9638dd4a56a6c16f3ceeeefa93b71e38f",
+            "text_sha256": "d8303ca9d9021eb2abea1360a3f8446281a0d25e5ff31304680780512c28ffa7",
+            "frames": 182720,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0012",
+            "sha256": "80bdb1b721d75065d841e1fd0c0007b7ad4af688a2fe80648e7f8c8a6e14cc9e",
+            "text_sha256": "db06db0b4296a9fa36d06aa3d0c03634c4aee80a244754c076ead8411db98bcf",
+            "frames": 61760,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0013",
+            "sha256": "b46d8d1d5ad9b4bcd0a0f41509b04cfdeb4b5814562a878a0deffd22a3a6f29b",
+            "text_sha256": "9f11ba74b3301e22e841561a4be9ab9968851c21528002f461c3b9d64c8e5412",
+            "frames": 112320,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0014",
+            "sha256": "e49164b6abaf0f37a1067258ae1de485dd01097b438079b0478c17caeff53c02",
+            "text_sha256": "246f23a09b8426a7cd407ff39f047faf5d880e07f1f38279e96b011fa590e3c0",
+            "frames": 78720,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0015",
+            "sha256": "9aecd4fcb0e11948885d39ce260fe1c458d4bf584abbe05a932c3ab0b3e245e5",
+            "text_sha256": "dc221fe0173823c7f53e6a519f2cfbf770982ba67572b8bdc167530d59d70d29",
+            "frames": 54080,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0016",
+            "sha256": "c737a0384351989c9b5ba67c40dd7e2e54d6e5fbcdd96e69b4cdebe4ecbcd2ca",
+            "text_sha256": "a8a8f5ef69654bdf003087d6ec78f110a8087b6440acdd5c24c9a9b74f56bf5f",
+            "frames": 54880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0017",
+            "sha256": "4d2ba85dc0f37810f235737f6dfd97eae77ce4d01fbc847251e8298d4bcd97a0",
+            "text_sha256": "dd086cfe15bb7fcbb4ac9c6dfa5a31846cbf3341af592870779e0e68cf2cc1c5",
+            "frames": 99360,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0018",
+            "sha256": "ed64c591921a9c40a69e30ab44fc2165907962acd7446c6644eb3d1a990b137f",
+            "text_sha256": "866b359b045e7cf09dfa7b05d7823b3e030f73fd3f35654cde5721952d510c1b",
+            "frames": 70479,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0019",
+            "sha256": "77e1ab3810053fba95d8b102f79876db82172ca8009d67f53f37f21d83d977ca",
+            "text_sha256": "d58340a1ecc38dc08a7ff06d739bfbf9186e90fb75a9ed72d0a9d99454fd2476",
+            "frames": 56880,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0020",
+            "sha256": "658e737c45d14fc9aa16826ffb4cb683e58fc8917e7d86e63d49d7e3f4915025",
+            "text_sha256": "569abc907c719dca3408d3334e161e59cc8e43cedc9288c0736938963ec1b8ba",
+            "frames": 37600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0021",
+            "sha256": "99e6e1bbdc98ff6e153f8632cc39b2d3525844fd88124d47ba3b39e9754e5f47",
+            "text_sha256": "b8b826702b118f6eed02dd0d7e21f218a700ce1f861cdeae3c65275d0009ef24",
+            "frames": 154320,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0022",
+            "sha256": "b3ccf6bdcbcab525f3fbac322d5e305ccb2507a8d58717a76cd0d6ca4802352f",
+            "text_sha256": "505a806fd0001299c4dbd44a637be9ceb923f20472e42df94ed188a953c70a8a",
+            "frames": 98960,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0023",
+            "sha256": "b12911b5634c21ad2477dca575e27ff9fb90aad2faaa58a8d554d367fda00a49",
+            "text_sha256": "2b694245d35208c536d66dab5d6d025c853f244abd4207c40bb52e2dc84f87de",
+            "frames": 152000,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0024",
+            "sha256": "91dd88d87609023da66e5962c7cec687693f84d8f509a188748feee185d1f336",
+            "text_sha256": "e9131cd2a823496eebe689882c6999c4eab5ebaf51cda8bf07db0fc579e0db7a",
+            "frames": 261600,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0025",
+            "sha256": "cf8fe26fad9b9175085200ebbe5dd3f98a40919e4cfcd6d8f4ff672ca3c5673f",
+            "text_sha256": "c8163e6eb98a2230cd4c761703a9d9d183fef7fabe12cce12c1114c834170e94",
+            "frames": 71040,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0026",
+            "sha256": "1c6a248463a49e2447dd62ddcac9d3ae38b2f6098ab191e4e461074e4fa7fa50",
+            "text_sha256": "6158e28877b0f155024ede0c4e1da9c191651e943ab4a33e76cf72120f942118",
+            "frames": 38160,
+            "sample_rate": 16000
+          },
+          {
+            "source_id": "librispeech/dev-clean/1462-170138-0027",
+            "sha256": "88118c60081bd8d096e5e42addb18361fa30d2b01f6d9672529ce2e841fbc74f",
+            "text_sha256": "659fd4145a7c3521b1aa3e4d20a05e0832cebdd97d3cba9defee7426eebe4e4a",
+            "frames": 80080,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "a6dcac5aa32dc0cfb901cf3541f20fb7d4b7c103d3004b669c68a79315119ef7",
+        "source_seconds": 176.5099375,
+        "padding_frames": 0
+      },
+      {
+        "id": "positive-00",
+        "sha256": "e68423d2cd202bf0a62808da3fa90623a0d53aed8f848a9f70860cb5b692f9fd",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-00/phrase",
+            "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 15910,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-00/request",
+            "sha256": "27143357d24335b207719788f3efcccca5a6f6ba6cd01895cc7668be8cf11c08",
+            "text_sha256": "6435d420d298dcba7c2bd0399262ca300c0cf832cbfffff199a01e17b1a46a43",
+            "frames": 46360,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "e873c0403615c29aaa364de27a349d95a4c1b4a97e515f072180277ee37f7dc8",
+        "source_seconds": 4.491875,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.3943750000000001
+        }
+      },
+      {
+        "id": "positive-01",
+        "sha256": "00bdbdb6eb61bf7a93640c9f0fcc3e8ef4fb3c02652600eab35831340f026f9a",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-01/phrase",
+            "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16801,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-01/request",
+            "sha256": "263cd81988fa9227ec44791908be5d93b7271e1bfc0a0b01543bea37e19036b9",
+            "text_sha256": "17a37a92ad82fe9f5f329cd72a85e9655794a827a971eaba82d1221546de3e74",
+            "frames": 37941,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "ccb4c0926a6271585e7cafd26523ebaebd377ecdbd2ed5e2aee132bd290a3e86",
+        "source_seconds": 4.021375,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4500625
+        }
+      },
+      {
+        "id": "positive-02",
+        "sha256": "f0ec2d8f59b09f94dd8f39bd3a9ac95b229a492fd714883ee6f52f576e5d20f1",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-02/phrase",
+            "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16230,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-02/request",
+            "sha256": "e5058e08a71da0b52b221aa372799ae971d4d9a02ce19f45af19271ec66caaad",
+            "text_sha256": "8fd7f55246377ba56cdc7dd7f93a66e7e0c1f1718fc45b8af53964d9d047df6f",
+            "frames": 43895,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "045441ca0872abe875fc80a376da182d04a8410499c4232da0eb0cca4d985e82",
+        "source_seconds": 4.3578125,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4143750000000002
+        }
+      },
+      {
+        "id": "positive-03",
+        "sha256": "746488649e9d2c167a398b4c9ab5d7a31e4dd24de733a8af9fb693f1de2cdbf1",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-03/phrase",
+            "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 15910,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-03/request",
+            "sha256": "77a6336bfc782392dde0a06bf81257cbf6ff40acf0ded4b1463aa46c4c12f275",
+            "text_sha256": "ee7149a1e2e344cef83f5c2ea9f126783f2dbad7010001c57ab2253786fb099f",
+            "frames": 45625,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "27571262da5dde99f2eddd81a6736160c4f63bf8f15a92d1c6043646c4979570",
+        "source_seconds": 4.4459375,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.3943750000000001
+        }
+      },
+      {
+        "id": "positive-04",
+        "sha256": "b9225ed11600689a6a2dfbcb504c14dccb6ce038107bed4985e2117b7d6c6040",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-04/phrase",
+            "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16801,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-04/request",
+            "sha256": "db395e11355c13eb9c3a8ebe276e59a1ddb20a0fceb205d43f755b90d569b701",
+            "text_sha256": "2e3900e5b6392297951e0f1be637911060d947d51966a4315c4d42a6efd17f94",
+            "frames": 50015,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "e850d7f7b3dd86be19362c98afc2acc35c3b71111efbe1bd4abc6306e756a022",
+        "source_seconds": 4.776,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4500625
+        }
+      },
+      {
+        "id": "positive-05",
+        "sha256": "af50398dbb1dbe2945b8dc64972d034fba5410149063e9816927ea26fa39dd21",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-05/phrase",
+            "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16230,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-05/request",
+            "sha256": "e0e2d44a6631dcac43727319834b6809119fd6db6ab7cad5152457582a6f3a2c",
+            "text_sha256": "ab2edc67907b73a49ae63dab4b66cd91728761f06ee5a5349eed122dde12609e",
+            "frames": 46496,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "7ec92123fed8842777968c5bd3a8ece716a989234e5713a19bc6066930bd7faa",
+        "source_seconds": 4.520375,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4143750000000002
+        }
+      },
+      {
+        "id": "positive-06",
+        "sha256": "aeb27319f2d3b4c8d4985cb03c8eb08fafea6e13d7d3d849b1e7f691d2d70892",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-06/phrase",
+            "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 15910,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-06/request",
+            "sha256": "605514441ba43f52e36bcf24dd94caa63853c69a14461efe3d4502f716c5ba28",
+            "text_sha256": "b1544c49a0ea5c621eea6aad0977828483e655e1e7a4b360020950d7e25f73bd",
+            "frames": 47846,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "c69c79db8ed5a977b0740dd96585b95639a55c96bcfdf4d9278ec1938e646a26",
+        "source_seconds": 4.58475,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.3943750000000001
+        }
+      },
+      {
+        "id": "positive-07",
+        "sha256": "5432634ae0ad2d7bb6590a107f684068c2cd95025fad36b91ee9f5752d70e2ff",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-07/phrase",
+            "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16801,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-07/request",
+            "sha256": "a57bd563af1a7694df3095b3bbea8717918a369837431c1020b879bef567eca2",
+            "text_sha256": "3c14aaef44e7f87e40ceb2130cf0bb855bb33a043a5898d6af2ea19fd7a83fbc",
+            "frames": 44630,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "1a4dba9e5c6589eb3ec143cd3545d0ccfaec9a67c7f5660874a3cdcb9ae730d4",
+        "source_seconds": 4.4394375,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4500625
+        }
+      },
+      {
+        "id": "positive-08",
+        "sha256": "ec882f256b39f3a1174c724623aa598a5a2cc2d37f135f57264f6e1451a28369",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-08/phrase",
+            "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16230,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-08/request",
+            "sha256": "efc9f00d4e1e0b5ee504062438ce019bb2a38e685785fda220ba853f02003bdb",
+            "text_sha256": "27dfdd3d5ecb39ddc1ce2cf1053b7fee2aa28123e3aacab969059a0f643658bc",
+            "frames": 46285,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "de6c0fa1881fb5782290d2ac162c3142109611ef3764c747b3e30d8757e9088e",
+        "source_seconds": 4.5071875,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4143750000000002
+        }
+      },
+      {
+        "id": "positive-09",
+        "sha256": "814f5efedac4b025fb14fccd9233166fdcfea91e770a144fc748145b0bac6e5e",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-09/phrase",
+            "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 15910,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-09/request",
+            "sha256": "914b8e96253db6b1ab69ed0dbf60dcbf4b8f58dba36a85b63b53f4f5d3e67db6",
+            "text_sha256": "8e396f03c1d28bd589ce3ba76d0f16922924ccb45df30e08e59f0e5110003830",
+            "frames": 43956,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "f6c6d6b696602a1d26caec17353734ba34497eef869f80ba8e8b813dd687be6b",
+        "source_seconds": 4.341625,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.3943750000000001
+        }
+      },
+      {
+        "id": "positive-10",
+        "sha256": "106b991b91acb3f433ea211570f83d10eb305e68045f474b859b37de3e3eb542",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-10/phrase",
+            "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16801,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-10/request",
+            "sha256": "69467b51d69c6dec3006ea7d192fdb19f98b2ad342ef72f5def8b39698c03496",
+            "text_sha256": "e7cdb0b348668162e8f8aec95d331185d924120039e185391d9801cfe28fb88d",
+            "frames": 47754,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "f634778984a4212b7ef9354a7c5a6628629cfedcb08ec5e11382334f9f7b582e",
+        "source_seconds": 4.6346875,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4500625
+        }
+      },
+      {
+        "id": "positive-11",
+        "sha256": "6d761ba52dfc0e5eb442ba850093eedd0a0408259fb83a3079256ecfc58dba29",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/positive-11/phrase",
+            "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+            "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+            "frames": 16230,
+            "sample_rate": 16000,
+            "role": "wake_phrase"
+          },
+          {
+            "source_id": "synthetic/tuning/positive-11/request",
+            "sha256": "7ff420eb5c3d6302fc170163dc280491616cb5d9cba0eb9a6567fd1fa5f9d36a",
+            "text_sha256": "797807a2ff147d2c830ae94facb7806e6b3c89d729a013878c65dbf7eaf90368",
+            "frames": 44986,
+            "sample_rate": 16000,
+            "role": "request"
+          }
+        ],
+        "components_sha256": "76c330136659909ba9789b500b3e7bd6c0a9ba562f011dd418a6113649e44fb9",
+        "source_seconds": 4.426,
+        "padding_frames": 9600,
+        "wake_window": {
+          "start_seconds": 0.4,
+          "end_seconds": 1.4143750000000002
+        }
+      },
+      {
+        "id": "near-match-0",
+        "sha256": "04dfbeca1d0bcc701cdab5eb6d4028c1cf693784dcec67646de6b83842a1573a",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/near-match-0",
+            "sha256": "04dfbeca1d0bcc701cdab5eb6d4028c1cf693784dcec67646de6b83842a1573a",
+            "text_sha256": "e99c73773ab3dfc41385a0055e55fcd7235cb3bce4f280bf2dfd3ff42a0ba6bc",
+            "frames": 47304,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "960ffaa23865273c2f5ec6270635aaad1344fb74f471f8e27a797f88b10692f3",
+        "source_seconds": 2.9565,
+        "padding_frames": 0
+      },
+      {
+        "id": "near-match-1",
+        "sha256": "f7515190ba50c4865b5c69895d675f18139b3e2a7389aef5385b390c6f4671f3",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/near-match-1",
+            "sha256": "f7515190ba50c4865b5c69895d675f18139b3e2a7389aef5385b390c6f4671f3",
+            "text_sha256": "6be6ef25f4f150a734eb29b1b9ba214cec3a4a36d5b8213cce90eee125784b24",
+            "frames": 51789,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "62111bc17c5f32c0d55771ca30373b60fed99bf0e5dbc63866b7fb7fbc354184",
+        "source_seconds": 3.2368125,
+        "padding_frames": 0
+      },
+      {
+        "id": "near-match-2",
+        "sha256": "75cda5d19ef215542084ecf62be700c8386c415fa709699446a94f23ca76f010",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/near-match-2",
+            "sha256": "75cda5d19ef215542084ecf62be700c8386c415fa709699446a94f23ca76f010",
+            "text_sha256": "aac4711bbb948707bd79dd99613e3c42aa01342847e09c03c213307362e44975",
+            "frames": 45951,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "908158c4b0844722bfd5e4abdee2e102e6c468d04297bf6006aef165264d7f74",
+        "source_seconds": 2.8719375,
+        "padding_frames": 0
+      },
+      {
+        "id": "near-match-3",
+        "sha256": "f7b0b9c730e5db6362182ca2c708d807071fa45cbed5e7bb1dc1f8d365e1efce",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "components": [
+          {
+            "source_id": "synthetic/tuning/near-match-3",
+            "sha256": "f7b0b9c730e5db6362182ca2c708d807071fa45cbed5e7bb1dc1f8d365e1efce",
+            "text_sha256": "d5ddc6d14bb4a07bd2b5ce6c6b25e2fb8d8cd468a0e6968fe06a76c3a7b0188a",
+            "frames": 38564,
+            "sample_rate": 16000
+          }
+        ],
+        "components_sha256": "ef1403f94feddcb008f7b202e1ae7a61e9b19507dc3ca2c52d90b1f1ec0e6e4f",
+        "source_seconds": 2.41025,
+        "padding_frames": 0
+      }
+    ]
+  },
+  "dataset_sha256": "43d7fae6da00560db2df6c2902a44738112e45b35fcabe3cd4cbf10a091adae9",
+  "dataset_file_sha256": "1524375313cfeaefe2133d55de7c92b2e9e358efe3d44caddd0144dca5edb680",
+  "dataset_kind": "licensed-speech",
+  "tuning_dataset": null,
+  "tuning_dataset_sha256": null,
+  "split": "tuning",
+  "parameters": {
+    "sample_rate": 16000,
+    "num_threads": 1,
+    "max_active_paths": 4,
+    "keywords_score": 1.0,
+    "keywords_threshold": 0.25,
+    "num_trailing_blanks": 1
+  },
+  "elapsed_seconds": 5.658183999999892,
+  "audio_seconds": 722.567375,
+  "real_time_factor": 0.007830666309837048,
+  "max_rss_platform_units": 99401728,
+  "environment": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "python": "3.12.15",
+    "runtime_distribution": "sherpa-onnx",
+    "max_rss_unit": "bytes"
+  },
+  "limits": [
+    "Public audiobook and synthetic speech do not close owner/device acceptance.",
+    "Phrase timing uses separately rendered components, including renderer pauses.",
+    "Token timestamps identify the first segment before reset; input-clock buffering is measured separately.",
+    "Local attempt receipts enforce this runner, not unobserved external executions."
+  ],
+  "positive_cases": 12,
+  "positive_phrase_window_successes": 12,
+  "positive_detection_rate": 1.0,
+  "distinct_negative_speech_seconds": 669.0203125,
+  "false_activations": 0,
+  "qualification_false_activations_per_hour": 0.0,
+  "sample_requirement_met": false,
+  "bench_gate_passed": false,
+  "physical_acceptance": "unavailable",
+  "results": [
+    {
+      "id": "negative-LibriSpeech-dev-clean-1272-128104",
+      "sha256": "0270ae8978dd72b62b117761a4cb47c889a7b08d088a739cbf6975ac3181f024",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0000",
+          "sha256": "4e25e22555cd16e90edb0a3b49fdcf1fe652b2a1250ab643634db33895c75b41",
+          "text_sha256": "9ed9a726f8b973252de284bf878668198435473d4af80795424178eff5e7fb48",
+          "frames": 93680,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0001",
+          "sha256": "46a9d58622b4675b29564da2d9ba73e702241c5fa969f12c387cad4aa984276a",
+          "text_sha256": "40402bb3c5333804fe25892134f56d0cb726e428464c2fde185e2989544b58c6",
+          "frames": 77040,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0002",
+          "sha256": "59bf7bb1129c11734a8dd362ad52b4e10ae31c03f0879fc92f7107ecd513513f",
+          "text_sha256": "0d7fe75e82db9bc05001924fb526cb0ee00147c979b93d61c88ebc70a74b2eb5",
+          "frames": 199760,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0003",
+          "sha256": "60d72657439cd3092fc2313efe0fabd31f0cd2f28f8ca46a21380c290b2e031d",
+          "text_sha256": "5b7bc82298c83c66f0723c947b336f5c12b10817862b301bed0fa3951f9d7d4b",
+          "frames": 158400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0004",
+          "sha256": "07244790e9a8300bfcbf12c28ac5230792e75238d03b2ac167a72bf3943c5404",
+          "text_sha256": "81055ff5043b8d6ddf17a888d6a1d3e8265a2a0665dcc5aaf19ab0fd9f4236fe",
+          "frames": 470400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0005",
+          "sha256": "870faa0669d19ca8416b9923cdf722ba9fd6ccce766a50583fa9c0f808b39eba",
+          "text_sha256": "71f2a6f05b10a884af21360bb77be58f51d06739e31f960079f81686b22bdf95",
+          "frames": 144160,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0006",
+          "sha256": "12475ade3c01c9f750bfc95e1c5a5dd05afcfe30141a0f5464da59f0c01d26e4",
+          "text_sha256": "8cfe3f582a8e1001336765423a8d5f546b33c3bbc2a1c158f05a4af0db457e27",
+          "frames": 90240,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0007",
+          "sha256": "84998a43cb534e09801f5522b9ed0aa58e88035c9727bc8e4d362a7bc158d0b6",
+          "text_sha256": "2d177ce8ced9c7725d94a75fed2d93c2afd8f986f380c93a8da62876493692ea",
+          "frames": 147840,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0008",
+          "sha256": "08a3f099d544fac5df1b6105bfd4952d911995f271b494c9a689c083c39ab855",
+          "text_sha256": "64c261881dffd548ad063fadd8327ebb6c86be2b43a2513710e0c726bad475f9",
+          "frames": 81920,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0009",
+          "sha256": "2bfbcdfab6024ccd3bfeb4e883cc7f9cc613235e504bfc068fd34069056513b7",
+          "text_sha256": "fbca69ac54c82666dcffc809728401c36385797be020c824a1b8249fbf48a172",
+          "frames": 292640,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0010",
+          "sha256": "2ebbcaa44f14c15fd8afd0e4a71cae494377d30812a0ba05d6be07c55d00bbea",
+          "text_sha256": "d58dbe014a590945516fdc93ed333e6dd47adcd86bf70b6ffa83dbd5ff2e88bf",
+          "frames": 89600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0011",
+          "sha256": "d481b97c34ef7c5087dcd53f93d311e050834ba5e4b0f9165f6a8e9e8c7fb245",
+          "text_sha256": "a3df71c5c612cab9596fe610d4a9939a492ea4806281df62a24c79d2a4d658af",
+          "frames": 241840,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0012",
+          "sha256": "222cd90cd9edf086096fb0abba901b772f8ca4e763d5becb803b0a7f9b16ace9",
+          "text_sha256": "f722d80bbed9aecc395fb97de0620259e313e35d04635d2d3ea061b58a81db10",
+          "frames": 86080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0013",
+          "sha256": "4e090445122aee10fe3045cf79fb234f5059e6b911c0ffcbedb91e04c20473ae",
+          "text_sha256": "2e5d4250268bbdcbdec22daecba9d1ff4b9f2195096b20bfbc22eb7741ee2390",
+          "frames": 113600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-128104-0014",
+          "sha256": "5e7e3b96d975c74c952209a4d3a0731ec57019689685e1cf5f3c73a76f6f8a36",
+          "text_sha256": "2776be62081fecda1e8a7ea7c71148af8eb6df8173a5a66e59e8d87374514d8a",
+          "frames": 35920,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "44c73cf5b1c815ddebb53a207cc2c8ca5e8f8d54e8606472cc45e2e137bb9c8e",
+      "padding_frames": 0,
+      "seconds": 145.195,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "negative-LibriSpeech-dev-clean-1272-135031",
+      "sha256": "a43375ef31e3ac15e5215b5a88d79ce9dab83ca2c0790fbf3377e473438a5e5c",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0000",
+          "sha256": "26cbebbdd8954104c936dc38fbb8a80958f2169ada0fa6fe46a89cfa9e3d824c",
+          "text_sha256": "377564e8f3e8f6c752cb7e8aadfb8a56542bca20edcc5c4734747ee34eb27d0b",
+          "frames": 174160,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0001",
+          "sha256": "7565c448f1e4cab4eebce19116ad20b22b24a5c38a82a2f98ae19bb068a3aecb",
+          "text_sha256": "2b142c5dc2b2c60945611bcecbb8a5cdb360c49fecc032b9b833d33b2e93d2a4",
+          "frames": 178080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0002",
+          "sha256": "6fbbe1b5e143f2ac7baa9c62bbf3575d34ab79a79f9fcbaa0cac60c2e08e1703",
+          "text_sha256": "a57d56e1a2ce9b8045a490a26966ecc617a5e57573e248c2850fe619816fd4a9",
+          "frames": 183600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0003",
+          "sha256": "80f47603018506ec4a646b68d9f7716b132d8d5ee740dc503ed4f9122cd76243",
+          "text_sha256": "39c50b981b7ede3a11d11e6961c053a0389d467917c06817f6d991bb50cb1441",
+          "frames": 76080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0004",
+          "sha256": "919d80690bed932be273b0e6e3512b18a6166ed974400ca7e03903760ef24420",
+          "text_sha256": "dbbe05ec7e81cbae2f7111b322c1fc61425eff798e290127c138db9e91318b77",
+          "frames": 67600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0005",
+          "sha256": "d3da297f1f6a0f933ce6d778b8dc8fecff4cc7c21616dbd536146e76ebb98fbe",
+          "text_sha256": "2c39c51738aacafef3c1fa88d707f639d7837c712d979a337cc08f42d4edc2f1",
+          "frames": 74000,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0006",
+          "sha256": "65ae3678b861333fb9ba2e5d7db9a0f77fe58ad89d4480872eeb62d22e894dd3",
+          "text_sha256": "cec64d4fba4eb13f5b1800fb208fd024f31c3194be80dd09537eb0fd8e5c69c5",
+          "frames": 65440,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0007",
+          "sha256": "1d1b4106711196bcf15091b2df60096dfa234132df32f5d7a57ef4931dfc5d83",
+          "text_sha256": "fe4f8ff5624bb27052a647d090ae9300c1bcba8fbb6e20535135e671ac7e1d4e",
+          "frames": 64880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0008",
+          "sha256": "bc3c6a74fccbe7a7c86f9f59ed4589d8be65dc84d00a3d413b58d4722a341570",
+          "text_sha256": "4ddfc5aa97b30a2d7f44a776a176fba25fdc67bd64165df8401c1d7725ec8010",
+          "frames": 58720,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0009",
+          "sha256": "d23fc0e9c9ccb35f6ec9223954c921e1c9daa0cc9d8e8ad10b3b9cb4b14b6617",
+          "text_sha256": "dc0b2701472c05392e6dac8c6904b6386377b1da466ac8321d11f81a7e6caf89",
+          "frames": 30560,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0010",
+          "sha256": "cec411cc16334eae88f793cf4cc0c2c6f83087c06b4e11a451c329a33b26b884",
+          "text_sha256": "bb5721e78b1b1798181b23f82d293d9c5358ba150a44216fcc3ca19a376b2b82",
+          "frames": 143920,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0011",
+          "sha256": "765c97d18eb1aa76ab4223359dd403ab8e606d9dc195c0b82f4b6b40b5b91a14",
+          "text_sha256": "6da65f8914d72b3efa57927edaab9018314c5030d88831ad9bdc399d9fe2e84a",
+          "frames": 50880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0012",
+          "sha256": "2da8a3d5a915be58a29cae9520c94e96395619f1dd3a0968486c9d5154b77b12",
+          "text_sha256": "ebdd80bbce3e4629efbf4b28bf6ddeb1f77b9cf5a365635938417cf74ee39001",
+          "frames": 32640,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0013",
+          "sha256": "52e72bda6f458ffea420adc0044fd93392d16d3f0393f03c71888b773e9ad02c",
+          "text_sha256": "1c2d8ecc648daa8c28d3b446d47afb335d8bd649490fe9115ce8f800be468c70",
+          "frames": 59200,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0014",
+          "sha256": "659d4e11b195fa5e15dcb1fa860d703cbb9e1a57fa307d4ac6a6093435cf49cb",
+          "text_sha256": "1732ed15b851c48c1fb715533478ac130bd4cb7c49f17b4e7036bc42233d7fe6",
+          "frames": 27840,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0015",
+          "sha256": "95eb0d408f2f4275bd44995e2202b1b1377ac00538662d5cae509de32e9d353f",
+          "text_sha256": "b40624c84b0c20defc7bd0f01235dbadd956881d70c60447eaaa82aa9e740d1e",
+          "frames": 118000,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0016",
+          "sha256": "e4ef839a12f5e01279f449fbec8decd9917a2a01516a8a67635c4cde526caee5",
+          "text_sha256": "6635035eef3452e0488ba8878556fba78061c8b66b81616a4abc17dfed709578",
+          "frames": 36480,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0017",
+          "sha256": "18bf640efb70a8735f674c4289ab2cc9ee42a529e097dca376d0f69a3907e56f",
+          "text_sha256": "fd7ef42c2a68d05aea9684229ff9656926e48967aee8d0eaff4e8d44401d562e",
+          "frames": 109760,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0018",
+          "sha256": "db055fdf17b99b4e68f2e2bdbd01a5a8388321df44e0fcb1600e6b4387466fc3",
+          "text_sha256": "9b0b9b3887cc247b794d4facaed14b740e468e1521ffcbbca567ef3e89d23426",
+          "frames": 39119,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0019",
+          "sha256": "c19e0c3de6100627ffbca103dc5d8502dc6d74a3e1f06e00d5e6dc6ffbb25d94",
+          "text_sha256": "bafb2c865b57de597b842c9ebaa6a9729372a7355bbaf780c34fafe678b7f1f5",
+          "frames": 56400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0020",
+          "sha256": "293af6add35a8f87e03f4ec59ef6e23538293c6fc8be45346dd17f6a69cc7f1f",
+          "text_sha256": "74d5fc2a681cb5a2cb50d1d2e0b6b6eee6e6288380c052a5e8596c315bdf28af",
+          "frames": 74400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0021",
+          "sha256": "cce5a7959d35cd34310e6868853d7d755b5aa13caa9579ddbaf0e5b28ffd29fd",
+          "text_sha256": "afcbe5811a10946423948c5484f79ae664453771be5cb4878d57c3d05cac05c4",
+          "frames": 41520,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0022",
+          "sha256": "0d3573eac7e74ab8c05a5743b050bd6bda2e6f73629bc7ec338394206a29e7f2",
+          "text_sha256": "9cfd3b1ba3fb4e0ce08ca407158b0691f7ab905de7976f369afc173969e96901",
+          "frames": 43120,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0023",
+          "sha256": "9d37ebdf780a28eaeebaada1f12bc2b2a2fca2278c09a2652f5e5b7e9420aa04",
+          "text_sha256": "ed291471d6e789ab94ef62453409c2322366559772e336ce94dce0978d7c9589",
+          "frames": 120320,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-135031-0024",
+          "sha256": "f1359484fb8e3647248cc1f6fd978d331f83fbfe20e173e287110c087c45d967",
+          "text_sha256": "104f0ecbab4790ab66151310ae142a0a2bd2786cab7cc9e22311b8c2a9ced7e4",
+          "frames": 231520,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "a806cac4edb4aea3e54bb5484e5cd73a50de271d91d75c8a674b1f3d74f7249b",
+      "padding_frames": 0,
+      "seconds": 134.8899375,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "negative-LibriSpeech-dev-clean-1272-141231",
+      "sha256": "6c955fb3ba6ae4ba689432a26e03e0cb38acc388cc2fd11f54c18dd205eff9f0",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0000",
+          "sha256": "adb240047a1e0732c96b029b7dbd7c81a17c853cbd30aec0ee0d9c4e59fe720a",
+          "text_sha256": "119a42e0e6a35dc5600e4d0136218057265a328119f6ca48510664ea35588433",
+          "frames": 74400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0001",
+          "sha256": "5ec33d1ae2a06430ddd4faa6090673f7dbb09f71405ce401a08301eedb313275",
+          "text_sha256": "1caa9917b528372ddbbef563053aa2cdc235e551b0702658a63352528440fa63",
+          "frames": 104560,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0002",
+          "sha256": "9a490059a63cd2f92fbc8c447135ed87f97ed36ee53714987b01c8ac7c33dec4",
+          "text_sha256": "5af7f61460c174b71df9a8d61729f761b49548c7d436790a939bc2247ab50030",
+          "frames": 213360,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0003",
+          "sha256": "da658227a61fdfefa7a54ad9bb4614a7da33e335358e5b3620ddcf7c93c3e77f",
+          "text_sha256": "15210628303fc3bb85072136afae9381fb699da6ad902a4a63097a3b63a48c9e",
+          "frames": 86720,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0004",
+          "sha256": "34c4339d921ca363faa292996ea12864c9bbdb5a69fa40178e41629f069a36e0",
+          "text_sha256": "3f59f90d9a3c4edd82d63d805373f9fb77ab51c725eefde873843d8d57bc729f",
+          "frames": 81440,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0005",
+          "sha256": "65265556f1956c0f20f5234b6aa2166dfdcde396ffc3cd1287d9e9e64489afbb",
+          "text_sha256": "5131cacf345ef78d384f342ffe2de410f54c65f196debb63bd38eb9168f3aa08",
+          "frames": 92960,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0006",
+          "sha256": "c3e32102b9faeb6dc3ec5203440d4e2a365cc0ea44fa6aeaefe5e3668a9a8585",
+          "text_sha256": "5362a5d44c66b9cc33ac5e8d3cc549d1841d954c075f78cff3b98b9d76823e60",
+          "frames": 78880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0007",
+          "sha256": "1cc95ce7c6be4352b94c10d77a4b0475ccc5ad543b0d3a5f791459963ce4efb1",
+          "text_sha256": "e26bd331c6fa569eee47183ade5adb9561726501ff809e85caf02bcf96ed60d2",
+          "frames": 75760,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0008",
+          "sha256": "1d5eb4bf16f57e21ac034f012f37c9b97a61f8e2552a441352b9d0eab58c48e7",
+          "text_sha256": "e114c0d9404ca70d43c343c9b94983a2f1395a59ff471e775607a445513afeec",
+          "frames": 73520,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0009",
+          "sha256": "42cf54411f05e2cd4397d9e7cbfb566c204954e1d6dc3f892b57499433c8e7fd",
+          "text_sha256": "23b783c5ebc0a99ab08564d6bae24ca3eff93a63077a693b4a14fbcbefc174d2",
+          "frames": 137920,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0010",
+          "sha256": "b0316adbccaff2af04f6d397c03905f157a6b2418a9b54e88a16d5859b000211",
+          "text_sha256": "db82c4dd88409f3bf4774d14572f37925fbf28ba1947db7ceeba0780180cd0b2",
+          "frames": 172160,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0011",
+          "sha256": "49975adce742d343d7755ad7e52f75f93bf28ee6f9f038b4dab9a217336b78f7",
+          "text_sha256": "b3c6d42eeee2a7c49cc9025d1a0c497486023e44a213ed621648f4e8f6e0cbb2",
+          "frames": 80240,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0012",
+          "sha256": "3559a8ddb75104a20769c00b17226fb86de0e4329bfca313833eb83c0561efef",
+          "text_sha256": "5aaef669bf1ddf6ec8f05bd04433b3da248f6113cd9480a1b39897cb2f61bf42",
+          "frames": 123840,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0013",
+          "sha256": "ff87e7b407cf5355d492e618dbc87e9800a688ccb950ab1ac693d64a1bcfb80f",
+          "text_sha256": "75254e93e6a82fe21435d21f37afbb48186c47b72ec6817a6546595e424720b8",
+          "frames": 26239,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0014",
+          "sha256": "9a2410edf224fc38005243625b49e18fba5b297867171177906f9ed1f808b714",
+          "text_sha256": "529a1c7b22636112b92ad284a688c8ccdf774336c5583cd7e548de67ee32c00f",
+          "frames": 116880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0015",
+          "sha256": "24727264f148b3bbe587338e1456281298e6cbd7a29eff07ab06ea096cbdd174",
+          "text_sha256": "df6f9a9a03db8edfd6ae5f8155fa30af23b15bf39b7fba579b94736d1ce93301",
+          "frames": 90880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0016",
+          "sha256": "2de6e800e9a973de275a2c57ef2a8ccf0e25655f0158a0a551bdc0e944607ebc",
+          "text_sha256": "117845809ebf8cb5c42df412023029d7ef561a984c547b3116e8cf75eeb0f511",
+          "frames": 29600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0017",
+          "sha256": "54aac47c491c01ca59b3be862b9f53cf4fd93862e1363b02471d910f76e3b4ac",
+          "text_sha256": "04011187b36ff28951f7a9317c4ec8ebe7c5c4ba0b0028586da9d32b2338fae9",
+          "frames": 59760,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0018",
+          "sha256": "dcc9cc41630ec440e639cf8349899f6e76000d728659ca42ef7ac0ef003ca201",
+          "text_sha256": "1a39e8d88485c67d9167c8fc09156484af912dc19cd49546c564886ac37ec188",
+          "frames": 96000,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0019",
+          "sha256": "42735cf9485cd4c93d766d01cddebabed5a21f49e26a9c6dd15f8e5db2f6b5a6",
+          "text_sha256": "528e3d48b6ed9a09c1986317acd4a2a4fd4b2628cf438ecb1dedb0ae96fc826f",
+          "frames": 75200,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0020",
+          "sha256": "3998b463548c90f6686faf96432cc237c96f0bd784d8124a1a3c851fd4451acf",
+          "text_sha256": "e17a4dac066ab35601bf908381cd080def8fbb15462c8ff9abd0f4b51cf11dd9",
+          "frames": 69120,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0021",
+          "sha256": "f40d906923ec180a258635ec7bf5bfdaeac2c1ee3bef24c32ef6361b420d6ea8",
+          "text_sha256": "74d69d43b0d9aadd4f91743bb3555774e5d0df97a21da7fd18af5849f2897225",
+          "frames": 74400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0022",
+          "sha256": "6fca2f211411ffd83f84ccfe38ac1434a83ba02497c68cd1819cb63da57fb3a4",
+          "text_sha256": "a61aca395900eb8dcc7f7d1f96dafcdd163c28341e2cfa27d53e5239895f78bc",
+          "frames": 133600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0023",
+          "sha256": "e4eee59ba1119187a240da9e67bc4f60af77b023b2aac7b33ffe2a6258e8a7f8",
+          "text_sha256": "e7722947007da337e177eeb819fc832313de58c0dfab821731af8ecb5971fd67",
+          "frames": 138560,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0024",
+          "sha256": "84bd6220942701e8973dc0e8a2c8a7ac5f794a15d1a884994e95c5e3b8efa96e",
+          "text_sha256": "3f6452ceed0ce856ab904025b9e985fc7b29513ac31cac75aa90f493beb1df4a",
+          "frames": 58240,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0025",
+          "sha256": "b3819f4ebe697500f8fdb302dcf832e73e08c8d8e3abc69e04328f1cdce5dceb",
+          "text_sha256": "924f03c44a03745379ffe473b7e5a18a2124c849d076885e33dda1b245ba1703",
+          "frames": 139600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0026",
+          "sha256": "78bbbfada3676e97548fe946e252cfffc5fba916542d2c6e39d5ecbb8be76710",
+          "text_sha256": "2b50e434bca5fbc423df93ecb86dc1d690280fb1f6f55c39da6dd7539798410a",
+          "frames": 106160,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0027",
+          "sha256": "b676f024fec3c98d3e7783e5bf3846739b47807aa30c1ed0c9066e3988b2dfeb",
+          "text_sha256": "70264f502170eed81bba94519b0a63dff3ecf13c701d37666a90e42cbc985743",
+          "frames": 105120,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0028",
+          "sha256": "a6833433f5c62c5ffae8a368811c507dde2401d3ff7e9669a492c150f6afe8d4",
+          "text_sha256": "73fb1401197b002cf217b3c0db3652f938a9e5f8303ba7710c9331050ed479ff",
+          "frames": 90400,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0029",
+          "sha256": "8b76b5e12d811444604a97633f4cfeb6e4228273f734d3c14ee0f8aa9c8df860",
+          "text_sha256": "6815cae5fc51f80eea46257a7fb530cf6a063be919a458917f624345be717e8e",
+          "frames": 110080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0030",
+          "sha256": "f65aeae1485f33072d636c36ad06ae205627f59619b2113a0c91d91126afed3e",
+          "text_sha256": "d29e57570d7c19f28511ba8a3adcf2d6cc9e6dbcbb408463a63ff575493ef632",
+          "frames": 114080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0031",
+          "sha256": "8b2218bd45e5df4d097c0f6a7ca9ac44e3b3f5add0a4d035d3da2f4e3f1e31c6",
+          "text_sha256": "64ea063e4a7e96dfa88045c3df5ad209dd5986a5aef48e26b678775eaf57bb29",
+          "frames": 113840,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1272-141231-0032",
+          "sha256": "57a830871a87def230b541a41898aca9ef444b2ae420cdc776a4e6debf74d50c",
+          "text_sha256": "372467e6a5f14fa89becac0f73390da88845cb033bed625ebfcb24011ae6d874",
+          "frames": 71680,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "09f73f8495f9d97546a6fedfaef319a68e889e79e37020f4a74f87270854c9cb",
+      "padding_frames": 0,
+      "seconds": 200.9499375,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "negative-LibriSpeech-dev-clean-1462-170138",
+      "sha256": "d8b5988394151f1c24a2c8db5b50854bc2cc6e0b72d843c2f7bcaa267b3f414f",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0000",
+          "sha256": "0db52d84970679037bc6c95364086159db5f051e3ba14d723efb7000facf23b5",
+          "text_sha256": "2f4255adacf983bdb17dad6a818411ed34e59f8f2f15dea4db85d746c6f1bb5a",
+          "frames": 232800,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0001",
+          "sha256": "0962f97611ce393f6b507e372e5768eda3545b2bd4517571085203ee13ab05e2",
+          "text_sha256": "be149695987633c57329f0340fe1d15d69c77c17648a159e56a0d5f19bd82cea",
+          "frames": 63760,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0002",
+          "sha256": "aebfe8babf177961e81d043327d7b18ed2c674fd0832cef3f71212633a8145d4",
+          "text_sha256": "6685041c4d7c6847abd6c0fbb800756cd5a4400b958a386e1638683e4647678a",
+          "frames": 74320,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0003",
+          "sha256": "cf9b30f9c6263e8a53e49cf55c011c6373ceec5083abc07ed5f4b5b99b70d2b4",
+          "text_sha256": "444d4a9abd7250b572d9a8000ec14e2448b093958c61545a6d7ce5a711b609f5",
+          "frames": 37120,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0004",
+          "sha256": "fa66491a707c64f0b10cf1727820e681f48ba981d94861f25dc5bc7ed2f99c96",
+          "text_sha256": "119d7bd6246b29e401ccaa853db653030be6b411d163d0cdda5be41af74a2abe",
+          "frames": 40160,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0005",
+          "sha256": "ab18539674f6c189f88ee965bea770ca885fb50e111fdad9162d07b5d00599fa",
+          "text_sha256": "475994ee47ec591447f3865965066df8f2975bd7831d56a9c98270d14dd4f2bf",
+          "frames": 210640,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0006",
+          "sha256": "ecaddfdff6449400a4d4e5131bfc3d32c51cf483c30f21893318c605675c391e",
+          "text_sha256": "790b67623cd7e21bffa4ff953c313331a4c7139f3deba02d746e46d878d3c9c6",
+          "frames": 137280,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0007",
+          "sha256": "70e86d916ad59bfaf35479e5a3a5b422b337b4247ae59ccbff0785fb43aff884",
+          "text_sha256": "515ec93dcb749ae1c6e9f54c99a545f14543c6702efe43aa65de2e29315cac82",
+          "frames": 84080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0008",
+          "sha256": "41859b349bbe0ea5dd7bc5d2863aa7e9ea1b3ec87794479a96058ee7e4e65529",
+          "text_sha256": "bf1d37395c1ab6fbc20cbb172133cb4bb616c90d0ac36d2f00de0df46e719f21",
+          "frames": 101120,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0009",
+          "sha256": "1cbcb43b8a73d42379cd5e22dfacb40a0fe1de603dbab2a6837dd2ee3e6df0c9",
+          "text_sha256": "9e146cdaaef6c61ceae16f23d0c21866b3e47642410eabe58adcc35d64c96032",
+          "frames": 40080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0010",
+          "sha256": "9b8511c230b6febd3ada6d9cea4aac75fe8681f10abd15e52b3707467ee178b6",
+          "text_sha256": "eda028d150357138f42fb5db6d7ad758bac7ad95222916f50fd659042d61e8a0",
+          "frames": 137840,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0011",
+          "sha256": "693377b0d717c6e3c9ee1846c22b84e9638dd4a56a6c16f3ceeeefa93b71e38f",
+          "text_sha256": "d8303ca9d9021eb2abea1360a3f8446281a0d25e5ff31304680780512c28ffa7",
+          "frames": 182720,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0012",
+          "sha256": "80bdb1b721d75065d841e1fd0c0007b7ad4af688a2fe80648e7f8c8a6e14cc9e",
+          "text_sha256": "db06db0b4296a9fa36d06aa3d0c03634c4aee80a244754c076ead8411db98bcf",
+          "frames": 61760,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0013",
+          "sha256": "b46d8d1d5ad9b4bcd0a0f41509b04cfdeb4b5814562a878a0deffd22a3a6f29b",
+          "text_sha256": "9f11ba74b3301e22e841561a4be9ab9968851c21528002f461c3b9d64c8e5412",
+          "frames": 112320,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0014",
+          "sha256": "e49164b6abaf0f37a1067258ae1de485dd01097b438079b0478c17caeff53c02",
+          "text_sha256": "246f23a09b8426a7cd407ff39f047faf5d880e07f1f38279e96b011fa590e3c0",
+          "frames": 78720,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0015",
+          "sha256": "9aecd4fcb0e11948885d39ce260fe1c458d4bf584abbe05a932c3ab0b3e245e5",
+          "text_sha256": "dc221fe0173823c7f53e6a519f2cfbf770982ba67572b8bdc167530d59d70d29",
+          "frames": 54080,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0016",
+          "sha256": "c737a0384351989c9b5ba67c40dd7e2e54d6e5fbcdd96e69b4cdebe4ecbcd2ca",
+          "text_sha256": "a8a8f5ef69654bdf003087d6ec78f110a8087b6440acdd5c24c9a9b74f56bf5f",
+          "frames": 54880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0017",
+          "sha256": "4d2ba85dc0f37810f235737f6dfd97eae77ce4d01fbc847251e8298d4bcd97a0",
+          "text_sha256": "dd086cfe15bb7fcbb4ac9c6dfa5a31846cbf3341af592870779e0e68cf2cc1c5",
+          "frames": 99360,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0018",
+          "sha256": "ed64c591921a9c40a69e30ab44fc2165907962acd7446c6644eb3d1a990b137f",
+          "text_sha256": "866b359b045e7cf09dfa7b05d7823b3e030f73fd3f35654cde5721952d510c1b",
+          "frames": 70479,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0019",
+          "sha256": "77e1ab3810053fba95d8b102f79876db82172ca8009d67f53f37f21d83d977ca",
+          "text_sha256": "d58340a1ecc38dc08a7ff06d739bfbf9186e90fb75a9ed72d0a9d99454fd2476",
+          "frames": 56880,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0020",
+          "sha256": "658e737c45d14fc9aa16826ffb4cb683e58fc8917e7d86e63d49d7e3f4915025",
+          "text_sha256": "569abc907c719dca3408d3334e161e59cc8e43cedc9288c0736938963ec1b8ba",
+          "frames": 37600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0021",
+          "sha256": "99e6e1bbdc98ff6e153f8632cc39b2d3525844fd88124d47ba3b39e9754e5f47",
+          "text_sha256": "b8b826702b118f6eed02dd0d7e21f218a700ce1f861cdeae3c65275d0009ef24",
+          "frames": 154320,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0022",
+          "sha256": "b3ccf6bdcbcab525f3fbac322d5e305ccb2507a8d58717a76cd0d6ca4802352f",
+          "text_sha256": "505a806fd0001299c4dbd44a637be9ceb923f20472e42df94ed188a953c70a8a",
+          "frames": 98960,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0023",
+          "sha256": "b12911b5634c21ad2477dca575e27ff9fb90aad2faaa58a8d554d367fda00a49",
+          "text_sha256": "2b694245d35208c536d66dab5d6d025c853f244abd4207c40bb52e2dc84f87de",
+          "frames": 152000,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0024",
+          "sha256": "91dd88d87609023da66e5962c7cec687693f84d8f509a188748feee185d1f336",
+          "text_sha256": "e9131cd2a823496eebe689882c6999c4eab5ebaf51cda8bf07db0fc579e0db7a",
+          "frames": 261600,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0025",
+          "sha256": "cf8fe26fad9b9175085200ebbe5dd3f98a40919e4cfcd6d8f4ff672ca3c5673f",
+          "text_sha256": "c8163e6eb98a2230cd4c761703a9d9d183fef7fabe12cce12c1114c834170e94",
+          "frames": 71040,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0026",
+          "sha256": "1c6a248463a49e2447dd62ddcac9d3ae38b2f6098ab191e4e461074e4fa7fa50",
+          "text_sha256": "6158e28877b0f155024ede0c4e1da9c191651e943ab4a33e76cf72120f942118",
+          "frames": 38160,
+          "sample_rate": 16000
+        },
+        {
+          "source_id": "librispeech/dev-clean/1462-170138-0027",
+          "sha256": "88118c60081bd8d096e5e42addb18361fa30d2b01f6d9672529ce2e841fbc74f",
+          "text_sha256": "659fd4145a7c3521b1aa3e4d20a05e0832cebdd97d3cba9defee7426eebe4e4a",
+          "frames": 80080,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "a6dcac5aa32dc0cfb901cf3541f20fb7d4b7c103d3004b669c68a79315119ef7",
+      "padding_frames": 0,
+      "seconds": 176.5099375,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "positive-00",
+      "sha256": "e68423d2cd202bf0a62808da3fa90623a0d53aed8f848a9f70860cb5b692f9fd",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-00/phrase",
+          "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 15910,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-00/request",
+          "sha256": "27143357d24335b207719788f3efcccca5a6f6ba6cd01895cc7668be8cf11c08",
+          "text_sha256": "6435d420d298dcba7c2bd0399262ca300c0cf832cbfffff199a01e17b1a46a43",
+          "frames": 46360,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "e873c0403615c29aaa364de27a349d95a4c1b4a97e515f072180277ee37f7dc8",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.3943750000000001
+      },
+      "seconds": 4.491875,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.47999998927116394,
+            0.5600000023841858,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-01",
+      "sha256": "00bdbdb6eb61bf7a93640c9f0fcc3e8ef4fb3c02652600eab35831340f026f9a",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-01/phrase",
+          "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16801,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-01/request",
+          "sha256": "263cd81988fa9227ec44791908be5d93b7271e1bfc0a0b01543bea37e19036b9",
+          "text_sha256": "17a37a92ad82fe9f5f329cd72a85e9655794a827a971eaba82d1221546de3e74",
+          "frames": 37941,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "ccb4c0926a6271585e7cafd26523ebaebd377ecdbd2ed5e2aee132bd290a3e86",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4500625
+      },
+      "seconds": 4.021375,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.5199999809265137,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0399999618530273,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-02",
+      "sha256": "f0ec2d8f59b09f94dd8f39bd3a9ac95b229a492fd714883ee6f52f576e5d20f1",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-02/phrase",
+          "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16230,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-02/request",
+          "sha256": "e5058e08a71da0b52b221aa372799ae971d4d9a02ce19f45af19271ec66caaad",
+          "text_sha256": "8fd7f55246377ba56cdc7dd7f93a66e7e0c1f1718fc45b8af53964d9d047df6f",
+          "frames": 43895,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "045441ca0872abe875fc80a376da182d04a8410499c4232da0eb0cca4d985e82",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4143750000000002
+      },
+      "seconds": 4.3578125,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.3199999928474426,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0799999237060547,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-03",
+      "sha256": "746488649e9d2c167a398b4c9ab5d7a31e4dd24de733a8af9fb693f1de2cdbf1",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-03/phrase",
+          "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 15910,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-03/request",
+          "sha256": "77a6336bfc782392dde0a06bf81257cbf6ff40acf0ded4b1463aa46c4c12f275",
+          "text_sha256": "ee7149a1e2e344cef83f5c2ea9f126783f2dbad7010001c57ab2253786fb099f",
+          "frames": 45625,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "27571262da5dde99f2eddd81a6736160c4f63bf8f15a92d1c6043646c4979570",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.3943750000000001
+      },
+      "seconds": 4.4459375,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.47999998927116394,
+            0.5600000023841858,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-04",
+      "sha256": "b9225ed11600689a6a2dfbcb504c14dccb6ce038107bed4985e2117b7d6c6040",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-04/phrase",
+          "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16801,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-04/request",
+          "sha256": "db395e11355c13eb9c3a8ebe276e59a1ddb20a0fceb205d43f755b90d569b701",
+          "text_sha256": "2e3900e5b6392297951e0f1be637911060d947d51966a4315c4d42a6efd17f94",
+          "frames": 50015,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "e850d7f7b3dd86be19362c98afc2acc35c3b71111efbe1bd4abc6306e756a022",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4500625
+      },
+      "seconds": 4.776,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.5199999809265137,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0399999618530273,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-05",
+      "sha256": "af50398dbb1dbe2945b8dc64972d034fba5410149063e9816927ea26fa39dd21",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-05/phrase",
+          "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16230,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-05/request",
+          "sha256": "e0e2d44a6631dcac43727319834b6809119fd6db6ab7cad5152457582a6f3a2c",
+          "text_sha256": "ab2edc67907b73a49ae63dab4b66cd91728761f06ee5a5349eed122dde12609e",
+          "frames": 46496,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "7ec92123fed8842777968c5bd3a8ece716a989234e5713a19bc6066930bd7faa",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4143750000000002
+      },
+      "seconds": 4.520375,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.3199999928474426,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0799999237060547,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-06",
+      "sha256": "aeb27319f2d3b4c8d4985cb03c8eb08fafea6e13d7d3d849b1e7f691d2d70892",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-06/phrase",
+          "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 15910,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-06/request",
+          "sha256": "605514441ba43f52e36bcf24dd94caa63853c69a14461efe3d4502f716c5ba28",
+          "text_sha256": "b1544c49a0ea5c621eea6aad0977828483e655e1e7a4b360020950d7e25f73bd",
+          "frames": 47846,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "c69c79db8ed5a977b0740dd96585b95639a55c96bcfdf4d9278ec1938e646a26",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.3943750000000001
+      },
+      "seconds": 4.58475,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.47999998927116394,
+            0.5600000023841858,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-07",
+      "sha256": "5432634ae0ad2d7bb6590a107f684068c2cd95025fad36b91ee9f5752d70e2ff",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-07/phrase",
+          "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16801,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-07/request",
+          "sha256": "a57bd563af1a7694df3095b3bbea8717918a369837431c1020b879bef567eca2",
+          "text_sha256": "3c14aaef44e7f87e40ceb2130cf0bb855bb33a043a5898d6af2ea19fd7a83fbc",
+          "frames": 44630,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "1a4dba9e5c6589eb3ec143cd3545d0ccfaec9a67c7f5660874a3cdcb9ae730d4",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4500625
+      },
+      "seconds": 4.4394375,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.5199999809265137,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0399999618530273,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-08",
+      "sha256": "ec882f256b39f3a1174c724623aa598a5a2cc2d37f135f57264f6e1451a28369",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-08/phrase",
+          "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16230,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-08/request",
+          "sha256": "efc9f00d4e1e0b5ee504062438ce019bb2a38e685785fda220ba853f02003bdb",
+          "text_sha256": "27dfdd3d5ecb39ddc1ce2cf1053b7fee2aa28123e3aacab969059a0f643658bc",
+          "frames": 46285,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "de6c0fa1881fb5782290d2ac162c3142109611ef3764c747b3e30d8757e9088e",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4143750000000002
+      },
+      "seconds": 4.5071875,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.3199999928474426,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0799999237060547,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-09",
+      "sha256": "814f5efedac4b025fb14fccd9233166fdcfea91e770a144fc748145b0bac6e5e",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-09/phrase",
+          "sha256": "5a2fab257949eae7d4501166e327f3e9fcc474aeb0882dc237b12fd10a1128ae",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 15910,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-09/request",
+          "sha256": "914b8e96253db6b1ab69ed0dbf60dcbf4b8f58dba36a85b63b53f4f5d3e67db6",
+          "text_sha256": "8e396f03c1d28bd589ce3ba76d0f16922924ccb45df30e08e59f0e5110003830",
+          "frames": 43956,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "f6c6d6b696602a1d26caec17353734ba34497eef869f80ba8e8b813dd687be6b",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.3943750000000001
+      },
+      "seconds": 4.341625,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.47999998927116394,
+            0.5600000023841858,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-10",
+      "sha256": "106b991b91acb3f433ea211570f83d10eb305e68045f474b859b37de3e3eb542",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-10/phrase",
+          "sha256": "af72874d381720200ebabf72ceca3e770f2db967bb7cca53915e031d6aff07f4",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16801,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-10/request",
+          "sha256": "69467b51d69c6dec3006ea7d192fdb19f98b2ad342ef72f5def8b39698c03496",
+          "text_sha256": "e7cdb0b348668162e8f8aec95d331185d924120039e185391d9801cfe28fb88d",
+          "frames": 47754,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "f634778984a4212b7ef9354a7c5a6628629cfedcb08ec5e11382334f9f7b582e",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4500625
+      },
+      "seconds": 4.6346875,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.5199999809265137,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0399999618530273,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "positive-11",
+      "sha256": "6d761ba52dfc0e5eb442ba850093eedd0a0408259fb83a3079256ecfc58dba29",
+      "positive": true,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/positive-11/phrase",
+          "sha256": "f252403cadb283a04fa705cb6034e91fa0ea1ac037f788656606c2efdb1e2fa8",
+          "text_sha256": "e6f9df988d13bd96ba988d2f9727b4566ca921df192ddc5e14a54547c0c5dd20",
+          "frames": 16230,
+          "sample_rate": 16000,
+          "role": "wake_phrase"
+        },
+        {
+          "source_id": "synthetic/tuning/positive-11/request",
+          "sha256": "7ff420eb5c3d6302fc170163dc280491616cb5d9cba0eb9a6567fd1fa5f9d36a",
+          "text_sha256": "797807a2ff147d2c830ae94facb7806e6b3c89d729a013878c65dbf7eaf90368",
+          "frames": 44986,
+          "sample_rate": 16000,
+          "role": "request"
+        }
+      ],
+      "components_sha256": "76c330136659909ba9789b500b3e7bd6c0a9ba562f011dd418a6113649e44fb9",
+      "padding_frames": 9600,
+      "wake_window": {
+        "start_seconds": 0.4,
+        "end_seconds": 1.4143750000000002
+      },
+      "seconds": 4.426,
+      "detections": 1,
+      "hits": [
+        {
+          "keyword": "hey_geepers",
+          "tokens": [
+            "HH",
+            "EY1",
+            "JH",
+            "IY1",
+            "P",
+            "ER0",
+            "Z"
+          ],
+          "token_timestamps": [
+            0.3199999928474426,
+            0.6399999856948853,
+            0.7199999690055847,
+            0.8399999737739563,
+            0.9199999570846558,
+            1.0799999237060547,
+            1.1200000047683716
+          ],
+          "input_audio_seconds": 1.472
+        }
+      ]
+    },
+    {
+      "id": "near-match-0",
+      "sha256": "04dfbeca1d0bcc701cdab5eb6d4028c1cf693784dcec67646de6b83842a1573a",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/near-match-0",
+          "sha256": "04dfbeca1d0bcc701cdab5eb6d4028c1cf693784dcec67646de6b83842a1573a",
+          "text_sha256": "e99c73773ab3dfc41385a0055e55fcd7235cb3bce4f280bf2dfd3ff42a0ba6bc",
+          "frames": 47304,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "960ffaa23865273c2f5ec6270635aaad1344fb74f471f8e27a797f88b10692f3",
+      "padding_frames": 0,
+      "seconds": 2.9565,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "near-match-1",
+      "sha256": "f7515190ba50c4865b5c69895d675f18139b3e2a7389aef5385b390c6f4671f3",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/near-match-1",
+          "sha256": "f7515190ba50c4865b5c69895d675f18139b3e2a7389aef5385b390c6f4671f3",
+          "text_sha256": "6be6ef25f4f150a734eb29b1b9ba214cec3a4a36d5b8213cce90eee125784b24",
+          "frames": 51789,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "62111bc17c5f32c0d55771ca30373b60fed99bf0e5dbc63866b7fb7fbc354184",
+      "padding_frames": 0,
+      "seconds": 3.2368125,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "near-match-2",
+      "sha256": "75cda5d19ef215542084ecf62be700c8386c415fa709699446a94f23ca76f010",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/near-match-2",
+          "sha256": "75cda5d19ef215542084ecf62be700c8386c415fa709699446a94f23ca76f010",
+          "text_sha256": "aac4711bbb948707bd79dd99613e3c42aa01342847e09c03c213307362e44975",
+          "frames": 45951,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "908158c4b0844722bfd5e4abdee2e102e6c468d04297bf6006aef165264d7f74",
+      "padding_frames": 0,
+      "seconds": 2.8719375,
+      "detections": 0,
+      "hits": []
+    },
+    {
+      "id": "near-match-3",
+      "sha256": "f7b0b9c730e5db6362182ca2c708d807071fa45cbed5e7bb1dc1f8d365e1efce",
+      "positive": false,
+      "kind": "speech",
+      "repeat": 1,
+      "components": [
+        {
+          "source_id": "synthetic/tuning/near-match-3",
+          "sha256": "f7b0b9c730e5db6362182ca2c708d807071fa45cbed5e7bb1dc1f8d365e1efce",
+          "text_sha256": "d5ddc6d14bb4a07bd2b5ce6c6b25e2fb8d8cd468a0e6968fe06a76c3a7b0188a",
+          "frames": 38564,
+          "sample_rate": 16000
+        }
+      ],
+      "components_sha256": "ef1403f94feddcb008f7b202e1ae7a61e9b19507dc3ca2c52d90b1f1ec0e6e4f",
+      "padding_frames": 0,
+      "seconds": 2.41025,
+      "detections": 0,
+      "hits": []
+    }
+  ]
+}

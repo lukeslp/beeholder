@@ -1,0 +1,91 @@
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index 8df55e0..9f69c53 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -12,5 +12,5 @@ android {
+         minSdk = 33          // Android 13: new BLE permission model + value-carrying GATT callbacks
+         targetSdk = 35
+         versionCode = 7
+-        versionName = "0.4.3"
++        versionName = "0.4.3-freebee.1"
+     }
+diff --git a/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt
+index a5326fc..edbecf0 100644
+--- a/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt
++++ b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt
+@@ -17,6 +17,7 @@ import android.content.Intent
+  */
+ class DebugReceiver : BroadcastReceiver() {
+     override fun onReceive(ctx: Context, intent: Intent) {
++        if (FreeBeeBridge.handle(ctx, intent)) return
+         if (!AppStatus.snapshot.serviceRunning) return AppStatus.log("debug: the service isn't running")
+         ctx.startService(
+             Intent(ctx, RtbService::class.java)
+diff --git a/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/FreeBeeBridge.kt b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/FreeBeeBridge.kt
+new file mode 100644
+index 0000000..2b302a7
+--- /dev/null
++++ b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/FreeBeeBridge.kt
+@@ -0,0 +1,62 @@
++package io.github.pablocollantes.releasethebee.service
++
++import android.content.Context
++import android.content.Intent
++import io.github.pablocollantes.releasethebee.store.Settings
++import io.github.pablocollantes.releasethebee.store.SecretStore
++import org.json.JSONObject
++import java.io.File
++import java.net.URI
++
++/** FreeBee development composition. Reached only through the DUMP-protected debug receiver.
++ * Credentials arrive in an app-private file, are encrypted by SecretStore, and are deleted.
++ * No credential is accepted as an intent extra or written to the log. */
++object FreeBeeBridge {
++    fun handle(ctx: Context, intent: Intent): Boolean {
++        val action = intent.getStringExtra("freebee_action") ?: return false
++        try {
++            val settings = Settings(ctx)
++            when (action) {
++                "configure" -> {
++                    check(!AppStatus.snapshot.serviceRunning)
++                    val file = File(ctx.filesDir, "freebee-setup.json")
++                    try {
++                        require(file.length() in 1..16384)
++                        val data = JSONObject(file.readText())
++                        val url = data.getString("receiver_url")
++                        val uri = URI(url)
++                        require(uri.scheme == "ws" && uri.host == "127.0.0.1" && uri.port in 1024..65535)
++                        val token = data.getString("receiver_token")
++                        require(token.length in 32..256)
++                        SecretStore(ctx).sinkToken = token
++                        settings.sinkKind = Settings.SinkKind.WEBSOCKET
++                        settings.wsUrl = url
++                        settings.recordOnPhone = true
++                        settings.rtbRecording = false
++                        settings.warmMute = false
++                        settings.paused = false
++                        settings.serviceEnabled = false
++                    } finally { file.delete() }
++                }
++                "connect" -> {
++                    settings.serviceEnabled = false
++                    settings.rtbRecording = false
++                    settings.warmMute = false
++                    settings.paused = false
++                    ctx.startForegroundService(Intent(ctx, RtbService::class.java).setAction(RtbService.ACTION_START))
++                }
++                "stop" -> if (AppStatus.snapshot.serviceRunning) RtbService.send(ctx, RtbService.ACTION_STOP)
++                "record" -> {
++                    check(AppStatus.snapshot.serviceRunning)
++                    RtbService.test(ctx, RtbService.TEST_RECORD, 1)
++                }
++                "mute" -> if (AppStatus.snapshot.serviceRunning) RtbService.test(ctx, RtbService.TEST_RECORD, 0)
++                else -> error("Unknown action")
++            }
++            AppStatus.log("FreeBee bridge: $action applied")
++        } catch (e: Exception) {
++            AppStatus.log("FreeBee bridge: action failed (" + e.javaClass.simpleName + ")")
++        }
++        return true
++    }
++}
