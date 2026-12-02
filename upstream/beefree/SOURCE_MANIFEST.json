@@ -1,0 +1,103 @@
+{
+  "repository": "https://github.com/lucataco/beefree",
+  "commit": "c2ec7628bd3d2ffb3cb3ad9761bec44c5bc743f8",
+  "retrieved_at": "2026-11-02",
+  "files": [
+    {
+      "path": "LICENSE",
+      "git_blob_sha": "5319d80f5ee8b00edec574bca6ae7348911661a2",
+      "sha256": "5e036b8f4e3b34d101a993de2803e06aecf2bb907de0af0b22ecb3f757fa6161",
+      "bytes": 1065
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha": "575b48ce0d85c36e302fafb69f6eaef983d072fb",
+      "sha256": "d83056df99ae7ed1779898ff3469d32ea9b1616ff729ff82c9547aaedc2805f3",
+      "bytes": 2948
+    },
+    {
+      "path": "docs/PROTOCOL.md",
+      "git_blob_sha": "6ea9f52e6ee35629485f3db5497d5cc86f99f703",
+      "sha256": "317f3457a60307ac4e4211a02b312af3b787771ce9ff83c6af88d7c91ffa6691",
+      "bytes": 4789
+    },
+    {
+      "path": "mac/pyproject.toml",
+      "git_blob_sha": "5cb7412f1a3da43270d7ec5b7340850c124ccd44",
+      "sha256": "e2395c958e8ff5d94f5da11c77b1d1cfb12e64266866ce02a787edf8ab8af719",
+      "bytes": 525
+    },
+    {
+      "path": "mac/src/beekit/__init__.py",
+      "git_blob_sha": "2bd958d4665fb34ce0072697746d45f4ae9bdd97",
+      "sha256": "0d7e31c0d2e923d64420ba59815665047e43227fd30cbedb68a0c5002d958261",
+      "bytes": 210
+    },
+    {
+      "path": "mac/src/beekit/audio.py",
+      "git_blob_sha": "33e3ba6123ad4e1786e99d750debe5ab11877b87",
+      "sha256": "5eccf4d5ebc8f02dac22d3afd1930c97beb6e0d110262586a6d3d243b0130f4f",
+      "bytes": 3923
+    },
+    {
+      "path": "mac/src/beekit/cli.py",
+      "git_blob_sha": "04c104cad51b04d99ffc28ef12fcf154f888c2ba",
+      "sha256": "e5a5eb91d02363f7167871ac804db3efb8ba7c017530bf213c320487b902da55",
+      "bytes": 14131
+    },
+    {
+      "path": "mac/src/beekit/device.py",
+      "git_blob_sha": "5b81849336e95bbc1ef6e08308f6b5693c54a579",
+      "sha256": "92d99119565dd02c22494c167c53adc3f756fc6cf7f33ee6cedfe6d6b2008e1b",
+      "bytes": 9031
+    },
+    {
+      "path": "mac/src/beekit/hcilog.py",
+      "git_blob_sha": "1ef6012c0042a56a9588927e7cb6bb3f4785c1ea",
+      "sha256": "f6df3d50410d80ff8210aa0ccf2789d1e0af978db481499d4536dfd80922638d",
+      "bytes": 5984
+    },
+    {
+      "path": "mac/src/beekit/keystore.py",
+      "git_blob_sha": "a76a3065bd8c226b60447b0e8526766a9dce8854",
+      "sha256": "cb40f4f144156b4a3242d27171ec487dcdef78916918a72811d46536197dd291",
+      "bytes": 1605
+    },
+    {
+      "path": "mac/src/beekit/protocol.py",
+      "git_blob_sha": "57a6bf31046f3e2fe03f841ae547149f8b4d3391",
+      "sha256": "395307802c42c300cab1c473b0f070c0c52b3efd9911c93e14245bcec81386e5",
+      "bytes": 7287
+    },
+    {
+      "path": "mac/src/beekit/smp.py",
+      "git_blob_sha": "787631905f4859a1eefba2995a784f7b0784e8b8",
+      "sha256": "c9182e7b7a8fac6873e5d14461706c9b561d9342647bc2a37f7f1e20a23a0081",
+      "bytes": 3037
+    },
+    {
+      "path": "mac/src/beekit/transcribe.py",
+      "git_blob_sha": "3f211609b1db5855ee1aedbf0a6d4725f36fe1ff",
+      "sha256": "14d9ff52d6dba093bd1fbfd07123774a196ca4834481d57bdfc63a67048d3f85",
+      "bytes": 5371
+    },
+    {
+      "path": "mac/tests/test_audio.py",
+      "git_blob_sha": "8ea816eed548a81ead175f32d91d9de4282ee58d",
+      "sha256": "c67f775e37e714c3963670e734296719e56b580b70fa2f2fd01d8aa2d6833068",
+      "bytes": 1921
+    },
+    {
+      "path": "mac/tests/test_hcilog.py",
+      "git_blob_sha": "69415752d566971bad14ca10b3bf490383820223",
+      "sha256": "2f9d83198689f14c0b2316bec23440870e6b042e1a668dd995f452f84da8e564",
+      "bytes": 3343
+    },
+    {
+      "path": "mac/tests/test_protocol.py",
+      "git_blob_sha": "5569a51ebf98ef04333514302b97c01a9f07721e",
+      "sha256": "4f6bc832b28deef784f574866f37d7adc376bedbc07a352a994518e97fe80afd",
+      "bytes": 2314
+    }
+  ]
+}

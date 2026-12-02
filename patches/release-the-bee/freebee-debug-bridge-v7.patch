@@ -1,0 +1,2842 @@
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index 8df55e0..86233aa 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -14,2 +14,2 @@ android {
+-        versionCode = 7
+-        versionName = "0.4.3"
++        versionCode = 13
++        versionName = "0.4.3-freebee.7"
+diff --git a/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt
+index a5326fc..edbecf0 100644
+--- a/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt
++++ b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/DebugReceiver.kt
+@@ -19,0 +20 @@ class DebugReceiver : BroadcastReceiver() {
++        if (FreeBeeBridge.handle(ctx, intent)) return
+diff --git a/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/FreeBeeBridge.kt b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/FreeBeeBridge.kt
+new file mode 100644
+index 0000000..bf42287
+--- /dev/null
++++ b/android/app/src/debug/kotlin/io/github/pablocollantes/releasethebee/service/FreeBeeBridge.kt
+@@ -0,0 +1,63 @@
++package io.github.pablocollantes.releasethebee.service
++
++import android.content.Context
++import android.content.Intent
++import io.github.pablocollantes.releasethebee.store.Settings
++import io.github.pablocollantes.releasethebee.store.SecretStore
++import org.json.JSONObject
++import java.io.File
++import java.net.URI
++
++/** FreeBee development composition. Reached only through the DUMP-protected debug receiver.
++ * Credentials arrive in an app-private file, are encrypted by SecretStore, and are deleted.
++ * No credential is accepted as an intent extra or written to the log. */
++object FreeBeeBridge {
++    fun handle(ctx: Context, intent: Intent): Boolean {
++        val action = intent.getStringExtra("freebee_action") ?: return false
++        try {
++            val settings = Settings(ctx)
++            when (action) {
++                "configure" -> {
++                    check(!AppStatus.snapshot.serviceRunning)
++                    val file = File(ctx.filesDir, "freebee-setup.json")
++                    try {
++                        require(file.length() in 1..16384)
++                        val data = JSONObject(file.readText())
++                        val url = data.getString("receiver_url")
++                        val uri = URI(url)
++                        require(io.github.pablocollantes.releasethebee.sink.DurableSink.validUrl(url))
++                        val token = data.getString("receiver_token")
++                        require(token.length in 32..256)
++                        SecretStore(ctx).sinkToken = token
++                        settings.collectorOnly = true
++                        settings.sinkKind = Settings.SinkKind.WEBSOCKET
++                        settings.wsUrl = url
++                        settings.recordOnPhone = true
++                        settings.rtbRecording = false
++                        settings.warmMute = false
++                        settings.paused = false
++                        settings.serviceEnabled = false
++                    } finally { file.delete() }
++                }
++                "connect" -> {
++                    settings.serviceEnabled = false
++                    settings.rtbRecording = false
++                    settings.warmMute = false
++                    settings.paused = false
++                    ctx.startForegroundService(Intent(ctx, RtbService::class.java).setAction(RtbService.ACTION_START))
++                }
++                "stop" -> if (AppStatus.snapshot.serviceRunning) RtbService.send(ctx, RtbService.ACTION_STOP)
++                "record" -> {
++                    check(AppStatus.snapshot.serviceRunning)
++                    RtbService.test(ctx, RtbService.TEST_RECORD, 1)
++                }
++                "mute" -> if (AppStatus.snapshot.serviceRunning) RtbService.test(ctx, RtbService.TEST_RECORD, 0)
++                else -> error("Unknown action")
++            }
++            AppStatus.log("FreeBee bridge: $action applied")
++        } catch (e: Exception) {
++            AppStatus.log("FreeBee bridge: action failed (" + e.javaClass.simpleName + ")")
++        }
++        return true
++    }
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/App.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/App.kt
+index 60bdfa4..c949f7f 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/App.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/App.kt
+@@ -4,0 +5,3 @@ import io.github.pablocollantes.releasethebee.service.AppStatus
++import io.github.pablocollantes.releasethebee.sink.AndroidOutbox
++import io.github.pablocollantes.releasethebee.sink.PhoneArchive
++import java.io.File
+@@ -10,0 +14,8 @@ class App : Application() {
++        Thread({
++            runCatching {
++                getExternalFilesDir("recordings")?.let { old ->
++                    val count=PhoneArchive(File(filesDir,"encrypted-legacy-audio"),AndroidOutbox.key(),AndroidOutbox::sync).migrate(old)
++                    if(count>0)AppStatus.log("Legacy phone audio encrypted and verified")
++                }
++            }.onFailure {AppStatus.log("Legacy phone audio migration needs attention; remaining original files retained")}
++        },"freebee-legacy-migration").start()
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/Library.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/Library.kt
+index 714fdc1..fc67ef3 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/Library.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/Library.kt
+@@ -15,0 +16,3 @@ import io.github.pablocollantes.releasethebee.ui.Receiver
++import io.github.pablocollantes.releasethebee.store.Settings
++import io.github.pablocollantes.releasethebee.store.SecretStore
++import io.github.pablocollantes.releasethebee.sink.AndroidOutbox
+@@ -71 +73,0 @@ object Library {
+-        if (!f.exists()) return
+@@ -73 +75,17 @@ object Library {
+-            val o = JSONObject(f.readText())
++            val secrets=SecretStore(app)
++            if(f.exists()) {
++                val legacy=f.readText()
++                if(secrets.libraryCache==null) secrets.libraryCache=legacy
++                check(secrets.libraryCache!=null)
++                // Existing encrypted cache may be newer; preserve the old file too.
++                secrets.legacyLibrarySnapshot=legacy
++                check(secrets.legacyLibrarySnapshot==legacy)
++                check(f.delete());AndroidOutbox.sync(f.parentFile!!)
++            }
++            val temporary=File(f.parentFile,f.name+".tmp")
++            if(temporary.exists()) {
++                val legacy=temporary.readText();secrets.legacyLibraryDraft=legacy
++                check(secrets.legacyLibraryDraft==legacy);check(temporary.delete());AndroidOutbox.sync(temporary.parentFile!!)
++            }
++            val saved=secrets.libraryCache ?: return
++            val o = JSONObject(saved)
+@@ -90,0 +109,7 @@ object Library {
++        if(Settings(app).collectorOnly) {
++            // Restricted capture authentication must not be used to fetch the
++            // private owner notebook, nor label its intentional 403 unreachable.
++            loading=false;again=false;source=null;problem=null;fetchedOk=false
++            changed(save=false)
++            return
++        }
+@@ -130,0 +156,4 @@ object Library {
++        if(Settings(app).collectorOnly) {
++            again=false;source=null;problem=null;fetchedOk=false;changed(save=false)
++            return
++        }
+@@ -167,0 +197,3 @@ object Library {
++            val gone=listOfNotNull(index[p.id])
++            pending.remove(p.id)
++            disk.execute {SecretStore(app).removeCached(listOf(p.id));PhoneCopies.delete(app,gone)}
+@@ -198 +230 @@ object Library {
+-        disk.execute { PhoneCopies.delete(app, gone) }
++        disk.execute { SecretStore(app).removeCached(ids);PhoneCopies.delete(app, gone) }
+@@ -261,3 +293,3 @@ object Library {
+-                val tmp = File(f.parentFile, f.name + ".tmp")
+-                tmp.writeText(text)
+-                tmp.renameTo(f)
++                val secrets=SecretStore(app)
++                secrets.libraryCache=text
++                check(secrets.libraryCache==text)
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/PhoneCopies.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/PhoneCopies.kt
+index 5d850e2..72ce1cd 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/PhoneCopies.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/data/PhoneCopies.kt
+@@ -6,0 +7,2 @@ import java.io.File
++import io.github.pablocollantes.releasethebee.sink.AndroidOutbox
++import io.github.pablocollantes.releasethebee.sink.PhoneArchive
+@@ -57,2 +59,5 @@ object PhoneCopies {
+-            val gone = expired(list(dir), snapshot, now).count { File(dir, it.path).delete() }
+-            dropEmptyDays(dir)
++            val gone = PhoneArchive.locked {
++                val count=expired(list(dir), snapshot, now).count { File(dir, it.path).delete() }
++                dropEmptyDays(dir)
++                count
++            }
+@@ -66,4 +71,3 @@ object PhoneCopies {
+-        val dir = ctx.getExternalFilesDir("recordings") ?: return
+-        list(dir).filter { c -> match(c, entries)?.let { e -> entries.any { it.id == e.id } } == true }
+-            .forEach { File(dir, it.path).delete() }
+-        dropEmptyDays(dir)
++        PhoneArchive(File(ctx.filesDir,"encrypted-legacy-audio"),AndroidOutbox.key(),AndroidOutbox::sync)
++            .deleteMatching(ctx.getExternalFilesDir("recordings")) { path,modified -> match(Copy(path,modified),entries)!=null }
++        ctx.getExternalFilesDir("recordings")?.let {dir -> PhoneArchive.locked { dropEmptyDays(dir) }}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgements.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgements.kt
+new file mode 100644
+index 0000000..a957a8e
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgements.kt
+@@ -0,0 +1,15 @@
++package io.github.pablocollantes.releasethebee.rtb
++
++/** Device reads/events are hardware truth, but cannot prove a newly requested
++ * transition completed. Only the driver's settled state-write ACK path can do that. */
++class CaptureAcknowledgements(
++    private val observed:(Int)->Unit,
++    private val settled:(Int)->Unit,
++) {
++    fun observation(value:Int)=observed(value)
++
++    fun settledWrite(value:Int,recordingWanted:Boolean,restingState:Int) {
++        val expected=if(recordingWanted)RtbProtocol.STATE_RECORDING else restingState
++        if(value==expected && value in setOf(RtbProtocol.STATE_MUTE,RtbProtocol.STATE_RECORDING))settled(value)
++    }
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbLink.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbLink.kt
+index 8636ead..7afcf93 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbLink.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbLink.kt
+@@ -83,0 +84,6 @@ class RtbLink(
++        /** A real device reply/event, never a transport heartbeat. */
++        fun onCaptureObserved(state: Int) {}
++        /** A state-write ACK settled at the latest wanted state; never a periodic read. */
++        fun onCaptureSettled(state: Int) {}
++        /** A pending write had no confirmed outcome; never infer success from audio. */
++        fun onCaptureWriteUnconfirmed(target:Int,reason:String) {}
+@@ -117,0 +124,4 @@ class RtbLink(
++    private val stateWriteAcks=StateWriteAcks()
++    private var gattWriteGeneration=stateWriteAcks.generation
++    private val captureAcknowledgements=CaptureAcknowledgements(listener::onCaptureObserved,listener::onCaptureSettled)
++    private var muteTarget=RtbProtocol.STATE_MUTE
+@@ -129,0 +140 @@ class RtbLink(
++    private val unclosedGatts=ArrayList<BluetoothGatt>()
+@@ -142,0 +154 @@ class RtbLink(
++        stateWriteAcks.retire()
+@@ -145 +157 @@ class RtbLink(
+-        if (gatt != null && control != null && (streaming || step != null)) {
++        if (gatt != null && control != null && (streaming || step != null || stateWriteAcks.pending!=null)) {
+@@ -159 +171 @@ class RtbLink(
+-        if (gatt != null && control != null && step == null && !blinking && !wanted) muteNow()
++        if (gatt != null && control != null && step == null && stateWriteAcks.pending==null && !blinking && !wanted) muteNow()
+@@ -167 +179 @@ class RtbLink(
+-        if (gatt == null || control == null || step != null) return@post   // applied by the handshake
++        if (gatt == null || control == null || step != null || stateWriteAcks.pending!=null) return@post   // applied by the handshake
+@@ -188 +200 @@ class RtbLink(
+-        if (gatt == null || control == null || step != null) return@post
++        if (gatt == null || control == null || step != null || stateWriteAcks.pending!=null) return@post
+@@ -198 +210 @@ class RtbLink(
+-        if (gatt == null || control == null || step != null || blinking) return@post reply("blink not sent: the RTB isn't connected or is busy")
++        if (gatt == null || control == null || step != null || stateWriteAcks.pending!=null || blinking) return@post reply("blink not sent: the RTB isn't connected or is busy")
+@@ -227 +239 @@ class RtbLink(
+-        if (last == backOn || step != null || paused) return
++        if (last == backOn || step != null || stateWriteAcks.pending!=null || paused) return
+@@ -266,6 +278,8 @@ class RtbLink(
+-    fun release() {
+-        post {
+-            running = false
+-            cancelTimers()
+-            stopScan()
+-            teardown("released")
++    fun release(onReleased:(Boolean)->Unit={}) {
++        val accepted=h.post {
++            try {
++                running=false
++                cancelTimers();stopScan()
++                onReleased(teardown("released"))
++            } catch(_:Exception) {onReleased(false)}
++            finally {thread.quitSafely()}
+@@ -273 +287 @@ class RtbLink(
+-        thread.quitSafely()
++        if(!accepted)onReleased(false)
+@@ -297,0 +312 @@ class RtbLink(
++        gattWriteGeneration=stateWriteAcks.generation
+@@ -364,3 +379,9 @@ class RtbLink(
+-        if (step == Step.MUTE) {           // a missing mute ack isn't worth a reconnect
+-            step = null
+-            settledMuted()
++        val pending=stateWriteAcks.pending
++        if(pending!=null) {
++            val expired=stateWriteAcks.timeout(pending) ?: return@Runnable
++            borrowed=false
++            choose(expired.recordOnRecovery)
++            listener.onCaptureWriteUnconfirmed(expired.ticket.target,"timeout")
++            // Same-op replies have no transaction ID. Retire this GATT rather
++            // than letting an old reply settle a new request on the same wire.
++            onLinkDown("RTB did not acknowledge the state write; recovering muted")
+@@ -391 +412,2 @@ class RtbLink(
+-    private fun teardown(reason: String) {
++    private fun teardown(reason: String):Boolean {
++        stateWriteAcks.retire()
+@@ -406,2 +428,7 @@ class RtbLink(
+-        gatt?.let { runCatching { it.disconnect() }; runCatching { it.close() } }
+-        gatt = null
++        val closing=(unclosedGatts+listOfNotNull(gatt)).distinct()
++        gatt=null;unclosedGatts.clear()
++        closing.forEach {old ->
++            runCatching {old.disconnect()}
++            if(runCatching {old.close()}.isFailure)unclosedGatts+=old
++        }
++        return unclosedGatts.isEmpty()
+@@ -519,0 +547,6 @@ class RtbLink(
++        if(!running)return
++        when(next) {
++            Step.RECORD -> stateWriteAcks.begin(RtbProtocol.STATE_RECORDING)
++            Step.MUTE -> stateWriteAcks.begin(muteTarget)
++            else -> check(stateWriteAcks.pending==null) {"Handshake attempted during a state write"}
++        }
+@@ -528 +561 @@ class RtbLink(
+-            is Reply.Ok -> onOk(r)
++            is Reply.Ok -> onOk(r,gattWriteGeneration)
+@@ -539 +572 @@ class RtbLink(
+-    private fun onOk(r: Reply.Ok) {
++    private fun onOk(r: Reply.Ok,sourceGeneration:Long) {
+@@ -540,0 +574 @@ class RtbLink(
++            RtbProtocol.OP_GET_DEVICE_STATE -> r.payload.firstOrNull()?.let { captureAcknowledgements.observation(it.toInt() and 0xFF) }
+@@ -570,7 +604,5 @@ class RtbLink(
+-            RtbProtocol.OP_SET_DEVICE_STATE -> when (step) {
+-                Step.RECORD -> {
+-                    settle()
+-                    if (!wanted) muteNow() else beginStream()
+-                }
+-                Step.MUTE -> {
+-                    step = null
++            RtbProtocol.OP_SET_DEVICE_STATE -> {
++                val acknowledged=stateWriteAcks.take(sourceGeneration)
++                if(acknowledged!=null) {
++                    captureAcknowledgements.observation(acknowledged.target)
++                    step=null
+@@ -578 +609,0 @@ class RtbLink(
+-                    attempts = 0
+@@ -580,4 +611,13 @@ class RtbLink(
+-                    if (wanted) record() else settledMuted()   // asked to record meanwhile
+-                }
+-                // Only a sleep test's reply: audio can start a recording before its own ack lands.
+-                null -> if (stateTests > 0) {
++                    if(acknowledged.target==RtbProtocol.STATE_RECORDING) {
++                        if(!wanted)muteNow() else {
++                            beginStream()
++                            captureAcknowledgements.settledWrite(acknowledged.target,wanted,restState)
++                        }
++                    } else {
++                        attempts=0
++                        if(wanted)record() else {
++                            settledMuted()
++                            captureAcknowledgements.settledWrite(acknowledged.target,wanted,restState)
++                        }
++                    }
++                } else if(step==null && stateTests>0) {
+@@ -587 +627 @@ class RtbLink(
+-                else -> {}
++                // A duplicate/retired ACK with no pending write is not new proof.
+@@ -601,0 +642,5 @@ class RtbLink(
++    /** Bounded read-only status probe; only its actual reply refreshes evidence. */
++    fun requestCaptureState() = post {
++        if (gatt != null && control != null && step == null && stateWriteAcks.pending==null) writeControl(RtbProtocol.getDeviceState())
++    }
++
+@@ -603 +648 @@ class RtbLink(
+-        if (gatt == null || step != null) return@post log("debug: link busy or down; not sending ${bytes.toHex()}")
++        if (gatt == null || step != null || stateWriteAcks.pending!=null) return@post log("debug: link busy or down; not sending ${bytes.toHex()}")
+@@ -630,0 +676 @@ class RtbLink(
++        captureAcknowledgements.observation(state)
+@@ -637 +683 @@ class RtbLink(
+-        if (gatt == null || step != null || paused) return     // our own handshake or pause caused it
++        if (gatt == null || step != null || stateWriteAcks.pending!=null || paused) return     // our own handshake or pause caused it
+@@ -687,0 +734,12 @@ class RtbLink(
++        if(r.op==RtbProtocol.OP_SET_DEVICE_STATE) {
++            val rejected=stateWriteAcks.take(gattWriteGeneration)
++            if(rejected!=null) {
++                step=null;h.removeCallbacks(replyTimeout)
++                listener.onCaptureWriteUnconfirmed(rejected.target,"hardware_unknown")
++                if(rejected.target==RtbProtocol.STATE_RECORDING) {
++                    borrowed=false;choose(false)
++                    onLinkDown("RTB rejected the recording request; recovering muted")
++                } else settledMuted()
++                return
++            }
++        }
+@@ -723 +781,2 @@ class RtbLink(
+-        send(Step.MUTE, RtbProtocol.setDeviceState(restState))
++        muteTarget=restState
++        send(Step.MUTE, RtbProtocol.setDeviceState(muteTarget))
+@@ -803 +862 @@ class RtbLink(
+-        h.removeCallbacks(replyTimeout)
++        if(stateWriteAcks.pending==null)h.removeCallbacks(replyTimeout)
+@@ -829,2 +888,2 @@ class RtbLink(
+-            // Audio can beat the SetDeviceState ack; it confirms the same thing.
+-            if (step == Step.RECORD && wanted) {
++            // Audio can start the stream early, but never confirms the write.
++            if (stateWriteAcks.pending?.target==RtbProtocol.STATE_RECORDING && wanted) {
+@@ -842 +901 @@ class RtbLink(
+-        } else if (++undecodable == STALE_NONCE_FRAMES && step == null) {
++        } else if (++undecodable == STALE_NONCE_FRAMES && step == null && stateWriteAcks.pending==null) {
+@@ -871 +930 @@ class RtbLink(
+-        if (gatt == null || control == null || step != null) return@post reply("$what not sent: the RTB isn't connected or is busy")
++        if (gatt == null || control == null || step != null || stateWriteAcks.pending!=null) return@post reply("$what not sent: the RTB isn't connected or is busy")
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbProtocol.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbProtocol.kt
+index 937af55..ae94aac 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbProtocol.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/RtbProtocol.kt
+@@ -21,0 +22 @@ object RtbProtocol {
++    const val OP_GET_DEVICE_STATE = 0xC00A
+@@ -58,0 +60 @@ object RtbProtocol {
++    fun getDeviceState() = request(OP_GET_DEVICE_STATE)
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcks.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcks.kt
+new file mode 100644
+index 0000000..dc8859c
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcks.kt
+@@ -0,0 +1,28 @@
++package io.github.pablocollantes.releasethebee.rtb
++
++/** The pending control write outlives starting the audio stream. One state write
++ * may await an ACK; a retired connection's ACK/timeout cannot consume its successor. */
++class StateWriteAcks {
++    data class Ticket(val generation:Long,val serial:Long,val target:Int)
++    data class Expired(val ticket:Ticket,val recordOnRecovery:Boolean=false)
++    var generation=0L;private set
++    private var serial=0L
++    var pending:Ticket?=null;private set
++
++    fun begin(target:Int):Ticket {
++        check(pending==null) {"A state write is already awaiting acknowledgement"}
++        return Ticket(generation,++serial,target).also {pending=it}
++    }
++    fun take(sourceGeneration:Long):Ticket? {
++        val current=pending ?: return null
++        if(sourceGeneration!=generation || current.generation!=sourceGeneration)return null
++        pending=null
++        return current
++    }
++    fun timeout(ticket:Ticket):Expired? {
++        if(pending!=ticket)return null
++        retire()
++        return Expired(ticket)
++    }
++    fun retire() {pending=null;generation++}
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/AppStatus.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/AppStatus.kt
+index d13c2c7..04939f6 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/AppStatus.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/AppStatus.kt
+@@ -25,0 +26,2 @@ object AppStatus {
++        val captureState:String="unknown",
++        val connectionGeneration:Long=0,
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidence.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidence.kt
+new file mode 100644
+index 0000000..6610290
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidence.kt
+@@ -0,0 +1,41 @@
++package io.github.pablocollantes.releasethebee.service
++
++import org.json.JSONObject
++import java.util.UUID
++
++/** Hardware acknowledgement age uses the monotonic clock. Heartbeats never reset it. */
++class CollectorEvidence(private val clock:()->Long={System.nanoTime()/1_000_000}) {
++    val collectorId=UUID.randomUUID().toString()
++    var generation=0L;private set
++    private var sequence=0L
++    var observations=0L;private set
++    var settledObservations=0L;private set
++    private var settledCapture="unknown"
++    private var settledGeneration=-1L
++    private var settledAt:Long?=null
++    private var state="stopped"
++    private var capture="unknown"
++    private var ack:Long?=null
++    @Synchronized fun state(next:String) {
++        if(next=="connecting" && state!="connecting") generation++
++        state=next
++        if(next !in setOf("muted","streaming","paused")) {capture="unknown";ack=null}
++    }
++    @Synchronized fun observed(value:Int) {observations++;capture=when(value){0->"muted";1->"recording";else->"unknown"};ack=if(capture=="unknown") null else clock()}
++    @Synchronized fun settled(value:Int) {
++        val result=when(value){0->"muted";1->"recording";else->"unknown"}
++        if(result=="unknown" || capture()!=result)return
++        settledObservations++;settledCapture=result;settledGeneration=generation;settledAt=clock()
++    }
++    @Synchronized fun settledCheckpoint()=settledObservations
++    @Synchronized fun confirms(action:String,afterSettled:Long):Boolean {
++        val expected=when(action){"record"->"recording";"mute","connect"->"muted";else->return false}
++        return settledObservations>afterSettled && settledGeneration==generation && settledCapture==expected && settledAt?.let {clock()-it<=15_000}==true && capture()==expected
++    }
++    @Synchronized fun capture()=if(ack!=null && clock()-ack!!<=15_000) capture else "unknown"
++    @Synchronized fun message(storageState:String,bytes:Long,sessions:Int,delivery:String,acknowledged:Long,session:String?,ownerDeleteRequired:Int=0):JSONObject = JSONObject()
++        .put("type","device_status").put("version",2).put("command_confirmation","settled_write_ack").put("command_ack_tracking","independent_state_write").put("connection_cancellation","retired_link_epoch").put("collector_id",collectorId).put("generation",generation).put("sequence",++sequence).put("sent_at_ms",System.currentTimeMillis())
++        .put("ble",JSONObject().put("state",state).put("capture",capture()).put("ack_age_ms",ack?.let { clock()-it } ?: JSONObject.NULL))
++        .put("storage",JSONObject().put("state",storageState).put("encrypted",true).put("queued_bytes",bytes).put("queued_sessions",sessions))
++        .put("delivery",JSONObject().put("state",delivery).put("acknowledged_bytes",acknowledged).put("owner_delete_required",ownerDeleteRequired)).put("recording_session",session ?: JSONObject.NULL)
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycle.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycle.kt
+new file mode 100644
+index 0000000..c5995a7
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycle.kt
+@@ -0,0 +1,163 @@
++package io.github.pablocollantes.releasethebee.service
++
++/** Owns every active/retiring link. Operations and continuations are dispatched
++ * on the service thread; event delivery shares this monitor with retirement so
++ * recorder finality cannot race a callback that already passed an epoch check. */
++class LinkLifecycle<L>(
++    private val post:(()->Unit)->Unit,
++    private val later:(Long,()->Unit)->Unit,
++    private val create:(Long)->L,
++    private val start:(L)->Unit,
++    private val stop:(L,()->Unit)->Unit,
++    private val release:(L,(Boolean)->Unit)->Unit,
++    private val finalizeStream:(String)->Unit,
++    private val activeChanged:(L?)->Unit,
++    private val problem:(String)->Unit,
++    private val stopTimeoutMs:Long=3000,
++    private val releaseTimeoutMs:Long=3000,
++) {
++    enum class Outcome { CLOSED,FAILED,SUPERSEDED }
++    private class Owned<L>(val epoch:Long,val link:L) {
++        var streamOpen=false
++        var stopStarted=false
++        var releaseStarted=false
++        var releaseFinished=false
++    }
++    private data class Waiter(val intent:Long,val requireCurrent:Boolean,val callback:(Outcome)->Unit)
++    private var intent=0L
++    private var lastConnect=0L
++    private var epoch=0L
++    private var desiredConnected=false
++    private var destroyed=false
++    private var failed=false
++    private var queuedCreation:Long?=null
++    private var active:Owned<L>?=null
++    private val retiring=linkedMapOf<Long,Owned<L>>()
++    private val waiters=ArrayList<Waiter>()
++
++    @Synchronized fun connect():Boolean {
++        if(destroyed || failed)return false
++        intent++;lastConnect=intent;desiredConnected=true
++        completeWaiters(Outcome.SUPERSEDED)
++        retireActive("reconnecting")
++        pump()
++        return !failed
++    }
++
++    @Synchronized fun disconnect(requireCurrent:Boolean=false,callback:(Outcome)->Unit) {
++        intent++;desiredConnected=false
++        waiters+=Waiter(intent,requireCurrent,callback)
++        retireActive("disconnected")
++        pump()
++    }
++
++    @Synchronized fun destroy(callback:(Outcome)->Unit={}) {
++        intent++;desiredConnected=false;destroyed=true
++        waiters+=Waiter(intent,false,callback)
++        retireActive("service_destroyed")
++        // Teardown has to outlive a delayed polite-stop callback. Stop is still
++        // called at most once; release provides the authoritative closure result.
++        retiring.values.toList().forEach {beginRelease(it)}
++        pump()
++    }
++
++    fun postEvent(listenerEpoch:Long,callback:()->Unit) {post {event(listenerEpoch,callback)}}
++    @Synchronized fun event(listenerEpoch:Long,callback:()->Unit):Boolean {
++        if(destroyed || active?.epoch!=listenerEpoch)return false
++        callback()
++        return true
++    }
++    @Synchronized fun streamStarted(listenerEpoch:Long,callback:()->Unit):Boolean {
++        val owned=active
++        if(destroyed || owned?.epoch!=listenerEpoch)return false
++        owned.streamOpen=true
++        callback()
++        return true
++    }
++    @Synchronized fun streamEnded(listenerEpoch:Long,callback:()->Unit):Boolean {
++        val owned=active
++        if(destroyed || owned?.epoch!=listenerEpoch || !owned.streamOpen)return false
++        return try {callback();owned.streamOpen=false;true}
++        catch(_:Exception) {
++            owned.streamOpen=false;failed=true
++            postEvent(listenerEpoch) {problem("finalization_failed")}
++            false
++        }
++    }
++    @Synchronized fun ownedLinks()=retiring.size+if(active==null)0 else 1
++    @Synchronized fun wantsConnection()=desiredConnected && !destroyed
++
++    private fun retireActive(reason:String) {
++        val owned=active ?: return
++        if(owned.streamOpen) {
++            try {finalizeStream(reason)} catch(_:Exception) {failed=true;problem("finalization_failed")}
++            finally {owned.streamOpen=false}
++        }
++        // Finalization happens before the listener becomes ineligible, with no
++        // callback able to interleave between these two operations.
++        active=null;retiring[owned.epoch]=owned;activeChanged(null)
++        beginStop(owned)
++    }
++    private fun beginStop(owned:Owned<L>) {
++        if(owned.stopStarted)return
++        owned.stopStarted=true
++        later(stopTimeoutMs) {post {stopExpired(owned)}}
++        try {stop(owned.link) {post {stopCompleted(owned)}}}
++        catch(_:Exception) {beginRelease(owned)}
++    }
++    @Synchronized private fun stopCompleted(owned:Owned<L>) {
++        if(retiring[owned.epoch]!==owned)return
++        beginRelease(owned)
++    }
++    @Synchronized private fun stopExpired(owned:Owned<L>) {
++        if(retiring[owned.epoch]===owned && !owned.releaseStarted)beginRelease(owned)
++    }
++    private fun beginRelease(owned:Owned<L>) {
++        if(retiring[owned.epoch]!==owned || owned.releaseStarted)return
++        owned.releaseStarted=true
++        later(releaseTimeoutMs) {post {released(owned,false)}}
++        try {release(owned.link) {closed ->post {released(owned,closed)}}}
++        catch(_:Exception) {released(owned,false)}
++    }
++    @Synchronized private fun released(owned:Owned<L>,closed:Boolean) {
++        if(retiring[owned.epoch]!==owned || owned.releaseFinished)return
++        owned.releaseFinished=true
++        if(!closed) {
++            failed=true;problem("closure_unconfirmed")
++            completeWaiters(Outcome.FAILED)
++            return
++        }
++        retiring.remove(owned.epoch)
++        pump()
++    }
++
++    private fun pump() {
++        if(failed) {completeWaiters(Outcome.FAILED);return}
++        if(active!=null || retiring.isNotEmpty())return
++        if(!desiredConnected || destroyed) {completeWaiters(Outcome.CLOSED);return}
++        val ticket=intent
++        if(queuedCreation==ticket)return
++        queuedCreation=ticket
++        post {createIfCurrent(ticket)}
++    }
++    @Synchronized private fun createIfCurrent(ticket:Long) {
++        if(queuedCreation==ticket)queuedCreation=null
++        if(ticket!=intent || !desiredConnected || destroyed || failed || active!=null || retiring.isNotEmpty())return
++        val owned=try {Owned(++epoch,create(epoch))} catch(_:Exception) {
++            desiredConnected=false;problem("creation_failed");completeWaiters(Outcome.FAILED);return
++        }
++        active=owned;activeChanged(owned.link)
++        try {start(owned.link)} catch(_:Exception) {
++            desiredConnected=false;problem("start_failed")
++            retireActive("start_failed")
++            completeWaiters(Outcome.FAILED)
++        }
++    }
++    private fun completeWaiters(outcome:Outcome) {
++        val ready=waiters.toList();waiters.clear()
++        ready.forEach {waiter ->
++            val current=if(lastConnect>waiter.intent || (waiter.requireCurrent && waiter.intent!=intent))Outcome.SUPERSEDED else outcome
++            waiter.callback(current)
++        }
++    }
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/RtbService.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/RtbService.kt
+index b14b6c7..2f4adcf 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/RtbService.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/service/RtbService.kt
+@@ -23,0 +24 @@ import io.github.pablocollantes.releasethebee.rtb.RtbKey
++import io.github.pablocollantes.releasethebee.rtb.RtbProtocol
+@@ -31,0 +33,4 @@ import io.github.pablocollantes.releasethebee.sink.WebSocketSink
++import io.github.pablocollantes.releasethebee.sink.DurableSink
++import io.github.pablocollantes.releasethebee.sink.DiskOutbox
++import io.github.pablocollantes.releasethebee.sink.AndroidOutbox
++import org.json.JSONObject
+@@ -57,0 +63,25 @@ class RtbService : Service(), RtbLink.Listener {
++    private val evidence = CollectorEvidence()
++    @Volatile private var durable: DurableSink? = null
++    @Volatile private var outbox: DiskOutbox? = null
++    private val pendingCommands = linkedMapOf<String, Triple<String,Long,Long>>()
++    private val connections=LinkLifecycle<RtbLink>(
++        post={main.post(it)},later={delay,task -> main.postDelayed(task,delay)},
++        create={epoch ->makeLink(epoch)},start={it.setPaused(false);it.start()},
++        stop={owned,done ->owned.stop(done)},release={owned,done ->owned.release(done)},
++        finalizeStream={reason ->finalizeRecorder(reason)},
++        activeChanged={current ->
++            link=current
++            if(current==null) {
++                evidence.state("waiting")
++                AppStatus.update {it.copy(link=RtbLink.State.WAITING,captureState="unknown",linkDetail="Disconnecting Bee; closure unconfirmed")}
++                if(wakeLock.isHeld)wakeLock.release()
++            }
++        },problem={reason ->connectionProblem(reason)},
++    )
++    private val captureProbe = object : Runnable {
++        override fun run() {
++            link?.requestCaptureState()
++            checkCommands()
++            main.postDelayed(this,10_000)
++        }
++    }
+@@ -73,0 +104 @@ class RtbService : Service(), RtbLink.Listener {
++        main.postDelayed(captureProbe,10_000)
+@@ -98 +129 @@ class RtbService : Service(), RtbLink.Listener {
+-            ACTION_RELOAD -> if (link != null) {
++            ACTION_RELOAD -> if (AppStatus.snapshot.serviceRunning) {
+@@ -137 +168 @@ class RtbService : Service(), RtbLink.Listener {
+-        if (link == null) begin()
++        if (link == null) {if(sinks.isEmpty())begin() else connectBle()}
+@@ -141,0 +173 @@ class RtbService : Service(), RtbLink.Listener {
++        main.removeCallbacks(captureProbe)
+@@ -143,6 +175,5 @@ class RtbService : Service(), RtbLink.Listener {
+-        link?.release()
+-        link = null
+-        sinks.forEach { it.close() }
+-        sinks = emptyList()
+-        if (wakeLock.isHeld) wakeLock.release()
+-        AppStatus.update { it.copy(serviceRunning = false, link = RtbLink.State.STOPPED, linkDetail = "stopped") }
++        connections.destroy {outcome ->
++            if(outcome==LinkLifecycle.Outcome.FAILED)connectionProblem("closure_unconfirmed")
++            closeResources()
++            if(outcome==LinkLifecycle.Outcome.CLOSED)markDisconnected()
++        }
+@@ -178 +209,4 @@ class RtbService : Service(), RtbLink.Listener {
+-        sinks = buildSinks()
++        sinks = try { buildSinks() } catch (_: Exception) {
++            AppStatus.update { it.copy(serviceRunning=false,link=RtbLink.State.FAILED,linkDetail="Encrypted phone storage is unavailable; recording has not started") }
++            stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();return
++        }
+@@ -184,4 +218,29 @@ class RtbService : Service(), RtbLink.Listener {
+-        val recordOnConnect = settings.rtbRecording && settings.unmuteKind == SessionInfo.Kind.SUMMARY
+-        link = RtbLink(this, k, settings.deviceAddress, settings.deviceAddressType, this, recordOnConnect, settings.warmMute).also {
+-            it.setPaused(settings.paused)
+-            it.start()
++        connectBle()
++    }
++
++    private fun connectBle():Boolean=connections.connect()
++
++    private fun makeLink(epoch:Long):RtbLink {
++        val k=key ?: error("Collector key unavailable")
++        settings.rtbRecording=false;settings.warmMute=false;settings.serviceEnabled=false
++        return RtbLink(this,k,settings.deviceAddress,settings.deviceAddressType,scopedListener(epoch),false,false)
++    }
++
++    /** Delivery and retirement share the coordinator monitor, including recorder finality. */
++    private fun scopedListener(epoch:Long)=object:RtbLink.Listener {
++        private fun deliver(callback:()->Unit) {connections.event(epoch,callback)}
++        override fun onState(state:RtbLink.State,detail:String)=deliver {this@RtbService.onState(state,detail)}
++        override fun onLog(line:String)=deliver {this@RtbService.onLog(line)}
++        override fun onAddressConfirmed(address:String,addressType:Int)=deliver {this@RtbService.onAddressConfirmed(address,addressType)}
++        override fun onDeviceBound(deviceId:ByteArray)=deliver {this@RtbService.onDeviceBound(deviceId)}
++        override fun onStreamStart(deviceIdHex:String) {connections.streamStarted(epoch) {this@RtbService.onStreamStart(deviceIdHex)}}
++        override fun onAudio(seq:Long,adts:ByteArray)=deliver {this@RtbService.onAudio(seq,adts)}
++        override fun onStreamEnd(reason:String) {connections.streamEnded(epoch) {this@RtbService.onStreamEnd(reason)}}
++        override fun onButton(b:RtbLink.Button)=deliver {this@RtbService.onButton(b)}
++        override fun onReply(line:String)=deliver {this@RtbService.onReply(line)}
++        override fun onRecordingChoice(on:Boolean)=deliver {this@RtbService.onRecordingChoice(on)}
++        override fun onBattery(level:Int?,charging:Boolean?)=deliver {this@RtbService.onBattery(level,charging)}
++        override fun onCaptureObserved(state:Int)=deliver {this@RtbService.onCaptureObserved(state)}
++        override fun onCaptureSettled(state:Int)=deliver {this@RtbService.onCaptureSettled(state)}
++        override fun onCaptureWriteUnconfirmed(target:Int,reason:String) {
++            connections.postEvent(epoch) {this@RtbService.onCaptureWriteUnconfirmed(target,reason)}
+@@ -191,6 +250,17 @@ class RtbService : Service(), RtbLink.Listener {
+-    /** Stop the link politely, close the sinks, then run [then] on the main thread. */
+-    private fun shutdown(then: () -> Unit) {
+-        val l = link
+-        if (l == null) {
+-            then()
+-            return
++    private fun supersedeLinkCommands() {
++        pendingCommands.toMap().filterValues {it.first in setOf("connect","record","mute")}
++            .forEach {(id,pending) ->finishCommand(id,pending.first,"failed","superseded")}
++    }
++    private fun markDisconnected() {
++        evidence.state("stopped")
++        AppStatus.update {it.copy(link=RtbLink.State.STOPPED,captureState="unknown",linkDetail="Bee disconnected; microphone mute is not verified")}
++    }
++    private fun finalizeRecorder(reason:String) {
++        recorder?.streamEnded(reason)
++        durable?.requireFinalized()
++    }
++    private fun closeResources() {
++        var finalityUnknown=false
++        sinks.forEach {sink ->
++            try {sink.close();if(sink is DurableSink)sink.requireFinalized()}
++            catch(_:Exception) {finalityUnknown=true}
+@@ -198,9 +268,22 @@ class RtbService : Service(), RtbLink.Listener {
+-        link = null
+-        l.stop {
+-            main.post {
+-                l.release()
+-                sinks.forEach { it.close() }
+-                sinks = emptyList()
+-                if (wakeLock.isHeld) wakeLock.release()
+-                AppStatus.update { it.copy(serviceRunning = false, sinks = emptyMap()) }
+-                then()
++        if(finalityUnknown)connectionProblem("finalization_failed")
++        sinks=emptyList();durable=null;outbox=null;recorder=null
++        if(wakeLock.isHeld)wakeLock.release()
++        AppStatus.update {it.copy(serviceRunning=false,sinks=emptyMap())}
++    }
++    private fun connectionProblem(reason:String) {
++        evidence.state("failed")
++        AppStatus.update {it.copy(link=RtbLink.State.FAILED,captureState="unknown",linkDetail="Connection closure or setup needs attention")}
++        pendingCommands.toMap().filterValues {it.first=="connect"}
++            .forEach {(id,pending) ->finishCommand(id,pending.first,"failed",if(reason=="finalization_failed")"storage_unavailable" else "hardware_unknown")}
++    }
++
++    /** Native Stop/reload cannot leave a queued Connect continuation behind. */
++    private fun shutdown(then:()->Unit) {
++        supersedeLinkCommands()
++        connections.disconnect(requireCurrent=true) {outcome ->
++            if(outcome!=LinkLifecycle.Outcome.SUPERSEDED) {
++                if(outcome==LinkLifecycle.Outcome.CLOSED)markDisconnected()
++                else connectionProblem("closure_unconfirmed")
++                closeResources()
++                if(outcome==LinkLifecycle.Outcome.CLOSED)then()
++                else {stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}
+@@ -212,11 +295,43 @@ class RtbService : Service(), RtbLink.Listener {
+-        val list = mutableListOf<AudioSink>()
+-        val app = "release-the-bee-android/${BuildConfig.VERSION_NAME}"
+-        when (settings.sinkKind) {
+-            Settings.SinkKind.WEBSOCKET -> if (settings.wsUrl.isNotBlank()) {
+-                list += WebSocketSink(
+-                    settings.wsUrl, SecretStore(this).sinkToken, app, { deviceIdHex },
+-                    sinkStatus("network"),
+-                ) { e ->
+-                    // Titles are the user's content: keep them out of the log.
+-                    AppStatus.log("receiver: recording ${e.id.take(8)} is ${e.status ?: "updated"}")
+-                    main.post { Library.onPush(this, e) }
++        val queue=AndroidOutbox.open(this)
++        outbox=queue
++        val target=settings.wsUrl.takeIf { settings.sinkKind==Settings.SinkKind.WEBSOCKET && it.isNotBlank() }
++        if(target!=null) require(DurableSink.validUrl(target) && !SecretStore(this).sinkToken.isNullOrBlank())
++        val sink=DurableSink(target,SecretStore(this).sinkToken,queue,
++            status={ telemetry() },onStatus=sinkStatus("network"),
++            onEntry={ entry -> if(entry.status=="deleted") main.post { recorder?.discard(entry.id);Library.onPush(this,entry) } },
++            onCommand={ message -> main.post { command(message) } },
++            onStorageFailure={ link?.setRecording(false) })
++        durable=sink
++        return listOf(sink)
++    }
++
++    private fun telemetry():JSONObject {
++        val sink=durable
++        val capture=evidence.capture()
++        if(AppStatus.snapshot.captureState!=capture) AppStatus.update {it.copy(captureState=capture)}
++        return evidence.message(sink?.storageState ?: "error",sink?.queuedBytes() ?: 0,
++            sink?.queuedSessions() ?: 0,sink?.deliveryState ?: "waiting",sink?.acknowledgedBytes ?: 0,
++            AppStatus.snapshot.live.lastOrNull(),sink?.ownerDeleteRequiredCount() ?: 0)
++    }
++
++    private fun command(message:JSONObject) {
++        val id=message.optString("id")
++        val action=message.optString("action")
++        if(!id.matches(Regex("[A-Za-z0-9_-]{1,64}")) || action !in setOf("connect","stop","record","mute")) return
++        val queue=outbox ?: return
++        val old=runCatching { queue.command(id) }.getOrNull()
++        if(old!=null && old.optString("action")!=action) return
++        if(old!=null && old.optString("state") in setOf("acknowledged","failed")) {durable?.sendControl(old);return}
++        if(pendingCommands.containsKey(id)) {durable?.sendControl(receipt(id,action,"requested",null));return}
++        if(action=="connect" && pendingCommands.values.any {it.first=="connect"}) {publishReceipt(id,action,"failed","busy");return}
++        if(action=="record" && AppStatus.snapshot.link==RtbLink.State.STREAMING) {publishReceipt(id,action,"failed","busy");return}
++        if(action=="mute")pendingCommands.toMap().filterValues {it.first=="record"}.forEach {(oldId,_) -> finishCommand(oldId,"record","failed","superseded")}
++        if(pendingCommands.size>=16) {publishReceipt(id,action,"failed","busy");return}
++        pendingCommands[id]=Triple(action,android.os.SystemClock.elapsedRealtime(),evidence.settledCheckpoint())
++        val persisted=publishReceipt(id,action,"requested",null)
++        if(!persisted && action in setOf("record","connect")) {pendingCommands.remove(id);durable?.sendControl(receipt(id,action,"failed","storage_unavailable"));return}
++        when(action) {
++            "record","mute" -> {
++                val l=link
++                if(l==null || AppStatus.snapshot.link !in setOf(RtbLink.State.MUTED,RtbLink.State.STREAMING,RtbLink.State.PAUSED)) {
++                    finishCommand(id,action,"failed","not_connected");return
+@@ -223,0 +339,3 @@ class RtbService : Service(), RtbLink.Listener {
++                if(action=="record" && durable?.storageState!="ready") {finishCommand(id,action,"failed","storage_unavailable");return}
++                l.setRecording(action=="record")
++                l.requestCaptureState()
+@@ -225,2 +343,13 @@ class RtbService : Service(), RtbLink.Listener {
+-            Settings.SinkKind.TCP -> if (settings.tcpHost.isNotBlank()) {
+-                list += TcpSink(settings.tcpHost, settings.tcpPort, sinkStatus("network"))
++            "connect" -> {
++                if(evidence.capture()=="recording") {finishCommand(id,action,"failed","busy");return}
++                if(!connectBle())finishCommand(id,action,"failed","hardware_unknown")
++            }
++            "stop" -> {
++                supersedeLinkCommands()
++                connections.disconnect {outcome ->
++                    when(outcome) {
++                        LinkLifecycle.Outcome.CLOSED -> {markDisconnected();finishCommand(id,action,"acknowledged","collector_stopped")}
++                        LinkLifecycle.Outcome.FAILED -> {connectionProblem("closure_unconfirmed");finishCommand(id,action,"failed","hardware_unknown")}
++                        LinkLifecycle.Outcome.SUPERSEDED -> finishCommand(id,action,"failed","superseded")
++                    }
++                }
+@@ -228 +356,0 @@ class RtbService : Service(), RtbLink.Listener {
+-            Settings.SinkKind.NONE -> {}
+@@ -230,2 +358,22 @@ class RtbService : Service(), RtbLink.Listener {
+-        if (settings.recordOnPhone) {
+-            list += FileSink(getExternalFilesDir("recordings")!!, sinkStatus("phone"))
++        main.postDelayed({checkCommands()},20_000)
++    }
++    private fun receipt(id:String,action:String,state:String,reason:String?)=JSONObject()
++        .put("type","command_receipt").put("version",2).put("id",id).put("action",action)
++        .put("state",state).put("generation",evidence.generation).apply {if(reason!=null)put("reason",reason)}
++    private fun publishReceipt(id:String,action:String,state:String,reason:String?):Boolean {
++        val r=receipt(id,action,state,reason)
++        try {val queue=outbox ?: return false;queue.saveCommand(id,r)} catch(_:Exception) {return false}
++        durable?.sendControl(r)
++        return true
++    }
++    private fun finishCommand(id:String,action:String,state:String,reason:String) {
++        if(publishReceipt(id,action,state,reason)) pendingCommands.remove(id)
++        else if(action in setOf("mute","stop")) {pendingCommands.remove(id);durable?.sendControl(receipt(id,action,state,reason))}
++    }
++    private fun checkCommands() {
++        val now=android.os.SystemClock.elapsedRealtime()
++        pendingCommands.toMap().forEach { (id,value) ->
++            val (action,at,settledAfter)=value
++            if(evidence.confirms(action,settledAfter))
++                finishCommand(id,action,"acknowledged","hardware_ack")
++            else if(now-at>=20_000) finishCommand(id,action,"failed","timeout")
+@@ -233,2 +380,0 @@ class RtbService : Service(), RtbLink.Listener {
+-        if (list.isEmpty()) AppStatus.log("no destination set: audio will be decrypted and discarded")
+-        return list
+@@ -238 +383,0 @@ class RtbService : Service(), RtbLink.Listener {
+-        val was = AppStatus.snapshot.sinks[name]
+@@ -242 +387 @@ class RtbService : Service(), RtbLink.Listener {
+-        if (name == "network" && status == "connected" && was != "connected") main.post { Library.refresh(this) }
++        // Collector transport has no owner-library authority. The authenticated dashboard reads notes.
+@@ -250 +395,2 @@ class RtbService : Service(), RtbLink.Listener {
+-        AppStatus.update { it.copy(link = state, linkDetail = detail) }
++        evidence.state(state.name.lowercase())
++        AppStatus.update { it.copy(link = state, linkDetail = detail,captureState=evidence.capture(),connectionGeneration=evidence.generation) }
+@@ -260,0 +407,20 @@ class RtbService : Service(), RtbLink.Listener {
++    override fun onCaptureObserved(state:Int) {
++        evidence.observed(state)
++        AppStatus.update {it.copy(captureState=evidence.capture())}
++        main.post { checkCommands() }
++    }
++
++    override fun onCaptureSettled(state:Int) {
++        evidence.settled(state)
++        main.post {checkCommands()}
++    }
++
++    override fun onCaptureWriteUnconfirmed(target:Int,reason:String) {
++        // Invoked on main through connections.postEvent, rechecking the epoch at
++        // execution rather than leaking an older link's delayed failure forward.
++        pendingCommands.toMap().filterValues { pending ->
++            if(target==RtbProtocol.STATE_RECORDING)pending.first=="record"
++            else pending.first in setOf("mute","connect")
++        }.forEach {(id,pending) ->finishCommand(id,pending.first,"failed",reason)}
++    }
++
+@@ -283,0 +450,2 @@ class RtbService : Service(), RtbLink.Listener {
++        evidence.observed(RtbProtocol.STATE_RECORDING)
++        main.post { checkCommands() }
+@@ -286 +454 @@ class RtbService : Service(), RtbLink.Listener {
+-            AppStatus.update { it.copy(frames = frames) }
++            AppStatus.update { it.copy(frames = frames,captureState=evidence.capture()) }
+@@ -293 +461 @@ class RtbService : Service(), RtbLink.Listener {
+-        recorder?.streamEnded(reason)
++        finalizeRecorder(reason)
+@@ -312 +480 @@ class RtbService : Service(), RtbLink.Listener {
+-            it.copy(battery = level ?: it.battery, charging = charging ?: it.charging, batteryAt = System.currentTimeMillis())
++            it.copy(battery = null, charging = charging ?: it.charging, batteryAt = System.currentTimeMillis())
+@@ -314 +482 @@ class RtbService : Service(), RtbLink.Listener {
+-        if (level != null && level != was.battery) AppStatus.log("RTB battery $level%")
++        if (level != null && level in 0..100 && level != was.battery) AppStatus.log("RTB battery $level%")
+@@ -392 +560 @@ class RtbService : Service(), RtbLink.Listener {
+-        val title = when (st.link) {
++        val title = if(st.link in setOf(RtbLink.State.MUTED,RtbLink.State.STREAMING,RtbLink.State.PAUSED) && st.captureState=="unknown") "Bee capture state unconfirmed" else when (st.link) {
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AndroidOutbox.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AndroidOutbox.kt
+new file mode 100644
+index 0000000..fb650fa
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/AndroidOutbox.kt
+@@ -0,0 +1,31 @@
++package io.github.pablocollantes.releasethebee.sink
++
++import android.content.Context
++import android.security.keystore.KeyGenParameterSpec
++import android.security.keystore.KeyProperties
++import android.system.Os
++import android.system.OsConstants
++import java.io.File
++import java.security.KeyStore
++import javax.crypto.KeyGenerator
++import javax.crypto.SecretKey
++
++object AndroidOutbox {
++    @Synchronized fun key():SecretKey {
++        val ks=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
++        val key=(ks.getKey("freebee-outbox-v2",null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore").run {
++            init(KeyGenParameterSpec.Builder("freebee-outbox-v2",KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
++                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build())
++            generateKey()
++        }
++        return key
++    }
++    fun sync(dir:File) {
++        val fd=Os.open(dir.absolutePath,OsConstants.O_RDONLY,0)
++        try { Os.fsync(fd) } finally { Os.close(fd) }
++    }
++    fun open(ctx:Context):DiskOutbox = DiskOutbox(File(ctx.filesDir,"encrypted-outbox"),key(),syncDirectory={ dir ->
++            val fd=Os.open(dir.absolutePath,OsConstants.O_RDONLY,0)
++            try { Os.fsync(fd) } finally { Os.close(fd) }
++        })
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutbox.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutbox.kt
+new file mode 100644
+index 0000000..1979af1
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutbox.kt
+@@ -0,0 +1,278 @@
++package io.github.pablocollantes.releasethebee.sink
++
++import org.json.JSONArray
++import org.json.JSONObject
++import java.io.File
++import java.io.FileOutputStream
++import java.nio.channels.FileChannel
++import java.nio.file.StandardCopyOption
++import java.nio.file.StandardOpenOption
++import java.nio.file.Files
++import java.util.Base64
++import java.security.MessageDigest
++import javax.crypto.Cipher
++import javax.crypto.SecretKey
++import javax.crypto.spec.GCMParameterSpec
++
++/** Authenticated disk queue. An acknowledged range is persisted before files are removed.
++ * Every committed frame has an atomic encrypted file; an uncommitted .tmp can be discarded.
++ * Capture stops on a full/error queue instead of deleting older unacknowledged audio. */
++class DiskOutbox(
++    private val root: File,
++    private val key: SecretKey,
++    private val maxBytes: Long = 512L * 1024 * 1024,
++    private val syncDirectory: (File) -> Unit = { dir -> FileChannel.open(dir.toPath(), StandardOpenOption.READ).use { it.force(true) } },
++    private val clock:()->Long={System.nanoTime()/1_000_000},
++) {
++    class Full : java.io.IOException("Encrypted phone storage is full")
++    data class Batch(val id:String,val encodedBody:String,val endOffset:Long,val final:Boolean) {
++        // Returning a fresh view prevents callers from mutating the frozen wire body.
++        val body:JSONObject get()=JSONObject(encodedBody)
++        val digest:String=MessageDigest.getInstance("SHA-256").digest(encodedBody.toByteArray())
++            .joinToString(""){"%02x".format(it)}
++        val discard:Boolean get()=body.optBoolean("discard",false)
++    }
++    private data class State(val id:String,val meta:JSONObject,var total:Long,var ack:Long,var ended:JSONObject?,
++        var ackDigest:String?=null,var ackFinalized:Boolean=false,var flight:Batch?=null,var retryAfter:Long=0)
++    private val states = linkedMapOf<String, State>()
++    private val tombstones = mutableSetOf<String>()
++    private var bytesOnDisk = 0L
++    private var capacityHit = false
++    private val encoder = Base64.getEncoder()
++
++    init {
++        root.mkdirs()
++        val dead = File(root,"tombstones.enc")
++        if (dead.exists()) {
++            val ids = JSONArray(decrypt(dead,"tombstones").toString(Charsets.UTF_8))
++            for (i in 0 until ids.length()) tombstones += ids.getString(i)
++        }
++        val completed=ArrayList<String>()
++        root.listFiles().orEmpty().filter { it.isDirectory && valid(it.name) }.forEach { dir ->
++            if(dir.name in tombstones) {
++                dir.listFiles().orEmpty().forEach { check(it.delete()) }
++                check(dir.delete());syncDirectory(root)
++                return@forEach
++            }
++            dir.listFiles().orEmpty().filter { it.name.endsWith(".tmp") }.forEach { it.delete() }
++            val ackFile = File(dir,"ack.enc")
++            val savedAck=if(ackFile.exists()) read(dir.name,"ack.enc") else null
++            val end = File(dir,"end.enc").takeIf { it.exists() }?.let { read(dir.name,it.name) }
++            if(savedAck?.optBoolean("finalized",false)==true && end?.optBoolean("discard")!=true) {
++                // The receiver already committed the exact final range. A crash
++                // before completion cleanup must never send a different final batch.
++                completed+=dir.name
++                return@forEach
++            }
++            val metaFile = File(dir,"meta.enc")
++            if (!metaFile.exists()) return@forEach
++            val meta = read(dir.name,"meta.enc")
++            val ack = savedAck?.getLong("next_offset") ?: 0L
++            var total = ack
++            frameFiles(dir).forEach { file ->
++                val frame = read(dir.name,file.name)
++                total = maxOf(total,frame.getLong("offset") + Base64.getDecoder().decode(frame.getString("data")).size)
++            }
++            val state=State(dir.name,meta,total,ack,end,
++                savedAck?.optString("batch_sha256")?.takeIf {it.isNotEmpty()},savedAck?.optBoolean("finalized",false)==true)
++            if(File(dir,"flight.enc").exists()) {
++                val saved=read(dir.name,"flight.enc")
++                val flight=Batch(dir.name,saved.getString("body"),saved.getLong("end_offset"),saved.getBoolean("final"))
++                val body=flight.body
++                require(body.getJSONObject("session").getString("id")==dir.name && body.getBoolean("final")==flight.final)
++                var expected=body.getLong("offset");require(expected>=0)
++                val frames=body.getJSONArray("frames")
++                for(i in 0 until frames.length()) expected+=Base64.getDecoder().decode(frames.getJSONObject(i).getString("data")).size
++                require(expected==flight.endOffset)
++                state.flight=flight;state.total=maxOf(state.total,flight.endOffset)
++            }
++            states[dir.name] = state
++        }
++        bytesOnDisk = root.walkTopDown().filter { it.isFile }.sumOf { it.length() }
++        completed.forEach { tombstone(it) }
++        states.values.forEach { state ->
++            if(state.ended?.optBoolean("discard")==true) cleanupDiscard(state)
++            val flight=state.flight
++            if(flight!=null) {
++                if(state.ended?.optBoolean("discard")==true && !flight.discard) clearFlight(state)
++                else if(retired(state,flight)) {clearFlight(state);pruneAcknowledged(state)}
++                else check(flight.discard || flight.body.getLong("offset")>=state.ack || state.ackDigest==flight.digest) {"Frozen batch conflicts with saved acknowledgement"}
++            }
++        }
++        // The old recording cannot resume across a process restart; close it honestly.
++        states.values.filter { it.ended == null }.forEach { state ->
++            state.ended = JSONObject().put("reason","collector_restarted").put("discard",false)
++            write(state.id,"end.enc",state.ended!!)
++        }
++    }
++
++    @Synchronized fun start(s: SessionInfo) {
++        require(valid(s.id))
++        if(s.id in tombstones) return
++        val meta=JSONObject().put("id",s.id).put("device",s.deviceIdHex).put("started_at",s.startedAtMs)
++            .put("kind",s.kind.wire).put("trigger",s.trigger?.wire ?: JSONObject.NULL).put("parent",s.parentId ?: JSONObject.NULL)
++        if(states.containsKey(s.id)) { require(states[s.id]!!.meta.toString()==meta.toString());return }
++        require(states.size < 4096) { "Too many pending recordings" }
++        write(s.id,"meta.enc",meta)
++        states[s.id]=State(s.id,meta,0,0,null)
++    }
++
++    @Synchronized fun append(id: String, frame: AudioFrame) {
++        if(id in tombstones) return
++        require(frame.adts.isNotEmpty() && frame.adts.size<=8192)
++        val state=states[id] ?: error("Recording is not open")
++        check(state.ended==null)
++        val blob=JSONObject().put("offset",state.total).put("seq",frame.seq and 0xffffffffL)
++            .put("captured_at_ms",frame.capturedAtMs).put("data",encoder.encodeToString(frame.adts))
++        write(id,"%016x.frame.enc".format(state.total),blob)
++        state.total += frame.adts.size
++    }
++
++    @Synchronized fun finish(id:String,reason:String,discard:Boolean=false) {
++        if(id in tombstones) return
++        val state=states[id] ?: return
++        // A later normal shutdown cannot undo an explicit persisted discard.
++        if(state.ended?.optBoolean("discard")==true && !discard) return
++        val end=JSONObject().put("reason",reason.take(160)).put("discard",discard)
++        if(discard && state.ended?.optBoolean("owner_delete_required")==true)end.put("owner_delete_required",true)
++        // Stop replay in this process immediately if an explicit discard's
++        // fsync reports an uncertain failure. Never fall back to its old audio.
++        if(discard) state.ended=end
++        write(id,"end.enc",end);state.ended=end
++        if(discard) {
++            // Persist intent before dropping a potentially committed old request.
++            clearFlight(state)
++            frameFiles(File(root,id)).forEach { remove(it) }
++        }
++    }
++
++    @Synchronized fun nextBatch():Batch? {
++        for(state in states.values.sortedBy {it.meta.getLong("started_at")}) {
++            if(state.ended?.optBoolean("owner_delete_required")==true && clock()<state.retryAfter) continue
++            if(state.ended?.optBoolean("discard")==true) cleanupDiscard(state)
++            state.flight?.let { flight ->
++                if(state.ended?.optBoolean("discard")==true && !flight.discard) clearFlight(state)
++                else if(retired(state,flight)) {clearFlight(state);pruneAcknowledged(state)}
++                else return flight
++            }
++            val frames=JSONArray();var end=state.ack;var bytes=0
++            if(state.ended?.optBoolean("discard")!=true) {
++                for(file in frameFiles(File(root,state.id))) {
++                    val f=read(state.id,file.name);val offset=f.getLong("offset")
++                    val size=Base64.getDecoder().decode(f.getString("data")).size
++                    if(offset<state.ack) continue
++                    check(offset==end) {"Phone queue has a missing range"}
++                    if(frames.length()>=48 || bytes+size>49152) break
++                    frames.put(JSONObject().put("seq",f.getLong("seq")).put("captured_at_ms",f.getLong("captured_at_ms")).put("data",f.getString("data")))
++                    end+=size;bytes+=size
++                }
++            }
++            val final=state.ended!=null && (end==state.total || state.ended!!.optBoolean("discard"))
++            if(frames.length()==0 && !final && File(root,"${state.id}/ack.enc").exists()) continue
++            val body=JSONObject().put("session",state.meta).put("offset",state.ack).put("frames",frames).put("final",final)
++            if(final) body.put("reason",state.ended!!.getString("reason")).put("discard",state.ended!!.optBoolean("discard"))
++            val batch=Batch(state.id,body.toString(),end,final)
++            // Commit the exact request before exposing it to the network. Later
++            // audio/end markers never rebuild a lost-ACK retry at the same offset.
++            write(state.id,"flight.enc",JSONObject().put("body",batch.encodedBody).put("end_offset",end).put("final",final))
++            state.flight=batch
++            return batch
++        }
++        return null
++    }
++
++    /** Returns newly acknowledged progress, never the size of a retried request. */
++    @Synchronized fun acknowledge(batch:Batch,next:Long,finalized:Boolean,deleted:Boolean=false):Long {
++        val state=states[batch.id] ?: return 0L
++        if(deleted) {tombstone(batch.id);return 0L}
++        // A response to audio already in flight cannot undo a later user discard.
++        if(state.ended?.optBoolean("discard")==true && !batch.discard) return 0L
++        require(next==batch.endOffset && next<=state.total) {"Receiver acknowledgement does not match the sent range"}
++        require(!finalized || batch.final) {"Unexpected final acknowledgement"}
++        require(!batch.discard) {"Discard requires a receiver deletion acknowledgement"}
++        if(next<state.ack) return 0L
++        require(state.flight?.digest==batch.digest || (state.ackDigest==batch.digest && next==state.ack)) {"Acknowledgement does not match frozen request"}
++        val advanced=next-state.ack
++        write(batch.id,"ack.enc",JSONObject().put("next_offset",next).put("finalized",finalized).put("batch_sha256",batch.digest))
++        state.ack=next;state.ackDigest=batch.digest;state.ackFinalized=finalized
++        if(finalized && batch.final) tombstone(batch.id)
++        else {
++            pruneAcknowledged(state)
++            if(!batch.final && state.flight?.digest==batch.digest) clearFlight(state)
++            // A range ACK without a final marker retains the exact final request.
++        }
++        return advanced
++    }
++
++    @Synchronized fun tombstone(id:String) {
++        require(valid(id))
++        val bytes=JSONArray((tombstones+id).toList()).toString().toByteArray()
++        atomic(File(root,"tombstones.enc"),encrypt(bytes,"tombstones"))
++        tombstones+=id;states.remove(id)
++        val dir=File(root,id);dir.listFiles().orEmpty().forEach {remove(it)};dir.delete();syncDirectory(root)
++    }
++
++    private fun cleanupDiscard(state:State) {
++        if(state.flight?.discard==false) clearFlight(state)
++        frameFiles(File(root,state.id)).forEach {remove(it)}
++    }
++    private fun retired(state:State,batch:Batch)=state.ackDigest==batch.digest && state.ack==batch.endOffset && (!batch.final || state.ackFinalized)
++    private fun clearFlight(state:State) {
++        val file=File(root,"${state.id}/flight.enc")
++        if(file.exists()) remove(file)
++        state.flight=null
++    }
++    private fun pruneAcknowledged(state:State) {
++        frameFiles(File(root,state.id)).forEach {f -> if(f.name.substringBefore('.').toLong(16)<state.ack)remove(f)}
++    }
++
++    @Synchronized fun parkOwnerDeletion(batch:Batch) {
++        val state=states[batch.id] ?: return
++        require(batch.discard && state.ended?.optBoolean("discard")==true && state.flight?.digest==batch.digest)
++        val marker=JSONObject(state.ended.toString()).put("owner_delete_required",true)
++        state.ended=marker
++        write(state.id,"end.enc",marker)
++        state.retryAfter=clock()+30_000
++    }
++    @Synchronized fun retryParkedOnReconnect() {states.values.forEach {it.retryAfter=0}}
++    @Synchronized fun ownerDeleteRequiredCount()=states.values.count {it.ended?.optBoolean("owner_delete_required")==true}
++
++    @Synchronized fun command(id:String):JSONObject? {
++        require(valid(id));return File(root,"commands/$id.enc").takeIf { it.exists() }?.let { read("commands","$id.enc") }
++    }
++    @Synchronized fun saveCommand(id:String,receipt:JSONObject) {
++        require(valid(id));write("commands","$id.enc",receipt)
++        File(root,"commands").listFiles().orEmpty().filter { it.name.endsWith(".enc") }.sortedByDescending { it.lastModified() }.drop(256).forEach { remove(it) }
++    }
++    @Synchronized fun queuedBytes()=states.values.sumOf {if(it.ended?.optBoolean("discard")==true)0L else it.total-it.ack}
++    @Synchronized fun queuedSessions()=states.size
++    @Synchronized fun full()=capacityHit || bytesOnDisk>=maxBytes
++
++    private fun frameFiles(dir: File)=dir.listFiles().orEmpty().filter { it.name.matches(Regex("[0-9a-f]{16}\\.frame\\.enc")) }.sortedBy { it.name }
++    private fun valid(id:String)=id.matches(Regex("[A-Za-z0-9_-]{1,64}"))
++    private fun read(id:String,name:String)=JSONObject(decrypt(File(root,"$id/$name"),"$id/$name").toString(Charsets.UTF_8))
++    private fun write(id:String,name:String,value:JSONObject) {
++        require(valid(id));val dir=File(root,id)
++        if(!dir.exists()) { check(dir.mkdir());syncDirectory(root) }
++        atomic(File(dir,name),encrypt(value.toString().toByteArray(),"$id/$name"))
++    }
++    private fun atomic(file:File,bytes:ByteArray) {
++        val ceiling=if(file.name.endsWith(".frame.enc")) maxBytes else maxBytes+8L*1024*1024
++        if(bytesOnDisk+bytes.size>ceiling) {capacityHit=true;throw Full()}
++        val temp=File(file.parentFile,file.name+".tmp")
++        FileOutputStream(temp).use { it.write(bytes);it.fd.sync() }
++        val old=file.length()
++        Files.move(temp.toPath(),file.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
++        syncDirectory(file.parentFile!!);bytesOnDisk+=bytes.size-old
++    }
++    private fun remove(file:File) {val old=file.length();check(file.delete());bytesOnDisk-=old;capacityHit=false;syncDirectory(file.parentFile!!)}
++    private fun encrypt(data:ByteArray,aad:String):ByteArray {
++        val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key)
++        c.updateAAD(("freebee-outbox-v2:"+aad).toByteArray());return c.iv+c.doFinal(data)
++    }
++    private fun decrypt(file:File,aad:String):ByteArray {
++        val b=file.readBytes();require(b.size>=28)
++        val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,b,0,12))
++        c.updateAAD(("freebee-outbox-v2:"+aad).toByteArray());return c.doFinal(b,12,b.size-12)
++    }
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSink.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSink.kt
+new file mode 100644
+index 0000000..05c228a
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSink.kt
+@@ -0,0 +1,217 @@
++package io.github.pablocollantes.releasethebee.sink
++
++import okhttp3.OkHttpClient
++import okhttp3.Request
++import okhttp3.RequestBody.Companion.toRequestBody
++import okhttp3.MediaType.Companion.toMediaType
++import okhttp3.Response
++import okhttp3.WebSocket
++import okhttp3.WebSocketListener
++import org.json.JSONObject
++import java.net.URI
++import java.util.concurrent.TimeUnit
++import kotlin.concurrent.thread
++
++/** Durable v2 delivery; WebSocket is metadata/control only. Audio is removed only
++ * after the receiver reports a persisted matching offset or deletion tombstone. */
++class DurableSink(
++    private val url: String?,
++    private val bearer: String?,
++    private val outbox: DiskOutbox,
++    private val status: () -> JSONObject,
++    private val onStatus: (String) -> Unit,
++    private val onEntry: (EntryPush) -> Unit,
++    private val onCommand: (JSONObject) -> Unit,
++    private val onStorageFailure: () -> Unit,
++    private val client: OkHttpClient = OkHttpClient.Builder().connectTimeout(10,TimeUnit.SECONDS).readTimeout(15,TimeUnit.SECONDS).pingInterval(10,TimeUnit.SECONDS).build(),
++    private val reconnectIntervalMs:Long = 10_000,
++): AudioSink {
++    companion object {
++        fun validUrl(url:String):Boolean = runCatching {
++            val u=URI(url)
++            u.userInfo==null && u.fragment==null && u.query==null && (u.rawPath.isNullOrEmpty() || u.rawPath=="/") &&
++                !u.host.isNullOrBlank() && ((u.scheme=="wss") || (u.scheme=="ws" && u.host in setOf("127.0.0.1","localhost","[::1]","::1")))
++        }.getOrDefault(false)
++    }
++    @Volatile private var running=false
++    @Volatile private var socket:WebSocket?=null
++    @Volatile private var requestCall:okhttp3.Call?=null
++    @Volatile private var socketOpen=false
++    @Volatile var storageState="ready";private set
++    @Volatile var deliveryState="waiting";private set
++    @Volatile var acknowledgedBytes=0L;private set
++    private var worker:Thread?=null
++    private var heartbeat:Thread?=null
++    private val sessions=ArrayList<String>()
++    private data class EndIntent(val reason:String,val discard:Boolean)
++    private val pendingEnds=linkedMapOf<String,EndIntent>()
++    class FinalizationPending:java.io.IOException("Recording end marker is awaiting durable storage")
++    private val lock=Object()
++    private val connectionLock=Object()
++    private var socketGeneration=0L
++    private var lastStatus:String?=null
++
++    private fun connectedStatus():String {
++        val review=outbox.ownerDeleteRequiredCount()
++        return if(review>0) "connected; notebook deletion needed for $review recording(s)"
++        else if(outbox.queuedBytes()>0) "connected; audio awaiting acknowledgement" else "connected"
++    }
++
++    private fun publish(value:String,allowClosed:Boolean=false) = synchronized(connectionLock) {
++        if((running || allowClosed) && lastStatus!=value) {lastStatus=value;onStatus(value)}
++    }
++
++    override fun open() {
++        check(!running);running=true
++        worker=thread(name="freebee-durable",isDaemon=true) { loop() }
++        heartbeat=thread(name="freebee-status",isDaemon=true) { while(running) {runCatching { sendControl(status()) };try {Thread.sleep(2000)} catch(_:InterruptedException) {break}} }
++    }
++    override fun sessionStart(s:SessionInfo)=synchronized(lock) {
++        try {
++            outbox.start(s)
++            if(s.parentId==null) { sessions.clear() }
++            sessions+=s.id
++            if(socketOpen) publish(connectedStatus()) else if(url.isNullOrBlank()) publish("phone only; encrypted queue retained")
++        } catch(_:Exception) { storageFailure() }
++    }
++    override fun audio(f:AudioFrame)=synchronized(lock) {
++        val id=sessions.lastOrNull() ?: return@synchronized
++        try { outbox.append(id,f) } catch(_:Exception) { storageFailure() }
++    }
++    override fun sessionEnd(s:SessionInfo,reason:String,discard:Boolean)=synchronized(lock) {
++        val previous=pendingEnds[s.id]
++        if(previous?.discard!=true || discard)pendingEnds[s.id]=EndIntent(reason,discard)
++        // Ended audio must no longer be routed to this session, but the end
++        // intent remains retryable until its persistence actually succeeds.
++        sessions.remove(s.id)
++        retryEndsLocked()
++        Unit
++    }
++    override fun close() {
++        synchronized(lock) {
++            sessions.toList().forEach {id ->
++                if(id !in pendingEnds)pendingEnds[id]=EndIntent("collector_stopped",false)
++            }
++            sessions.clear();retryEndsLocked()
++        }
++        running=false;requestCall?.cancel()
++        synchronized(connectionLock) {socketGeneration++;socketOpen=false;val old=socket;socket=null;old?.cancel()}
++        worker?.interrupt();worker?.join(2000);worker=null
++        heartbeat?.interrupt();heartbeat?.join(1000);heartbeat=null
++        publish("encrypted queue retained",allowClosed=true)
++    }
++    private fun retryEndsLocked() {
++        pendingEnds.toMap().forEach {(id,end) ->
++            try {outbox.finish(id,end.reason,end.discard);pendingEnds.remove(id)}
++            catch(_:Exception) {storageFailure()}
++        }
++    }
++    fun pendingFinalizations():Int=synchronized(lock) {pendingEnds.size}
++    fun requireFinalized()=synchronized(lock) {
++        retryEndsLocked()
++        if(pendingEnds.isNotEmpty())throw FinalizationPending()
++    }
++    fun sendControl(message:JSONObject):Boolean = socket?.takeIf { socketOpen }?.send(message.toString())==true
++    fun queuedBytes()=outbox.queuedBytes()
++    fun queuedSessions()=outbox.queuedSessions()
++    fun ownerDeleteRequiredCount()=outbox.ownerDeleteRequiredCount()
++    private fun storageFailure() {val first=storageState=="ready";storageState=if(outbox.full()) "full" else "error";publish("encrypted phone storage needs attention; capture stopping");if(first)onStorageFailure()}
++
++    private fun connectSocket() {
++        val target=url ?: return
++        require(validUrl(target) && !bearer.isNullOrBlank())
++        val generation=synchronized(connectionLock) {
++            socketOpen=false
++            ++socketGeneration
++        }
++        publish("connecting")
++        val created=client.newWebSocket(Request.Builder().url(target).header("Authorization","Bearer $bearer").build(),object:WebSocketListener() {
++            // A callback from a cancelled/retired attempt cannot overwrite recovery.
++            private fun current()=running && generation==socketGeneration
++            override fun onOpen(ws:WebSocket,response:Response) = synchronized(connectionLock) {
++                if(!current()) {ws.cancel();return@synchronized}
++                socket=ws;socketOpen=true;deliveryState=if(outbox.queuedBytes()>0) "waiting" else "connected"
++                outbox.retryParkedOnReconnect()
++                // The authenticated upgrade proves receiver reachability, even when
++                // there is no pending audio. It does not acknowledge any audio bytes.
++                publish(connectedStatus())
++                ws.send("{\"type\":\"hello\",\"protocol\":\"freebee-durable/2\",\"device\":null}")
++                ws.send(status().toString())
++                Unit
++            }
++            override fun onMessage(ws:WebSocket,text:String) {
++                synchronized(connectionLock) {if(!current() || socket!==ws || text.length>65536)return}
++                val message=runCatching { JSONObject(text) }.getOrNull() ?: return
++                when(message.optString("type")) {
++                    "device_command" -> onCommand(message)
++                    "entry" -> StreamProtocol.parseServerMessage(text)?.let { entry ->
++                        if(entry.status=="deleted") runCatching { outbox.tombstone(entry.id) }
++                        onEntry(entry)
++                    }
++                }
++            }
++            private fun unavailable(ws:WebSocket) = synchronized(connectionLock) {
++                if(current()) {
++                    socketOpen=false;deliveryState="waiting"
++                    publish("unreachable; encrypted audio stays on phone")
++                }
++            }
++            override fun onClosed(ws:WebSocket,code:Int,reason:String) {unavailable(ws)}
++            override fun onClosing(ws:WebSocket,code:Int,reason:String) {unavailable(ws);ws.close(1000,null)}
++            override fun onFailure(ws:WebSocket,t:Throwable,response:Response?) {unavailable(ws)}
++        })
++        synchronized(connectionLock) {
++            if(running && generation==socketGeneration) socket=created else created.cancel()
++        }
++    }
++    private fun ingest(batch:DiskOutbox.Batch) {
++        val base=URI(url!!)
++        val scheme=if(base.scheme=="wss") "https" else "http"
++        val endpoint=URI(scheme,null,base.host,base.port,"/freebee/api/ingest",null,null).toString()
++        val body=batch.encodedBody.toRequestBody("application/json".toMediaType())
++        val call=client.newCall(Request.Builder().url(endpoint).header("Authorization","Bearer $bearer").post(body).build())
++        requestCall=call
++        call.execute().use { response ->
++            val input=response.body?.byteStream() ?: throw java.io.IOException("Missing acknowledgement")
++            val bytes=java.io.ByteArrayOutputStream()
++            val buffer=ByteArray(2048)
++            while(bytes.size()<=16384) {val n=input.read(buffer,0,minOf(buffer.size,16385-bytes.size()));if(n<0)break;bytes.write(buffer,0,n)}
++            require(bytes.size()<=16384)
++            val raw=bytes.toString(Charsets.UTF_8.name())
++            val ack=JSONObject(raw)
++            if(response.code==409 && batch.discard && ack.optString("error")=="recording_finalized" && ack.optBoolean("owner_delete_required",false)) {
++                outbox.parkOwnerDeletion(batch)
++                deliveryState="connected"
++                return
++            }
++            if(!response.isSuccessful) throw java.io.IOException("Receiver did not acknowledge range")
++            acknowledgedBytes+=outbox.acknowledge(batch,ack.getLong("next_offset"),ack.optBoolean("finalized",false),ack.optBoolean("deleted",false))
++            deliveryState="connected"
++            if(storageState!="ready" && !outbox.full()) storageState="ready"
++        }
++    }
++    private fun loop() {
++        var nextSocket=0L;var retry=1000L
++        while(running) {
++            try {
++                val now=System.nanoTime()/1_000_000
++                if(!url.isNullOrBlank() && !socketOpen && now>=nextSocket) {socket?.cancel();connectSocket();nextSocket=now+reconnectIntervalMs}
++                requireFinalized()
++                val batch=outbox.nextBatch()
++                if(batch!=null && !url.isNullOrBlank()) {
++                    ingest(batch);retry=1000
++                    publish(connectedStatus())
++                } else Thread.sleep(100)
++            } catch(_:InterruptedException) {break}
++            catch(_:Exception) {
++                synchronized(connectionLock) {
++                    deliveryState="waiting"
++                    publish(if(socketOpen) connectedStatus() else "unreachable; encrypted audio stays on phone")
++                }
++                try {Thread.sleep(retry)} catch(_:InterruptedException) {break}
++                retry=(retry*2).coerceAtMost(30_000)
++            }
++        }
++        synchronized(connectionLock) {socketGeneration++;socket?.cancel();socketOpen=false}
++    }
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchive.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchive.kt
+new file mode 100644
+index 0000000..16bf8c6
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchive.kt
+@@ -0,0 +1,104 @@
++package io.github.pablocollantes.releasethebee.sink
++
++import java.io.DataInputStream
++import java.io.DataOutputStream
++import java.io.File
++import java.io.FileInputStream
++import java.io.FileOutputStream
++import java.nio.file.Files
++import java.nio.file.StandardCopyOption
++import java.security.MessageDigest
++import javax.crypto.Cipher
++import javax.crypto.SecretKey
++import javax.crypto.spec.GCMParameterSpec
++import org.json.JSONObject
++
++/** Legacy plaintext copies are encrypted, fully verified and only then removed.
++ * Archives retain the exact AAC bytes separately from the acknowledged delivery queue. */
++class PhoneArchive(private val root:File,private val key:SecretKey,private val sync:(File)->Unit) {
++    companion object {
++        // App startup migration and Library deletion create different instances.
++        // Their source/archive operation must still be serialized in this process.
++        private val operations=Any()
++        fun <T> locked(block:()->T):T=synchronized(operations,block)
++        private val sourceName=Regex("\\d{4}-\\d{2}-\\d{2}/\\d{6}_[A-Za-z0-9-]{1,8}\\.aac")
++    }
++    private val magic="FBPA2".toByteArray()
++    init {root.mkdirs()}
++    fun migrate(sourceRoot:File):Int = locked {
++        if(!sourceRoot.exists())return@locked 0
++        var count=0
++        sourceRoot.walkTopDown().filter { it.isFile && it.extension=="aac" }.forEach { source ->
++            val relative=source.relativeTo(sourceRoot).invariantSeparatorsPath
++            if(!relative.matches(sourceName)) return@forEach
++            val id=hex(MessageDigest.getInstance("SHA-256").digest(relative.toByteArray()))
++            val dest=File(root,"$id.enc")
++            val size=source.length();val stamp=source.lastModified()
++            val hash=digest(source)
++            if(!dest.exists()) {
++                val temp=File(root,"$id.tmp")
++                FileOutputStream(temp).use { file ->
++                    val out=DataOutputStream(file);out.write(magic);var index=0
++                    fun block(bytes:ByteArray) {val sealed=encrypt(bytes,"$id/${index++}");out.writeInt(sealed.size);out.write(sealed)}
++                    block(byteArrayOf(0)+JSONObject().put("path",relative).put("modified",stamp).toString().toByteArray())
++                    source.inputStream().use { input ->
++                        val buffer=ByteArray(1024*1024)
++                        while(true) {val n=input.read(buffer);if(n<0)break;block(byteArrayOf(1)+buffer.copyOf(n))}
++                    }
++                    block(byteArrayOf(2)+JSONObject().put("bytes",size).put("sha256",hash).toString().toByteArray())
++                    out.flush();file.fd.sync()
++                }
++                verify(temp,id)
++                Files.move(temp.toPath(),dest.toPath(),StandardCopyOption.ATOMIC_MOVE);sync(root)
++            }
++            val verified=verify(dest,id)
++            check(verified.getLong("bytes")==size && verified.getString("sha256")==hash)
++            check(source.length()==size && source.lastModified()==stamp && digest(source)==hash)
++            check(source.delete());sync(source.parentFile!!);count++
++        }
++        count
++    }
++    fun deleteMatching(sourceRoot:File?=null,matches:(String,Long)->Boolean):Int = locked {
++        var count=0
++        root.listFiles().orEmpty().filter {it.name.matches(Regex("[0-9a-f]{64}\\.enc"))}.forEach { file ->
++            val meta=verify(file,file.name.removeSuffix(".enc"))
++            if(matches(meta.getString("path"),meta.getLong("modified"))) {check(file.delete());sync(root);count++}
++        }
++        // Keep plaintext deletion in the same operation as archive deletion. If
++        // migration wins the lock first, remove its committed archive; if deletion
++        // wins, migration can no longer find a source to copy afterward.
++        sourceRoot?.takeIf {it.exists()}?.walkTopDown()?.filter {it.isFile && it.extension=="aac"}?.forEach { file ->
++            val path=file.relativeTo(sourceRoot).invariantSeparatorsPath
++            if(path.matches(sourceName) && matches(path,file.lastModified())) {
++                check(file.delete());sync(file.parentFile!!);count++
++            }
++        }
++        count
++    }
++    fun verify(file:File,id:String):JSONObject {
++        DataInputStream(FileInputStream(file)).use { input ->
++            val header=ByteArray(magic.size);input.readFully(header);require(header.contentEquals(magic))
++            var index=0;var bytes=0L;val digest=MessageDigest.getInstance("SHA-256");var meta:JSONObject?=null
++            while(true) {
++                val size=input.readInt();require(size in 29..1_048_640)
++                val sealed=ByteArray(size);input.readFully(sealed)
++                val clear=decrypt(sealed,"$id/${index++}")
++                when(clear[0].toInt()) {
++                    0 -> {require(meta==null && index==1);meta=JSONObject(clear.copyOfRange(1,clear.size).toString(Charsets.UTF_8))}
++                    1 -> {require(meta!=null);bytes+=clear.size-1;digest.update(clear,1,clear.size-1)}
++                    2 -> {
++                        require(meta!=null)
++                        val end=JSONObject(clear.copyOfRange(1,clear.size).toString(Charsets.UTF_8))
++                        require(end.getLong("bytes")==bytes && end.getString("sha256")==hex(digest.digest()) && input.read()==-1)
++                        return meta!!.put("bytes",bytes).put("sha256",end.getString("sha256"))
++                    }
++                    else -> error("Invalid encrypted phone archive")
++                }
++            }
++        }
++    }
++    private fun digest(file:File):String {val hash=MessageDigest.getInstance("SHA-256");file.inputStream().use { input ->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;hash.update(buffer,0,n)}};return hex(hash.digest())}
++    private fun hex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it)}
++    private fun encrypt(bytes:ByteArray,aad:String):ByteArray {val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key);c.updateAAD(("freebee-archive-v2:"+aad).toByteArray());return c.iv+c.doFinal(bytes)}
++    private fun decrypt(bytes:ByteArray,aad:String):ByteArray {val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,bytes,0,12));c.updateAAD(("freebee-archive-v2:"+aad).toByteArray());return c.doFinal(bytes,12,bytes.size-12)}
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedaction.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedaction.kt
+new file mode 100644
+index 0000000..f76ce99
+--- /dev/null
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedaction.kt
+@@ -0,0 +1,13 @@
++package io.github.pablocollantes.releasethebee.store
++import org.json.JSONObject
++import org.json.JSONArray
++
++/** Removes a recording from migration snapshots as well as the visible cache. */
++object CacheRedaction {
++    fun remove(text:String,ids:Collection<String>):String {
++        val value=JSONObject(text);val entries=value.optJSONArray("entries") ?: JSONArray()
++        value.put("entries",JSONArray().apply {for(i in 0 until entries.length()) {val e=entries.getJSONObject(i);if(e.optString("id") !in ids)put(e)}})
++        value.optJSONObject("pending")?.let {p -> ids.forEach {p.remove(it)}}
++        return value.toString()
++    }
++}
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/SecretStore.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/SecretStore.kt
+index eb4d271..90ef15c 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/SecretStore.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/SecretStore.kt
+@@ -37,0 +38,16 @@ class SecretStore(ctx: Context) {
++    /** Content cache stays encrypted; atomic commit is verified before legacy files are removed. */
++    var libraryCache: String?
++        get() = getBytes("library_cache")?.toString(Charsets.UTF_8)
++        set(v) = putBytes("library_cache",v?.toByteArray())
++    var legacyLibrarySnapshot: String?
++        get() = getBytes("legacy_library_snapshot")?.toString(Charsets.UTF_8)
++        set(v) = putBytes("legacy_library_snapshot",v?.toByteArray())
++    var legacyLibraryDraft: String?
++        get() = getBytes("legacy_library_draft")?.toString(Charsets.UTF_8)
++        set(v) = putBytes("legacy_library_draft",v?.toByteArray())
++
++    fun removeCached(ids:Collection<String>) {
++        legacyLibrarySnapshot=legacyLibrarySnapshot?.let {CacheRedaction.remove(it,ids)}
++        legacyLibraryDraft=legacyLibraryDraft?.let {CacheRedaction.remove(it,ids)}
++    }
++
+@@ -40 +56 @@ class SecretStore(ctx: Context) {
+-            prefs.edit().remove(name).apply()
++            check(prefs.edit().remove(name).commit()) { "Encrypted deletion commit failed" }
+@@ -46 +62 @@ class SecretStore(ctx: Context) {
+-        prefs.edit().putString(name, Base64.getEncoder().encodeToString(blob)).apply()
++        check(prefs.edit().putString(name, Base64.getEncoder().encodeToString(blob)).commit()) { "Encrypted storage commit failed" }
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/Settings.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/Settings.kt
+index cc0761e..6387038 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/Settings.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/store/Settings.kt
+@@ -13,0 +14,5 @@ class Settings(ctx: Context) {
++    /** This adaptation uses a restricted capture credential, not owner-library authority. */
++    var collectorOnly: Boolean
++        get() = p.getBoolean("collector_only", true)
++        set(v) = p.edit().putBoolean("collector_only", v).apply()
++
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/HomeTab.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/HomeTab.kt
+index 5627572..59edc96 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/HomeTab.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/HomeTab.kt
+@@ -94 +94,2 @@ class HomeTab(private val host: MainActivity) {
+-        recentEmpty.text = if (AppStatus.snapshot.serviceRunning) "No summaries yet. Unmute your RTB to record one."
++        recentEmpty.text = if(host.settings.collectorOnly) "Open Bee notebook in your browser for recordings, captions and notes."
++        else if (AppStatus.snapshot.serviceRunning) "No summaries yet. Unmute your RTB to record one."
+@@ -102,4 +103,4 @@ class HomeTab(private val host: MainActivity) {
+-        val (rtb, rtbColor) = when (st.link) {
+-            RtbLink.State.STREAMING -> (if (st.commandOpen) "Recording a command" else "RTB recording") to ui.red
+-            RtbLink.State.MUTED -> "RTB muted" to ui.gray
+-            RtbLink.State.PAUSED -> "RTB muted from Settings" to ui.gray
++        val (rtb, rtbColor) = if(st.link in setOf(RtbLink.State.MUTED,RtbLink.State.STREAMING,RtbLink.State.PAUSED) && st.captureState=="unknown") "Capture state unconfirmed" to ui.fg else when (st.link) {
++            RtbLink.State.STREAMING,RtbLink.State.MUTED,RtbLink.State.PAUSED ->
++                if(st.captureState=="recording") (if(st.commandOpen) "Recording a command" else "RTB recording") to ui.red
++                else "RTB muted" to ui.gray
+@@ -109 +110 @@ class HomeTab(private val host: MainActivity) {
+-            RtbLink.State.STOPPED -> if (st.serviceRunning) "Connecting to RTB" to ui.accent else "RTB off" to ui.gray
++            RtbLink.State.STOPPED -> "Bee disconnected" to ui.gray
+@@ -157,0 +159,2 @@ class HomeTab(private val host: MainActivity) {
++                network.startsWith("connected; notebook deletion") -> "Receiver connected; review notebook" to ui.accent
++                network.startsWith("connected;") -> "Receiver connected; audio waiting" to ui.accent
+@@ -163 +166,2 @@ class HomeTab(private val host: MainActivity) {
+-        // Not streaming: say what the last fetch found.
++        if(s.collectorOnly) return "Receiver not connected" to ui.gray
++        // Legacy owner clients can use a successful library fetch as reachability evidence.
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/SettingsActivity.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/SettingsActivity.kt
+index 5461863..5483f0a 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/SettingsActivity.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/SettingsActivity.kt
+@@ -36,0 +37 @@ import io.github.pablocollantes.releasethebee.sink.SessionInfo
++import io.github.pablocollantes.releasethebee.sink.DurableSink
+@@ -290,2 +291,2 @@ class SettingsActivity : Activity() {
+-        if (kind == Settings.SinkKind.WEBSOCKET && !url.startsWith("ws://") && !url.startsWith("wss://")) {
+-            toast("The URL must start with ws:// or wss://")
++        if (kind == Settings.SinkKind.WEBSOCKET && (!DurableSink.validUrl(url) || wsToken.text.isNullOrBlank())) {
++            toast("Use authenticated wss://, or ws://127.0.0.1 for USB. Enter the receiver credential.")
+@@ -293,0 +295 @@ class SettingsActivity : Activity() {
++        if(kind==Settings.SinkKind.TCP) {toast("Choose the private receiver or encrypted phone-only capture");return false}
+@@ -298,0 +301 @@ class SettingsActivity : Activity() {
++        settings.collectorOnly = true
+@@ -304 +307 @@ class SettingsActivity : Activity() {
+-        settings.recordOnPhone = recordBox.isChecked
++        settings.recordOnPhone = true
+@@ -326,4 +329,3 @@ class SettingsActivity : Activity() {
+-        stateView.text = when (st.link) {
+-            RtbLink.State.STREAMING -> "Recording"
+-            RtbLink.State.PAUSED -> "Paused: RTB connected and muted"
+-            RtbLink.State.MUTED -> "RTB muted"
++        stateView.text = if(st.link in setOf(RtbLink.State.MUTED,RtbLink.State.STREAMING,RtbLink.State.PAUSED) && st.captureState=="unknown") "Capture state unconfirmed" else when (st.link) {
++            RtbLink.State.STREAMING,RtbLink.State.PAUSED,RtbLink.State.MUTED ->
++                if(st.captureState=="recording") "Recording" else "RTB muted"
+@@ -336 +338 @@ class SettingsActivity : Activity() {
+-            RtbLink.State.STOPPED -> if (st.serviceRunning) "Starting" else "Stopped"
++            RtbLink.State.STOPPED -> "Bee disconnected"
+@@ -348 +350 @@ class SettingsActivity : Activity() {
+-        startBtn.isEnabled = !st.serviceRunning
++        startBtn.isEnabled = !st.serviceRunning || st.link==RtbLink.State.STOPPED
+@@ -428 +430,2 @@ class SettingsActivity : Activity() {
+-        recordBox.isChecked = settings.recordOnPhone
++        recordBox.isChecked = true
++        recordBox.isEnabled = false
+@@ -544,3 +547,3 @@ class SettingsActivity : Activity() {
+-            addView(radio(ID_WS, "WebSocket receiver (ws:// or wss://)"))
+-            addView(radio(ID_TCP, "Raw TCP: plain AAC stream (netcat works)"))
+-            addView(radio(ID_NONE, "Nowhere: only the copy on this phone, if kept"))
++            addView(radio(ID_WS, "Private receiver (authenticated WSS or USB)"))
++            addView(radio(ID_TCP, "Raw TCP unavailable in private capture mode").apply { isEnabled=false })
++            addView(radio(ID_NONE, "This phone only, with encrypted storage"))
+@@ -550,2 +553,2 @@ class SettingsActivity : Activity() {
+-        wsUrl = field("ws://100.101.102.103:8740/").apply { inputType = InputType.TYPE_TEXT_VARIATION_URI }
+-        wsToken = field("Bearer token (optional)").apply {
++        wsUrl = field("wss://your-private-receiver.example/").apply { inputType = InputType.TYPE_TEXT_VARIATION_URI }
++        wsToken = field("Receiver credential (required)").apply {
+@@ -561,3 +564,2 @@ class SettingsActivity : Activity() {
+-            text = "Any address this phone can reach works: a Tailscale, WireGuard or OpenVPN IP, a LAN IP, " +
+-                "or a public wss:// endpoint such as a Cloudflare Tunnel. Use wss:// whenever the path crosses " +
+-                "the open internet. Recordings, transcripts and playback come from the same receiver."
++            text = "Audio is encrypted on this phone before delivery. Use an authenticated wss:// receiver, " +
++                "or ws://127.0.0.1 through a USB tunnel. The private dashboard manages recordings and sharing."
+@@ -568 +570 @@ class SettingsActivity : Activity() {
+-            text = "Also keep a copy on this phone"
++            text = "Encrypted phone outbox is always enabled"
+@@ -573,2 +575,2 @@ class SettingsActivity : Activity() {
+-        root.addView(ui.text(13f, ui.fgMuted, value = "Not needed to listen back: the player streams each recording from your receiver. " +
+-            "A copy is deleted a week after the receiver has transcribed it.").apply {
++        root.addView(ui.text(13f, ui.fgMuted, value = "Unacknowledged audio survives an app restart. Delivered queue data is removed only after " +
++            "the receiver confirms durable storage. Older phone copies are retained as verified encrypted archives.").apply {
+@@ -581 +583 @@ class SettingsActivity : Activity() {
+-        buildWordsSection(root)
++        if(!settings.collectorOnly) buildWordsSection(root)
+@@ -709,0 +712 @@ class SettingsActivity : Activity() {
++        if(settings.collectorOnly) return
+@@ -730,0 +734 @@ class SettingsActivity : Activity() {
++        if(settings.collectorOnly) return
+diff --git a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/Ui.kt b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/Ui.kt
+index 3053e89..0bd82fd 100644
+--- a/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/Ui.kt
++++ b/android/app/src/main/kotlin/io/github/pablocollantes/releasethebee/ui/Ui.kt
+@@ -2,0 +3,2 @@ package io.github.pablocollantes.releasethebee.ui
++import android.annotation.SuppressLint
++
+@@ -50,7 +52,11 @@ class Ui(private val ctx: Context) {
+-        val a = ctx.obtainStyledAttributes(
+-            intArrayOf(android.R.attr.textColorPrimary, android.R.attr.textColorSecondary, android.R.attr.colorBackground),
+-        )
+-        fg = a.getColorStateList(0)?.defaultColor ?: if (night) Color.WHITE else Color.BLACK
+-        fgMuted = a.getColorStateList(1)?.defaultColor ?: alpha(fg, 0.6f)
+-        background = a.getColor(2, if (night) Color.BLACK else Color.WHITE)
+-        a.recycle()
++        val colors=readThemeColors()
++        fg=colors[0];fgMuted=colors[1];background=colors[2]
++    }
++
++    @SuppressLint("ResourceType") // Indices refer to this explicit three-attribute array.
++    private fun readThemeColors():IntArray {
++        val a=ctx.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary,android.R.attr.textColorSecondary,android.R.attr.colorBackground))
++        try {
++            val foreground=a.getColorStateList(0)?.defaultColor ?: if(night)Color.WHITE else Color.BLACK
++            return intArrayOf(foreground,a.getColorStateList(1)?.defaultColor ?: alpha(foreground,0.6f),a.getColor(2,if(night)Color.BLACK else Color.WHITE))
++        } finally {a.recycle()}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgementsTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgementsTest.kt
+new file mode 100644
+index 0000000..97d6d7e
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/rtb/CaptureAcknowledgementsTest.kt
+@@ -0,0 +1,83 @@
++package io.github.pablocollantes.releasethebee.rtb
++
++import io.github.pablocollantes.releasethebee.service.CollectorEvidence
++import org.junit.Assert.*
++import org.junit.Test
++
++class CaptureAcknowledgementsTest {
++    private fun channel(e:CollectorEvidence)=CaptureAcknowledgements(e::observed,e::settled)
++
++    @Test fun `delayed record ack and old periodic response cannot confirm preempting mute`() {
++        val evidence=CollectorEvidence {100};evidence.state("connecting");evidence.state("muted")
++        val ack=channel(evidence);ack.observation(RtbProtocol.STATE_MUTE)
++        val recordAfter=evidence.settledObservations
++        // Record was requested, then Mute became the latest desired state while
++        // that write was still outstanding on the serialized BLE handler.
++        val muteAfter=evidence.settledObservations
++        val latestWanted=false
++        ack.observation(RtbProtocol.STATE_RECORDING)
++        ack.settledWrite(RtbProtocol.STATE_RECORDING,latestWanted,RtbProtocol.STATE_MUTE)
++        assertFalse(evidence.confirms("record",recordAfter))
++        assertFalse(evidence.confirms("mute",muteAfter))
++        // A pre-existing periodic GET response reports old mute. It updates the
++        // displayed hardware truth but cannot acknowledge the pending Mute.
++        ack.observation(RtbProtocol.STATE_MUTE)
++        assertEquals("muted",evidence.capture())
++        assertFalse(evidence.confirms("mute",muteAfter))
++        // The actual Mute write ACK settles at the latest desired state.
++        ack.observation(RtbProtocol.STATE_MUTE)
++        ack.settledWrite(RtbProtocol.STATE_MUTE,latestWanted,RtbProtocol.STATE_MUTE)
++        assertTrue(evidence.confirms("mute",muteAfter))
++        assertFalse(evidence.confirms("record",recordAfter))
++        val settled=evidence.settledObservations
++        // A late old Record acknowledgement never becomes a new settled proof
++        // after Mute won. The service/server retain terminal identity outcomes.
++        ack.settledWrite(RtbProtocol.STATE_RECORDING,latestWanted,RtbProtocol.STATE_MUTE)
++        assertEquals(settled,evidence.settledObservations)
++        assertFalse(evidence.confirms("record",recordAfter))
++        assertFalse(evidence.confirms("mute",settled))
++    }
++
++    @Test fun `mute ack after a newer record intent does not confirm mute`() {
++        val evidence=CollectorEvidence {100};evidence.state("muted");val ack=channel(evidence)
++        val after=evidence.settledObservations
++        ack.observation(RtbProtocol.STATE_MUTE)
++        ack.settledWrite(RtbProtocol.STATE_MUTE,true,RtbProtocol.STATE_MUTE)
++        assertFalse(evidence.confirms("mute",after))
++        ack.observation(RtbProtocol.STATE_RECORDING)
++        ack.settledWrite(RtbProtocol.STATE_RECORDING,true,RtbProtocol.STATE_MUTE)
++        assertTrue(evidence.confirms("record",after))
++    }
++
++    @Test fun `generic reads cannot refresh stale write proof or cross connection generation`() {
++        var time=100L;val evidence=CollectorEvidence {time};val ack=channel(evidence)
++        evidence.state("connecting");evidence.state("muted")
++        val after=evidence.settledObservations
++        ack.observation(RtbProtocol.STATE_MUTE);ack.settledWrite(RtbProtocol.STATE_MUTE,false,RtbProtocol.STATE_MUTE)
++        assertTrue(evidence.confirms("mute",after))
++        time+=16_000;ack.observation(RtbProtocol.STATE_MUTE)
++        assertEquals("muted",evidence.capture());assertFalse(evidence.confirms("mute",after))
++        evidence.state("connecting");evidence.state("muted");ack.observation(RtbProtocol.STATE_MUTE)
++        assertFalse(evidence.confirms("mute",after))
++        ack.settledWrite(RtbProtocol.STATE_MUTE,false,RtbProtocol.STATE_MUTE)
++        assertTrue(evidence.confirms("mute",after))
++    }
++
++    @Test fun `already muted still needs a new mute write ack and unsupported sleep is unknown`() {
++        val evidence=CollectorEvidence {0};evidence.state("muted");val ack=channel(evidence)
++        ack.observation(RtbProtocol.STATE_MUTE);val after=evidence.settledObservations
++        ack.observation(RtbProtocol.STATE_MUTE);assertFalse(evidence.confirms("mute",after))
++        ack.settledWrite(RtbProtocol.STATE_MUTE,false,RtbProtocol.STATE_MUTE)
++        assertTrue(evidence.confirms("mute",after))
++        val sleep=RtbProtocol.STATE_SLEEP_SW_VAD
++        ack.observation(sleep);ack.settledWrite(sleep,false,sleep)
++        assertEquals("unknown",evidence.capture());assertFalse(evidence.confirms("mute",after))
++    }
++
++    @Test fun `strict confirmation is an explicit version two capability`() {
++        val evidence=CollectorEvidence {0}
++        val status=evidence.message("ready",0,0,"connected",0,null)
++        assertEquals(2,status.getInt("version"))
++        assertEquals("settled_write_ack",status.getString("command_confirmation"))
++    }
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcksTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcksTest.kt
+new file mode 100644
+index 0000000..ffb426f
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/rtb/StateWriteAcksTest.kt
+@@ -0,0 +1,89 @@
++package io.github.pablocollantes.releasethebee.rtb
++
++import io.github.pablocollantes.releasethebee.service.CollectorEvidence
++import org.junit.Assert.*
++import org.junit.Test
++
++class StateWriteAcksTest {
++    private fun evidence()=CollectorEvidence {100}.also {it.state("connecting");it.state("muted")}
++    private fun channel(e:CollectorEvidence)=CaptureAcknowledgements(e::observed,e::settled)
++
++    @Test fun `early audio starts capture but actual record ack still confirms pending record`() {
++        val writes=StateWriteAcks();val e=evidence();val ack=channel(e)
++        val after=e.settledCheckpoint()
++        val record=writes.begin(RtbProtocol.STATE_RECORDING)
++        // This is the early streaming observation. Starting the stream may clear
++        // its handshake step, but must leave this separate ACK ticket alive.
++        ack.observation(RtbProtocol.STATE_RECORDING)
++        assertSame(record,writes.pending);assertFalse(e.confirms("record",after))
++        val received=writes.take(record.generation)!!
++        ack.observation(received.target);ack.settledWrite(received.target,true,RtbProtocol.STATE_MUTE)
++        assertTrue(e.confirms("record",after));assertNull(writes.pending)
++    }
++
++    @Test fun `early audio then mute defers new write until old record ack and confirms only actual mute ack`() {
++        val writes=StateWriteAcks();val e=evidence();val ack=channel(e)
++        val after=e.settledCheckpoint();val record=writes.begin(RtbProtocol.STATE_RECORDING)
++        ack.observation(RtbProtocol.STATE_RECORDING)
++        val latestWanted=false
++        // Intent can change while the write remains outstanding. A second state
++        // write is forbidden until the current one is consumed or retired.
++        assertThrows(IllegalStateException::class.java){writes.begin(RtbProtocol.STATE_MUTE)}
++        ack.observation(RtbProtocol.STATE_MUTE) // old periodic GET is not an ACK
++        assertSame(record,writes.pending);assertFalse(e.confirms("mute",after))
++        val old=writes.take(record.generation)!!
++        ack.observation(old.target);ack.settledWrite(old.target,latestWanted,RtbProtocol.STATE_MUTE)
++        assertFalse(e.confirms("record",after));assertFalse(e.confirms("mute",after))
++        val mute=writes.begin(RtbProtocol.STATE_MUTE)
++        ack.observation(RtbProtocol.STATE_MUTE) // another generic observation
++        assertFalse(e.confirms("mute",after))
++        val current=writes.take(mute.generation)!!
++        ack.observation(current.target);ack.settledWrite(current.target,latestWanted,RtbProtocol.STATE_MUTE)
++        assertTrue(e.confirms("mute",after));assertFalse(e.confirms("record",after))
++    }
++
++    @Test fun `duplicate ack while idle and previous connection ack cannot renew proof`() {
++        val writes=StateWriteAcks();val e=evidence();val ack=channel(e)
++        val first=writes.begin(RtbProtocol.STATE_MUTE);val received=writes.take(first.generation)!!
++        ack.observation(received.target);ack.settledWrite(received.target,false,RtbProtocol.STATE_MUTE)
++        val settled=e.settledObservations
++        assertNull(writes.take(first.generation));assertEquals(settled,e.settledObservations)
++        writes.retire();val newer=writes.begin(RtbProtocol.STATE_MUTE)
++        assertNull(writes.take(first.generation));assertSame(newer,writes.pending)
++        assertFalse(e.confirms("mute",settled))
++        assertEquals(newer,writes.take(newer.generation))
++    }
++
++    @Test fun `state write timeout retires ticket and recovery explicitly cancels unconfirmed recording`() {
++        val writes=StateWriteAcks();val e=evidence();val ack=channel(e)
++        val after=e.settledCheckpoint();val record=writes.begin(RtbProtocol.STATE_RECORDING)
++        ack.observation(RtbProtocol.STATE_RECORDING) // audio, not confirmation
++        val expired=writes.timeout(record)!!
++        assertFalse(expired.recordOnRecovery);assertNull(writes.pending)
++        assertFalse(e.confirms("record",after));assertNull(writes.take(record.generation))
++        // Teardown/reconnect establishes a new GATT generation. Its cold Mute is
++        // distinct from the old Record; a late old callback cannot consume it.
++        val cold=writes.begin(RtbProtocol.STATE_MUTE)
++        assertNull(writes.take(record.generation));assertSame(cold,writes.pending)
++        assertNull(writes.timeout(record));assertSame(cold,writes.pending)
++        val received=writes.take(cold.generation)!!
++        ack.observation(received.target);ack.settledWrite(received.target,expired.recordOnRecovery,RtbProtocol.STATE_MUTE)
++        assertTrue(e.confirms("mute",after));assertFalse(e.confirms("record",after))
++    }
++
++    @Test fun `mute timeout also retires the connection without claiming success`() {
++        val writes=StateWriteAcks();val e=evidence();val ack=channel(e)
++        val after=e.settledCheckpoint();val mute=writes.begin(RtbProtocol.STATE_MUTE)
++        ack.observation(RtbProtocol.STATE_MUTE)
++        assertFalse(e.confirms("mute",after))
++        val expired=writes.timeout(mute)!!
++        assertFalse(expired.recordOnRecovery);assertNull(writes.take(mute.generation))
++        assertFalse(e.confirms("mute",after))
++    }
++
++    @Test fun `independent acknowledgement tracking is explicitly advertised`() {
++        val status=evidence().message("ready",0,0,"connected",0,null)
++        assertEquals("settled_write_ack",status.getString("command_confirmation"))
++        assertEquals("independent_state_write",status.getString("command_ack_tracking"))
++    }
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidenceTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidenceTest.kt
+new file mode 100644
+index 0000000..3eb83c3
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/CollectorEvidenceTest.kt
+@@ -0,0 +1,30 @@
++package io.github.pablocollantes.releasethebee.service
++import org.junit.Assert.*
++import org.junit.Test
++
++class CollectorEvidenceTest {
++    @Test fun `heartbeats never renew capture acknowledgements`() {
++        var time=0L;val e=CollectorEvidence {time}
++        e.state("connecting");e.state("muted")
++        assertEquals("unknown",e.capture())
++        val before=e.observations;e.observed(0);assertTrue(e.observations>before);assertEquals("muted",e.capture())
++        time=16_000
++        val pulse=e.message("ready",1,1,"connected",0,null)
++        assertEquals("unknown",pulse.getJSONObject("ble").getString("capture"))
++        assertEquals(16000,pulse.getJSONObject("ble").getLong("ack_age_ms"))
++        e.observed(0);assertEquals("muted",e.capture())
++    }
++    @Test fun `a new BLE generation drops old state and unsupported sleep stays unknown`() {
++        val e=CollectorEvidence {100}
++        e.state("connecting");e.observed(1);e.state("streaming")
++        assertEquals("recording",e.capture());val old=e.generation
++        e.state("waiting");assertEquals("unknown",e.capture())
++        e.state("connecting");assertEquals(old+1,e.generation)
++        e.state("muted");e.observed(4);assertEquals("unknown",e.capture())
++    }
++    @Test fun `pending owner deletion is content free delivery metadata`() {
++        val e=CollectorEvidence {0}
++        assertEquals(2,e.message("ready",0,2,"connected",1,null,2).getJSONObject("delivery").getInt("owner_delete_required"))
++    }
++
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/FinalizationOwnershipTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/FinalizationOwnershipTest.kt
+new file mode 100644
+index 0000000..0b8eb16
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/FinalizationOwnershipTest.kt
+@@ -0,0 +1,84 @@
++package io.github.pablocollantes.releasethebee.service
++
++import io.github.pablocollantes.releasethebee.rtb.RtbLink
++import io.github.pablocollantes.releasethebee.sink.*
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.rules.TemporaryFolder
++import java.io.File
++import javax.crypto.KeyGenerator
++
++/** Actual Recorder -> DurableSink -> DiskOutbox, with the production coordinator. */
++class FinalizationOwnershipTest {
++    @get:Rule val temp=TemporaryFolder()
++    private inner class Fixture {
++        var rejectEnds=false
++        var ids=0;var time=1000L;var created=0;var epoch=0L
++        val tasks=ArrayDeque<()->Unit>()
++        val outcomes=ArrayList<LinkLifecycle.Outcome>()
++        val queue=DiskOutbox(temp.newFolder(),KeyGenerator.getInstance("AES").apply{init(256)}.generateKey(),syncDirectory={dir ->
++            if(rejectEnds && File(dir,"end.enc").exists()) {
++                // Simulate the end rename not becoming durable: the original
++                // audio files remain, but no successful end commit exists.
++                check(File(dir,"end.enc").delete())
++                throw java.io.IOException("synthetic end persistence failure")
++            }
++        })
++        val sink=DurableSink(null,null,queue,{JSONObject()},{},{},{},{})
++        val recorder=Recorder({Recorder.Config(minCommandMs=0)},object:Recorder.Output {
++            override fun sessionStart(s:SessionInfo)=sink.sessionStart(s)
++            override fun audio(f:AudioFrame)=sink.audio(f)
++            override fun sessionEnd(s:SessionInfo,reason:String,discard:Boolean)=sink.sessionEnd(s,reason,discard)
++            override fun setRecording(on:Boolean,temporary:Boolean) {}
++            override fun commandFeedback(start:Boolean,ledShows:Boolean) {}
++            override fun schedule(ms:Long,f:()->Unit):()->Unit = {}
++            override fun log(line:String) {}
++        },{time++},{"synthetic-${++ids}"})
++        fun finalize(reason:String) {recorder.streamEnded(reason);sink.requireFinalized()}
++        val life=LinkLifecycle<Long>(
++            post={tasks.addLast(it)},later={_,_->},
++            create={next ->created++;epoch=next;next},start={},stop={_,done ->done()},release={_,done ->done(true)},
++            finalizeStream={finalize(it)},activeChanged={},problem={},
++        )
++        fun drain() {while(tasks.isNotEmpty())tasks.removeFirst().invoke()}
++        fun start() {life.connect();drain();life.streamStarted(epoch){recorder.streamStarted("synthetic")}}
++    }
++
++    @Test fun `retirement rejects CLOSED and replacement when real end persistence fails but retains retry`() {
++        val f=Fixture();f.start();f.recorder.audio(AudioFrame(31,1,byteArrayOf(1,2)))
++        f.rejectEnds=true;f.life.disconnect {f.outcomes+=it};f.drain()
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),f.outcomes)
++        assertEquals(1,f.sink.pendingFinalizations());assertEquals(2,f.queue.queuedBytes())
++        assertFalse(f.life.connect());f.drain();assertEquals(1,f.created)
++        assertEquals(0,f.life.ownedLinks())
++        f.rejectEnds=false;f.sink.requireFinalized()
++        assertEquals(0,f.sink.pendingFinalizations());val batch=f.queue.nextBatch()!!
++        assertTrue(batch.final);assertEquals(1,batch.body.getJSONArray("frames").length())
++        f.queue.acknowledge(batch,batch.endOffset,true);assertEquals(0,f.queue.queuedSessions())
++        f.sink.close()
++    }
++
++    @Test fun `natural nested end failure remains observable on later Stop and all sessions can retry`() {
++        val f=Fixture();f.start();f.recorder.audio(AudioFrame(31,1,byteArrayOf(1)))
++        f.recorder.button(RtbLink.Button.DOUBLE_PRESS)
++        f.recorder.audio(AudioFrame(62,2,byteArrayOf(2)))
++        assertEquals(2,f.recorder.live.size)
++        f.rejectEnds=true
++        assertFalse(f.life.streamEnded(f.epoch){f.finalize("muted")})
++        f.drain();assertTrue(f.recorder.live.isEmpty())
++        assertEquals(2,f.sink.pendingFinalizations());assertEquals(2,f.queue.queuedSessions())
++        f.life.disconnect {f.outcomes+=it};f.drain()
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),f.outcomes)
++        assertFalse(f.life.connect());assertEquals(1,f.created)
++        f.rejectEnds=false;f.sink.requireFinalized()
++        assertEquals(0,f.sink.pendingFinalizations())
++        val parent=f.queue.nextBatch()!!;assertTrue(parent.final)
++        f.queue.acknowledge(parent,parent.endOffset,true)
++        val child=f.queue.nextBatch()!!;assertTrue(child.final)
++        assertEquals(parent.id,child.body.getJSONObject("session").getString("parent"))
++        f.queue.acknowledge(child,child.endOffset,true)
++        assertEquals(0,f.queue.queuedSessions());f.sink.close()
++    }
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycleTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycleTest.kt
+new file mode 100644
+index 0000000..a95e81b
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/service/LinkLifecycleTest.kt
+@@ -0,0 +1,244 @@
++package io.github.pablocollantes.releasethebee.service
++
++import org.junit.Assert.*
++import org.junit.Test
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.Executors
++import java.util.concurrent.TimeUnit
++
++class LinkLifecycleTest {
++    private class Scheduler {
++        data class Task(val at:Long,val order:Long,val body:()->Unit)
++        var now=0L;private var order=0L
++        private val tasks=ArrayList<Task>()
++        fun post(body:()->Unit) {tasks+=Task(now,++order,body)}
++        fun later(ms:Long,body:()->Unit) {tasks+=Task(now+ms,++order,body)}
++        fun one():Boolean {
++            val next=tasks.filter {it.at<=now}.minWithOrNull(compareBy<Task>{it.at}.thenBy{it.order}) ?: return false
++            tasks.remove(next);next.body();return true
++        }
++        fun ready() {var count=0;while(one())check(++count<1000)}
++        fun advance(ms:Long) {now+=ms;ready()}
++    }
++    private class FakeLink(val epoch:Long) {
++        var stops=0;var releases=0
++        var stopped:(()->Unit)?=null
++        var released:((Boolean)->Unit)?=null
++    }
++    private class Harness {
++        val scheduler=Scheduler()
++        val links=ArrayList<FakeLink>()
++        val events=ArrayList<String>()
++        val problems=ArrayList<String>()
++        var autoRelease=true
++        var releaseResult=true
++        var throwStop=false
++        var throwRelease=false
++        var throwCreate=false
++        var throwStart=false
++        var throwFinal=false
++        var finalizations=0
++        var frames=0
++        var framesAtFinal=-1
++        val life=LinkLifecycle<FakeLink>(
++            post=scheduler::post,later=scheduler::later,
++            create={epoch ->if(throwCreate)error("synthetic create failure");FakeLink(epoch).also {links+=it;events+="create:${it.epoch}"}},
++            start={link ->events+="start:${link.epoch}";if(throwStart)error("synthetic start failure")},
++            stop={link,done ->link.stops++;events+="stop:${link.epoch}";link.stopped=done;if(throwStop)error("synthetic stop failure")},
++            release={link,done ->
++                link.releases++;events+="release:${link.epoch}";link.released=done
++                if(throwRelease)error("synthetic release failure")
++                if(autoRelease)done(releaseResult)
++            },
++            finalizeStream={reason ->finalizations++;framesAtFinal=frames;events+="final:$reason";if(throwFinal)error("synthetic final failure")},
++            activeChanged={link ->events+="active:${link?.epoch}"},problem={problems+=it},
++        )
++        fun initial():FakeLink {assertTrue(life.connect());scheduler.ready();return links.last()}
++        fun stopDone(link:FakeLink) {link.stopped!!.invoke();scheduler.ready()}
++    }
++
++    @Test fun `held old stop callback cannot resurrect a cancelled Connect`() {
++        val h=Harness();val old=h.initial();assertTrue(h.life.connect())
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it}
++        assertTrue(outcomes.isEmpty());assertEquals(1,old.stops)
++        h.stopDone(old)
++        assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes)
++        assertEquals(1,h.links.size);assertEquals(1,old.releases);assertEquals(0,h.life.ownedLinks())
++        old.stopped!!.invoke();h.scheduler.ready();assertEquals(1,h.links.size);assertEquals(1,old.releases)
++    }
++
++    @Test fun `queued replacement creation rechecks intent after cancellation`() {
++        val h=Harness();val old=h.initial();h.life.connect();old.stopped!!.invoke()
++        assertTrue(h.scheduler.one()) // stop completion, release callback queued
++        assertTrue(h.scheduler.one()) // released; replacement creation queued
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it}
++        h.scheduler.ready()
++        assertEquals(1,h.links.size);assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes)
++    }
++
++    @Test fun `replacement created first must close before Disconnect is acknowledged`() {
++        val h=Harness();val old=h.initial();h.life.connect();h.stopDone(old)
++        val replacement=h.links.last();assertNotSame(old,replacement)
++        h.autoRelease=false
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it}
++        replacement.stopped!!.invoke();h.scheduler.ready()
++        assertTrue(outcomes.isEmpty());assertEquals(1,replacement.releases)
++        replacement.released!!.invoke(true);h.scheduler.ready()
++        assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes)
++        assertEquals(0,h.life.ownedLinks());assertEquals(1,old.stops);assertEquals(1,replacement.stops)
++    }
++
++    @Test fun `later native Stop cancels an earlier reload continuation`() {
++        val h=Harness();val old=h.initial();val outcomes=ArrayList<LinkLifecycle.Outcome>()
++        h.life.disconnect(requireCurrent=true) {result ->outcomes+=result;if(result==LinkLifecycle.Outcome.CLOSED)h.life.connect()}
++        h.life.disconnect(requireCurrent=true) {outcomes+=it}
++        h.stopDone(old)
++        assertEquals(listOf(LinkLifecycle.Outcome.SUPERSEDED,LinkLifecycle.Outcome.CLOSED),outcomes)
++        assertEquals(1,h.links.size);assertEquals(1,old.stops)
++    }
++
++    @Test fun `repeated Stop and destroy retain retiring ownership and stop once`() {
++        val h=Harness();val old=h.initial();h.autoRelease=false
++        val outcomes=ArrayList<LinkLifecycle.Outcome>()
++        h.life.disconnect {outcomes+=it};h.life.disconnect {outcomes+=it}
++        h.life.destroy {outcomes+=it};h.life.destroy {outcomes+=it}
++        assertEquals(1,old.stops);assertEquals(1,old.releases);assertTrue(outcomes.isEmpty())
++        assertFalse(h.life.connect());assertFalse(h.life.event(old.epoch){error("retired callback")})
++        old.released!!.invoke(true);h.scheduler.ready()
++        assertEquals(4,outcomes.size);assertTrue(outcomes.all {it==LinkLifecycle.Outcome.CLOSED})
++        old.stopped!!.invoke();h.scheduler.ready();assertEquals(1,old.releases);assertEquals(1,h.links.size)
++    }
++
++    @Test fun `destroy invalidates creation that has not run`() {
++        val h=Harness();h.life.connect();val outcomes=ArrayList<LinkLifecycle.Outcome>()
++        h.life.destroy {outcomes+=it};h.scheduler.ready()
++        assertTrue(h.links.isEmpty());assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes)
++        assertFalse(h.life.connect())
++    }
++
++    @Test fun `stream finalizes once before its listener is retired and old callbacks drop`() {
++        val h=Harness();val old=h.initial()
++        assertTrue(h.life.streamStarted(old.epoch){h.events+="stream"})
++        assertTrue(h.life.event(old.epoch){h.frames++})
++        h.life.disconnect {}
++        assertEquals(1,h.finalizations);assertEquals(1,h.framesAtFinal)
++        assertTrue(h.events.indexOf("final:disconnected")<h.events.indexOf("active:null"))
++        assertFalse(h.life.event(old.epoch){h.frames++})
++        assertFalse(h.life.streamStarted(old.epoch){error("reopen")})
++        assertFalse(h.life.streamEnded(old.epoch){h.finalizations++})
++        h.stopDone(old);assertEquals(1,h.finalizations);assertEquals(1,h.frames)
++    }
++
++    @Test fun `natural stream end is not finalized again on retirement`() {
++        val h=Harness();val old=h.initial()
++        h.life.streamStarted(old.epoch){}
++        assertTrue(h.life.streamEnded(old.epoch){h.finalizations++})
++        assertFalse(h.life.streamEnded(old.epoch){h.finalizations++})
++        h.life.disconnect {};h.stopDone(old);assertEquals(1,h.finalizations)
++    }
++
++    @Test fun `callback already executing finishes before retirement closes its stream`() {
++        val h=Harness();val old=h.initial();h.life.streamStarted(old.epoch){}
++        val entered=CountDownLatch(1);val release=CountDownLatch(1);val cancelling=CountDownLatch(1)
++        val pool=Executors.newFixedThreadPool(2)
++        try {
++            val event=pool.submit<Boolean> {h.life.event(old.epoch){entered.countDown();check(release.await(5,TimeUnit.SECONDS));h.frames++}}
++            assertTrue(entered.await(5,TimeUnit.SECONDS))
++            val stop=pool.submit {cancelling.countDown();h.life.disconnect {}}
++            assertTrue(cancelling.await(5,TimeUnit.SECONDS))
++            assertThrows(java.util.concurrent.TimeoutException::class.java){stop.get(150,TimeUnit.MILLISECONDS)}
++            release.countDown();assertTrue(event.get(5,TimeUnit.SECONDS));stop.get(5,TimeUnit.SECONDS)
++            assertEquals(1,h.framesAtFinal);assertEquals(1,h.finalizations)
++            assertFalse(h.life.event(old.epoch){h.frames++})
++        } finally {release.countDown();pool.shutdownNow();pool.awaitTermination(5,TimeUnit.SECONDS)}
++    }
++
++    @Test fun `stop failure falls back to verified release without claiming early closure`() {
++        val h=Harness();val old=h.initial();h.throwStop=true;h.autoRelease=false
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it}
++        assertTrue(outcomes.isEmpty());assertEquals(1,old.stops);assertEquals(1,old.releases)
++        old.released!!.invoke(true);h.scheduler.ready();assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes)
++    }
++
++    @Test fun `missing stop callback forces release and late stop cannot restart`() {
++        val h=Harness();val old=h.initial();val outcomes=ArrayList<LinkLifecycle.Outcome>()
++        h.life.connect();h.life.disconnect {outcomes+=it}
++        h.scheduler.advance(3000)
++        assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes);assertEquals(1,old.stops);assertEquals(1,old.releases)
++        old.stopped!!.invoke();h.scheduler.ready();assertEquals(1,h.links.size)
++    }
++
++    @Test fun `release failure retains ownership and refuses success or replacement`() {
++        val h=Harness();val old=h.initial();h.releaseResult=false
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it};h.stopDone(old)
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),outcomes);assertEquals(1,h.life.ownedLinks())
++        assertFalse(h.life.connect());assertFalse(h.life.event(old.epoch){error("failed link callback")})
++        assertEquals(listOf("closure_unconfirmed"),h.problems)
++    }
++
++    @Test fun `missing release callback fails and late result cannot silently revive intent`() {
++        val h=Harness();val old=h.initial();h.autoRelease=false
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it};h.stopDone(old)
++        h.scheduler.advance(3000)
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),outcomes);assertFalse(h.life.connect())
++        old.released!!.invoke(true);h.scheduler.ready()
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),outcomes);assertEquals(1,h.links.size)
++    }
++
++    @Test fun `factory and start failures do not create an unowned replacement`() {
++        val h=Harness();h.throwCreate=true;h.life.connect();h.scheduler.ready()
++        assertTrue(h.links.isEmpty());assertEquals(listOf("creation_failed"),h.problems)
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it}
++        assertEquals(listOf(LinkLifecycle.Outcome.CLOSED),outcomes)
++        h.throwCreate=false;h.throwStart=true;h.life.connect();h.scheduler.ready()
++        val failed=h.links.last();assertEquals(1,failed.stops)
++        h.life.disconnect {outcomes+=it};h.stopDone(failed)
++        assertEquals(0,h.life.ownedLinks());assertEquals(1,failed.releases)
++        assertEquals(1,h.links.size)
++    }
++
++    @Test fun `finalization failure never reports successful durable cancellation`() {
++        val h=Harness();val old=h.initial();h.life.streamStarted(old.epoch){};h.throwFinal=true
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it};h.stopDone(old)
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),outcomes);assertEquals(1,h.finalizations)
++        assertFalse(h.life.event(old.epoch){error("reopened failed source")});assertFalse(h.life.connect())
++        assertEquals(0,h.life.ownedLinks())
++    }
++
++    @Test fun `cancellation capability is explicit and does not imply handshake Mute`() {
++        val status=CollectorEvidence {0}.message("ready",0,0,"connected",0,null)
++        assertEquals("retired_link_epoch",status.getString("connection_cancellation"))
++        assertEquals("independent_state_write",status.getString("command_ack_tracking"))
++    }
++    @Test fun `new connection intent supersedes an unfinished disconnect without losing old ownership`() {
++        val h=Harness();val old=h.initial();val outcomes=ArrayList<LinkLifecycle.Outcome>()
++        h.life.disconnect {outcomes+=it};h.life.connect()
++        assertEquals(listOf(LinkLifecycle.Outcome.SUPERSEDED),outcomes)
++        assertEquals(1,h.life.ownedLinks());assertEquals(1,h.links.size)
++        h.stopDone(old)
++        assertEquals(2,h.links.size);assertEquals(1,old.stops);assertEquals(1,old.releases)
++    }
++
++    @Test fun `release exception is a failure with retained ownership rather than a false closed receipt`() {
++        val h=Harness();val old=h.initial();h.throwRelease=true
++        val outcomes=ArrayList<LinkLifecycle.Outcome>();h.life.disconnect {outcomes+=it};h.stopDone(old)
++        assertEquals(listOf(LinkLifecycle.Outcome.FAILED),outcomes)
++        assertEquals(1,h.life.ownedLinks());assertFalse(h.life.connect())
++    }
++
++    @Test fun `queued old failure cannot affect a later connection command`() {
++        val h=Harness();val old=h.initial();var failuresDelivered=0
++        // Stop and a later Connect are already ahead of this BLE-side failure
++        // on the service queue. Delivery must recheck epoch when it executes.
++        h.scheduler.post {h.life.disconnect {}}
++        h.scheduler.post {h.life.connect()}
++        h.life.postEvent(old.epoch) {failuresDelivered++}
++        h.scheduler.ready()
++        assertEquals(0,failuresDelivered)
++        h.stopDone(old)
++        val current=h.links.last();assertNotSame(old,current)
++        h.life.postEvent(current.epoch) {failuresDelivered++};h.scheduler.ready()
++        assertEquals(1,failuresDelivered)
++    }
++
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutboxTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutboxTest.kt
+new file mode 100644
+index 0000000..22f00c7
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/DiskOutboxTest.kt
+@@ -0,0 +1,182 @@
++package io.github.pablocollantes.releasethebee.sink
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.Rule
++import org.junit.rules.TemporaryFolder
++import java.io.File
++import javax.crypto.KeyGenerator
++
++class DiskOutboxTest {
++    @get:Rule val temp=TemporaryFolder()
++    private val key=KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
++    private fun queue(root:File,limit:Long=1024*1024)=DiskOutbox(root,key,limit)
++    private fun session(id:String="sample")=SessionInfo(id,"synthetic-device",1000)
++    private val speech="synthetic-private-audio-sentinel".toByteArray()
++    private fun frame(seq:Long=31)=AudioFrame(seq,1234,speech)
++
++    @Test fun `restarts retain exact encrypted bytes and finalize interrupted capture`() {
++        val dir=temp.newFolder();val a=queue(dir);a.start(session());a.append("sample",frame())
++        assertFalse(dir.walkTopDown().filter{it.isFile}.any{String(it.readBytes()).contains(String(speech))})
++        val b=queue(dir);val batch=b.nextBatch()!!
++        assertEquals(0,batch.body.getLong("offset"));assertTrue(batch.final)
++        val saved=batch.body.getJSONArray("frames").getJSONObject(0)
++        assertArrayEquals(speech,java.util.Base64.getDecoder().decode(saved.getString("data")))
++        assertEquals(1234,saved.getLong("captured_at_ms"))
++        b.acknowledge(batch,batch.endOffset,true)
++        assertEquals(0,b.queuedBytes());assertNull(queue(dir).nextBatch())
++    }
++    @Test fun `bad acknowledgements leave pending data and retry has same identity`() {
++        val a=queue(temp.newFolder());a.start(session());a.append("sample",frame());a.finish("sample","muted")
++        val batch=a.nextBatch()!!
++        assertThrows(IllegalArgumentException::class.java){a.acknowledge(batch,batch.endOffset+1,true)}
++        assertEquals(speech.size.toLong(),a.queuedBytes())
++        assertEquals(batch.body.toString(),a.nextBatch()!!.body.toString())
++        a.acknowledge(batch,batch.endOffset,true);assertNull(a.nextBatch())
++    }
++    @Test fun `tombstones survive restarts and late frames cannot resurrect deleted data`() {
++        val dir=temp.newFolder();val a=queue(dir);a.start(session());a.append("sample",frame())
++        a.tombstone("sample");val b=queue(dir);b.start(session());b.append("sample",frame())
++        assertEquals(0,b.queuedBytes());assertNull(b.nextBatch())
++    }
++    @Test fun `incomplete temporary frame is ignored and committed tampering fails closed`() {
++        val dir=temp.newFolder();val a=queue(dir);a.start(session());a.append("sample",frame())
++        File(dir,"sample/000000000000ffff.frame.enc.tmp").writeBytes(byteArrayOf(1,2))
++        assertEquals(speech.size.toLong(),queue(dir).queuedBytes())
++        val file=File(dir,"sample/0000000000000000.frame.enc");val b=file.readBytes();b[b.lastIndex]=(b.last().toInt() xor 1).toByte();file.writeBytes(b)
++        assertThrows(Exception::class.java){queue(dir)}
++        assertTrue(file.exists())
++    }
++    @Test fun `full queues keep old audio while reserved metadata permits finish and ack`() {
++        val dir=temp.newFolder();val a=queue(dir,500);a.start(session())
++        var saved=0
++        try {while(true){a.append("sample",frame());saved++}} catch(_:DiskOutbox.Full) {}
++        assertTrue(saved>0);a.finish("sample","storage_full")
++        val batch=a.nextBatch()!!;assertEquals(saved*speech.size.toLong(),a.queuedBytes())
++        a.acknowledge(batch,batch.endOffset,batch.final);assertEquals(0,a.queuedBytes())
++    }
++    @Test fun `empty sessions and nested recordings stay separate`() {
++        val a=queue(temp.newFolder());a.start(session("parent"));a.start(SessionInfo("child","synthetic-device",1001,parentId="parent"))
++        a.append("child",frame());a.finish("child","muted");a.finish("parent","muted")
++        val first=a.nextBatch()!!;assertEquals("parent",first.id);assertEquals(0,first.endOffset);a.acknowledge(first,0,true)
++        val child=a.nextBatch()!!;assertEquals("parent",child.body.getJSONObject("session").getString("parent"))
++    }
++    @Test fun `durable tombstone completes cleanup after interrupted unlink`() {
++        val dir=temp.newFolder();val a=queue(dir);a.start(session());a.append("sample",frame())
++        val saved=File(dir,"sample").listFiles()!!.associate {it.name to it.readBytes()}
++        a.tombstone("sample")
++        // Simulate a crash after committing the tombstone and before unlinking data.
++        File(dir,"sample").mkdir();saved.forEach {(name,bytes)->File(dir,"sample/$name").writeBytes(bytes)}
++        val b=queue(dir)
++        assertNull(b.nextBatch());assertEquals(0,b.queuedBytes());assertFalse(File(dir,"sample").exists())
++    }
++
++    @Test fun `persisted finalized acknowledgement completes cleanup after interrupted tombstone`() {
++        val dir=temp.newFolder();var interrupt=true
++        val a=DiskOutbox(dir,key,syncDirectory={ changed ->
++            if(interrupt && File(changed,"ack.enc").exists()) {
++                interrupt=false
++                throw java.io.IOException("simulated interruption after final acknowledgement commit")
++            }
++        })
++        a.start(session());a.append("sample",frame());a.finish("sample","muted")
++        val batch=a.nextBatch()!!
++        assertThrows(java.io.IOException::class.java){a.acknowledge(batch,batch.endOffset,true)}
++        assertTrue(File(dir,"sample/ack.enc").exists())
++        assertFalse(File(dir,"tombstones.enc").exists())
++        val b=queue(dir)
++        assertNull(b.nextBatch());assertEquals(0,b.queuedSessions());assertEquals(0,b.queuedBytes())
++        assertFalse(File(dir,"sample").exists());assertTrue(File(dir,"tombstones.enc").exists())
++    }
++
++    @Test fun `lost ack retries freeze exact request while new audio and end arrive`() {
++        val a=queue(temp.newFolder());a.start(session());a.append("sample",frame(31))
++        val first=a.nextBatch()!!;assertFalse(first.final)
++        a.append("sample",frame(62));a.finish("sample","muted")
++        assertEquals(first.encodedBody,a.nextBatch()!!.encodedBody)
++        assertEquals(speech.size.toLong(),a.acknowledge(first,first.endOffset,false))
++        val last=a.nextBatch()!!;assertTrue(last.final)
++        assertEquals(speech.size.toLong(),last.body.getLong("offset"))
++        assertEquals(1,last.body.getJSONArray("frames").length())
++        // A duplicate response must neither count twice nor clear a newer flight.
++        assertEquals(0,a.acknowledge(first,first.endOffset,false))
++        assertEquals(last.encodedBody,a.nextBatch()!!.encodedBody)
++        assertEquals(speech.size.toLong(),a.acknowledge(last,last.endOffset,true))
++        assertEquals(0,a.acknowledge(last,last.endOffset,true));assertNull(a.nextBatch())
++    }
++    @Test fun `restart replays frozen nonfinal request before later frames and restart marker`() {
++        val dir=temp.newFolder();val a=queue(dir);a.start(session());a.append("sample",frame(31))
++        val first=a.nextBatch()!!;a.append("sample",frame(62))
++        val sealed=File(dir,"sample/flight.enc").readBytes()
++        assertFalse(String(sealed).contains(first.encodedBody))
++        val b=queue(dir)
++        assertEquals(first.encodedBody,b.nextBatch()!!.encodedBody);assertFalse(b.nextBatch()!!.final)
++        assertEquals(speech.size.toLong(),b.acknowledge(b.nextBatch()!!,first.endOffset,false))
++        val last=b.nextBatch()!!
++        assertTrue(last.final);assertEquals("collector_restarted",last.body.getString("reason"))
++        assertEquals(speech.size.toLong(),last.body.getLong("offset"))
++        assertEquals(62,last.body.getJSONArray("frames").getJSONObject(0).getLong("seq"))
++        b.acknowledge(last,last.endOffset,true);assertNull(b.nextBatch())
++    }
++    @Test fun `discard supersedes frozen audio and late audio acknowledgements cannot undo it`() {
++        val a=queue(temp.newFolder());a.start(session());a.append("sample",frame())
++        val audio=a.nextBatch()!!
++        a.finish("sample","deleted",true);a.finish("sample","collector_stopped")
++        val discard=a.nextBatch()!!
++        assertTrue(discard.discard);assertTrue(discard.final);assertEquals(0,discard.body.getJSONArray("frames").length())
++        assertEquals(0,a.queuedBytes())
++        assertEquals(0,a.acknowledge(audio,audio.endOffset,false))
++        assertEquals(discard.encodedBody,a.nextBatch()!!.encodedBody)
++        assertThrows(IllegalArgumentException::class.java){a.acknowledge(discard,discard.endOffset,true)}
++        assertEquals(0,a.acknowledge(discard,0,true,true));assertNull(a.nextBatch())
++    }
++    @Test fun `discard committed before interruption suppresses old frozen audio after restart`() {
++        val dir=temp.newFolder();var interrupt=true
++        val a=DiskOutbox(dir,key,syncDirectory={ changed ->
++            if(interrupt && File(changed,"end.enc").exists()) {interrupt=false;throw java.io.IOException("simulated discard interruption")}
++        })
++        a.start(session());a.append("sample",frame());val old=a.nextBatch()!!
++        assertThrows(java.io.IOException::class.java){a.finish("sample","deleted",true)}
++        // Even before restart an uncertain discard write cannot replay old audio.
++        assertTrue(a.nextBatch()!!.discard)
++        val b=queue(dir);val pending=b.nextBatch()!!
++        assertTrue(pending.discard);assertEquals(0,pending.body.getJSONArray("frames").length())
++        assertFalse(File(dir,"sample").listFiles()!!.any {it.name.endsWith(".frame.enc")})
++        assertNotEquals(old.encodedBody,pending.encodedBody)
++        b.acknowledge(pending,0,true,true);assertNull(b.nextBatch())
++    }
++    @Test fun `nonfinal ack committed before interruption retires flight on restart`() {
++        val dir=temp.newFolder();var interrupt=true
++        val a=DiskOutbox(dir,key,syncDirectory={ changed ->
++            if(interrupt && File(changed,"ack.enc").exists()) {interrupt=false;throw java.io.IOException("simulated acknowledgement interruption")}
++        })
++        a.start(session());a.append("sample",frame(31));val first=a.nextBatch()!!;a.append("sample",frame(62))
++        assertThrows(java.io.IOException::class.java){a.acknowledge(first,first.endOffset,false)}
++        val b=queue(dir);val remaining=b.nextBatch()!!
++        assertEquals(first.endOffset,remaining.body.getLong("offset"));assertTrue(remaining.final)
++        assertEquals(62,remaining.body.getJSONArray("frames").getJSONObject(0).getLong("seq"))
++    }
++    @Test fun `final request stays frozen until receiver confirms final marker`() {
++        val a=queue(temp.newFolder());a.start(session());a.append("sample",frame());a.finish("sample","muted")
++        val final=a.nextBatch()!!
++        assertEquals(speech.size.toLong(),a.acknowledge(final,final.endOffset,false))
++        assertEquals(final.encodedBody,a.nextBatch()!!.encodedBody)
++        assertEquals(0,a.acknowledge(final,final.endOffset,true));assertNull(a.nextBatch())
++    }
++
++    @Test fun `parked owner deletion metadata survives restart and reconnect makes it eligible again`() {
++        val dir=temp.newFolder();var time=100L
++        val a=DiskOutbox(dir,key,clock={time})
++        a.start(session());a.append("sample",frame());a.finish("sample","deleted",true)
++        val discard=a.nextBatch()!!;a.parkOwnerDeletion(discard)
++        assertEquals(1,a.ownerDeleteRequiredCount());assertNull(a.nextBatch())
++        a.start(SessionInfo("other","synthetic-device",1001));a.append("other",frame())
++        assertEquals("other",a.nextBatch()!!.id)
++        a.retryParkedOnReconnect();assertEquals(discard.encodedBody,a.nextBatch()!!.encodedBody)
++        a.parkOwnerDeletion(discard)
++        val b=DiskOutbox(dir,key,clock={time})
++        assertEquals(1,b.ownerDeleteRequiredCount());assertEquals(discard.encodedBody,b.nextBatch()!!.encodedBody)
++        b.acknowledge(b.nextBatch()!!,0,true,true)
++        assertEquals(0,b.ownerDeleteRequiredCount())
++    }
++
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSinkTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSinkTest.kt
+new file mode 100644
+index 0000000..b5c0ba0
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/DurableSinkTest.kt
+@@ -0,0 +1,216 @@
++package io.github.pablocollantes.releasethebee.sink
++
++import okhttp3.OkHttpClient
++import okhttp3.WebSocketListener
++import okhttp3.WebSocket
++import okhttp3.Response
++import okhttp3.mockwebserver.MockWebServer
++import okhttp3.mockwebserver.Dispatcher
++import okhttp3.mockwebserver.RecordedRequest
++import okhttp3.mockwebserver.MockResponse
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.Rule
++import org.junit.rules.TemporaryFolder
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicInteger
++import javax.crypto.KeyGenerator
++
++class DurableSinkTest {
++    @get:Rule val temp=TemporaryFolder()
++    private fun queue()=DiskOutbox(temp.newFolder(),KeyGenerator.getInstance("AES").apply{init(256)}.generateKey())
++    private fun metadata()=JSONObject().put("type","device_status").put("version",2)
++
++    @Test fun `delivery retries preserve persisted audio and only matching ack removes it`() {
++        val server=MockWebServer();val tries=AtomicInteger();val completed=CountDownLatch(1);val statusSeen=CountDownLatch(1)
++        server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest):MockResponse {
++                if(request.path=="/")return MockResponse().withWebSocketUpgrade(object:WebSocketListener(){
++                    override fun onMessage(ws:WebSocket,text:String){if(JSONObject(text).optString("type")=="device_status")statusSeen.countDown()}
++                })
++                assertEquals("Bearer synthetic-collector-for-tests",request.getHeader("Authorization"))
++                val body=JSONObject(request.body.readUtf8())
++                if(tries.incrementAndGet()==1)return MockResponse().setResponseCode(503)
++                val frames=body.getJSONArray("frames");var offset=body.getLong("offset")
++                for(i in 0 until frames.length())offset+=java.util.Base64.getDecoder().decode(frames.getJSONObject(i).getString("data")).size
++                if(body.getBoolean("final"))completed.countDown()
++                return MockResponse().setBody(JSONObject().put("next_offset",offset).put("finalized",body.getBoolean("final")).toString())
++            }
++        }
++        server.start()
++        val q=queue();q.start(SessionInfo("sample","synthetic",1000));q.append("sample",AudioFrame(31,1234,"fixture audio".toByteArray()));q.finish("sample","muted")
++        val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic-collector-for-tests",q,::metadata,{}, {}, {}, {},client)
++        try {
++            sink.open();assertTrue(statusSeen.await(5,TimeUnit.SECONDS));assertTrue(completed.await(7,TimeUnit.SECONDS))
++            val until=System.nanoTime()+TimeUnit.SECONDS.toNanos(3)
++            while(q.queuedSessions()>0 && System.nanoTime()<until)Thread.sleep(10)
++            assertEquals(0,q.queuedBytes());assertEquals(0,q.queuedSessions());assertTrue(tries.get()>=2)
++        } finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++    }
++    @Test fun `bad acknowledgement never deletes audio and secure URL validation rejects exposure`() {
++        val server=MockWebServer();server.dispatcher=object:Dispatcher(){override fun dispatch(r:RecordedRequest)=
++            if(r.path=="/")MockResponse().withWebSocketUpgrade(object:WebSocketListener(){})
++            else MockResponse().setBody("{\"next_offset\":999,\"finalized\":true}")}
++        server.start();val q=queue();q.start(SessionInfo("sample","synthetic",1000));q.append("sample",AudioFrame(1,1,byteArrayOf(1,2)));q.finish("sample","muted")
++        val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{}, {}, {}, {},client)
++        try {sink.open();Thread.sleep(600);assertEquals(2,q.queuedBytes())}
++        finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++        assertTrue(DurableSink.validUrl("wss://private.example/"));assertTrue(DurableSink.validUrl("ws://127.0.0.1:8740/"))
++        assertFalse(DurableSink.validUrl("ws://192.168.1.20:8740/"));assertFalse(DurableSink.validUrl("wss://user:secret@private.example/"))
++        assertFalse(DurableSink.validUrl("wss://private.example/?token=bad"));assertFalse(DurableSink.validUrl("https://private.example/"))
++    }
++    @Test fun `receiver recovery clears prior error even with no queued audio`() {
++        val server=MockWebServer();val attempts=AtomicInteger();val recovered=CountDownLatch(1)
++        val statuses=java.util.concurrent.CopyOnWriteArrayList<String>()
++        server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest):MockResponse {
++                assertEquals("/",request.path)
++                if(attempts.incrementAndGet()==1)return MockResponse().setResponseCode(503)
++                return MockResponse().withWebSocketUpgrade(object:WebSocketListener(){
++                    override fun onMessage(ws:WebSocket,text:String) {
++                        if(JSONObject(text).optString("type")=="device_status") recovered.countDown()
++                    }
++                })
++            }
++        }
++        server.start();val q=queue();val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{statuses+=it}, {}, {}, {},client,100)
++        try {
++            sink.open();assertTrue(recovered.await(5,TimeUnit.SECONDS))
++            assertTrue(statuses.any {it.startsWith("unreachable")})
++            assertEquals("connected",statuses.last())
++            assertEquals("connected",sink.deliveryState)
++            assertEquals(0,sink.acknowledgedBytes)
++            assertEquals(0,q.queuedSessions())
++        } finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++        assertEquals("encrypted queue retained",statuses.last())
++    }
++
++    @Test fun `reachable control channel does not claim unacknowledged audio delivered`() {
++        val server=MockWebServer();val failed=CountDownLatch(1)
++        server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest)=if(request.path=="/")MockResponse().withWebSocketUpgrade(object:WebSocketListener(){})
++            else {failed.countDown();MockResponse().setResponseCode(503)}
++        }
++        server.start();val q=queue();q.start(SessionInfo("sample","synthetic",1000));q.append("sample",AudioFrame(1,1,byteArrayOf(1,2)))
++        val statuses=java.util.concurrent.CopyOnWriteArrayList<String>();val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{statuses+=it},{},{},{},client)
++        try {
++            sink.open();assertTrue(failed.await(5,TimeUnit.SECONDS));Thread.sleep(200)
++            assertEquals(2,q.queuedBytes());assertEquals(0,sink.acknowledgedBytes)
++            assertEquals("connected; audio awaiting acknowledgement",statuses.last())
++        } finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++    }
++
++    @Test fun `lost response while capture grows retries identical request and counts bytes once`() {
++        val server=MockWebServer();val firstSeen=CountDownLatch(1);val posts=AtomicInteger()
++        val frozen=java.util.concurrent.atomic.AtomicReference<String>();val committed=AtomicInteger()
++        server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest):MockResponse {
++                if(request.path=="/")return MockResponse().withWebSocketUpgrade(object:WebSocketListener(){})
++                val raw=request.body.readUtf8();val body=JSONObject(raw);val n=posts.incrementAndGet()
++                val frames=body.getJSONArray("frames");var next=body.getLong("offset")
++                for(i in 0 until frames.length())next+=java.util.Base64.getDecoder().decode(frames.getJSONObject(i).getString("data")).size
++                if(n==1) {frozen.set(raw);committed.addAndGet(next.toInt());firstSeen.countDown()}
++                else if(body.getLong("offset")==0L && raw!=frozen.get()) return MockResponse().setResponseCode(409)
++                else if(body.getLong("offset")>0)committed.addAndGet((next-body.getLong("offset")).toInt())
++                val reply=MockResponse().setBody(JSONObject().put("next_offset",next).put("finalized",body.getBoolean("final")).toString())
++                return if(n==1)reply.setBodyDelay(700,TimeUnit.MILLISECONDS) else reply
++            }
++        }
++        server.start();val q=queue();q.start(SessionInfo("sample","synthetic",1000));q.append("sample",AudioFrame(31,1,byteArrayOf(1)))
++        val client=OkHttpClient.Builder().readTimeout(150,TimeUnit.MILLISECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{},{},{},{},client)
++        try {
++            sink.open();assertTrue(firstSeen.await(5,TimeUnit.SECONDS))
++            q.append("sample",AudioFrame(62,2,byteArrayOf(2)));q.finish("sample","muted")
++            val until=System.nanoTime()+TimeUnit.SECONDS.toNanos(8)
++            while((q.queuedSessions()>0 || sink.acknowledgedBytes<2) && System.nanoTime()<until)Thread.sleep(10)
++            assertEquals(0,q.queuedSessions());assertTrue(posts.get()>=3)
++            assertEquals(2,committed.get());assertEquals(2,sink.acknowledgedBytes)
++        } finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++    }
++    @Test fun `receiver deletion acknowledgement does not count discarded request bytes as delivered`() {
++        val server=MockWebServer();server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest)=if(request.path=="/")MockResponse().withWebSocketUpgrade(object:WebSocketListener(){})
++            else MockResponse().setBody("{\"next_offset\":0,\"finalized\":true,\"deleted\":true}")
++        }
++        server.start();val q=queue();q.start(SessionInfo("sample","synthetic",1000));q.append("sample",AudioFrame(1,1,byteArrayOf(1,2)));q.finish("sample","muted")
++        val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{},{},{},{},client)
++        try {
++            sink.open();val until=System.nanoTime()+TimeUnit.SECONDS.toNanos(5)
++            while(q.queuedSessions()>0 && System.nanoTime()<until)Thread.sleep(10)
++            assertEquals(0,q.queuedSessions());assertEquals(0,sink.acknowledgedBytes)
++        } finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++    }
++
++    @Test fun `finalized discard conflict parks metadata while other uploads continue then owner deletion clears it`() {
++        val server=MockWebServer();val ownerDeleted=java.util.concurrent.atomic.AtomicBoolean(false)
++        val otherReceived=CountDownLatch(1);val clock=java.util.concurrent.atomic.AtomicLong(0)
++        server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest):MockResponse {
++                if(request.path=="/")return MockResponse().withWebSocketUpgrade(object:WebSocketListener(){})
++                val body=JSONObject(request.body.readUtf8());val id=body.getJSONObject("session").getString("id")
++                if(id=="parked") {
++                    assertTrue(body.getBoolean("discard"));assertEquals(0,body.getJSONArray("frames").length())
++                    return if(ownerDeleted.get())MockResponse().setBody("{\"next_offset\":0,\"finalized\":true,\"deleted\":true}")
++                    else MockResponse().setResponseCode(409).setBody("{\"error\":\"recording_finalized\",\"owner_delete_required\":true}")
++                }
++                assertEquals("other",id)
++                val frames=body.getJSONArray("frames");var next=body.getLong("offset")
++                for(i in 0 until frames.length())next+=java.util.Base64.getDecoder().decode(frames.getJSONObject(i).getString("data")).size
++                if(body.getBoolean("final"))otherReceived.countDown()
++                return MockResponse().setBody(JSONObject().put("next_offset",next).put("finalized",body.getBoolean("final")).put("deleted",false).toString())
++            }
++        }
++        server.start();val q=DiskOutbox(temp.newFolder(),KeyGenerator.getInstance("AES").apply{init(256)}.generateKey(),clock={clock.get()})
++        q.start(SessionInfo("parked","synthetic",1000));q.append("parked",AudioFrame(1,1,byteArrayOf(1)));q.finish("parked","deleted",true)
++        val statuses=java.util.concurrent.CopyOnWriteArrayList<String>();val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{statuses+=it},{},{},{},client)
++        try {
++            sink.open();val parkedUntil=System.nanoTime()+TimeUnit.SECONDS.toNanos(5)
++            while(q.ownerDeleteRequiredCount()==0 && System.nanoTime()<parkedUntil)Thread.sleep(10)
++            assertEquals(1,q.ownerDeleteRequiredCount());assertEquals(0,q.queuedBytes())
++            q.start(SessionInfo("other","synthetic",1001));q.append("other",AudioFrame(2,2,byteArrayOf(2)));q.finish("other","muted")
++            assertTrue(otherReceived.await(5,TimeUnit.SECONDS))
++            val until=System.nanoTime()+TimeUnit.SECONDS.toNanos(5)
++            while((q.queuedSessions()>1 || sink.acknowledgedBytes<1) && System.nanoTime()<until)Thread.sleep(10)
++            assertEquals(1,q.queuedSessions());assertEquals(1,sink.acknowledgedBytes)
++            assertEquals("connected",sink.deliveryState)
++            assertTrue(statuses.last().startsWith("connected; notebook deletion"))
++            ownerDeleted.set(true);clock.set(30_001)
++            val clearedUntil=System.nanoTime()+TimeUnit.SECONDS.toNanos(5)
++            while(q.queuedSessions()>0 && System.nanoTime()<clearedUntil)Thread.sleep(10)
++            assertEquals(0,q.queuedSessions());assertEquals(0,q.ownerDeleteRequiredCount())
++            assertEquals(1,sink.acknowledgedBytes)
++        } finally {sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++    }
++
++    @Test fun `audio request cannot begin before frozen request directory commit returns`() {
++        val staged=CountDownLatch(1);val release=CountDownLatch(1);val received=CountDownLatch(1)
++        val intercept=java.util.concurrent.atomic.AtomicBoolean(true)
++        val q=DiskOutbox(temp.newFolder(),KeyGenerator.getInstance("AES").apply{init(256)}.generateKey(),syncDirectory={ changed ->
++            if(java.io.File(changed,"flight.enc").exists() && intercept.getAndSet(false)) {
++                staged.countDown();check(release.await(5,TimeUnit.SECONDS))
++            }
++        })
++        q.start(SessionInfo("sample","synthetic",1000));q.append("sample",AudioFrame(1,1,byteArrayOf(1)));q.finish("sample","muted")
++        val server=MockWebServer();server.dispatcher=object:Dispatcher() {
++            override fun dispatch(request:RecordedRequest)=if(request.path=="/")MockResponse().withWebSocketUpgrade(object:WebSocketListener(){})
++            else {received.countDown();MockResponse().setBody("{\"next_offset\":1,\"finalized\":true,\"deleted\":false}")}
++        }
++        server.start();val client=OkHttpClient.Builder().readTimeout(2,TimeUnit.SECONDS).build()
++        val sink=DurableSink(server.url("/").toString().replace("http:","ws:"),"synthetic",q,::metadata,{},{},{},{},client)
++        try {
++            sink.open();assertTrue(staged.await(5,TimeUnit.SECONDS))
++            assertFalse(received.await(150,TimeUnit.MILLISECONDS))
++            release.countDown();assertTrue(received.await(5,TimeUnit.SECONDS))
++        } finally {release.countDown();sink.close();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll();server.shutdown()}
++    }
++
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchiveTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchiveTest.kt
+new file mode 100644
+index 0000000..2a315bc
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/sink/PhoneArchiveTest.kt
+@@ -0,0 +1,63 @@
++package io.github.pablocollantes.releasethebee.sink
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.Rule
++import org.junit.rules.TemporaryFolder
++import java.io.File
++import java.nio.channels.FileChannel
++import java.nio.file.StandardOpenOption
++import javax.crypto.KeyGenerator
++class PhoneArchiveTest {
++    @get:Rule val temp=TemporaryFolder()
++    private val key=KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
++    private fun archive(dir:File)=PhoneArchive(dir,key){FileChannel.open(it.toPath(),StandardOpenOption.READ).use{f->f.force(true)}}
++    @Test fun `legacy audio is encrypted and verified before its original is removed`() {
++        val source=temp.newFolder();val file=File(source,"2026-11-02/123456_sample.aac");file.parentFile!!.mkdirs()
++        val bytes=ByteArray(2*1024*1024+7){(it%251).toByte()};file.writeBytes(bytes)
++        val target=temp.newFolder();val a=archive(target);assertEquals(1,a.migrate(source));assertFalse(file.exists())
++        val sealed=target.listFiles()!!.single();val meta=a.verify(sealed,sealed.name.removeSuffix(".enc"))
++        assertEquals(bytes.size.toLong(),meta.getLong("bytes"));assertEquals("2026-11-02/123456_sample.aac",meta.getString("path"))
++        assertEquals(1,a.deleteMatching{path,_->path.endsWith("sample.aac")});assertFalse(sealed.exists())
++    }
++    @Test fun `corrupt existing archive preserves original for recovery`() {
++        val source=temp.newFolder();val file=File(source,"2026-11-02/123456_sample.aac");file.parentFile!!.mkdirs();file.writeText("synthetic source")
++        val target=temp.newFolder();val a=archive(target);a.migrate(source);val sealed=target.listFiles()!!.single()
++        file.writeText("synthetic source");sealed.writeBytes(byteArrayOf(0,1,2))
++        assertThrows(Exception::class.java){a.migrate(source)};assertTrue(file.exists())
++    }
++    @Test fun `deletion waits for another instance migration and removes its committed copy`() {
++        val source=temp.newFolder();val file=File(source,"2026-11-02/123456_sample.aac");file.parentFile!!.mkdirs();file.writeText("synthetic audio")
++        val target=temp.newFolder();val staged=java.util.concurrent.CountDownLatch(1)
++        val release=java.util.concurrent.CountDownLatch(1);val deletionStarted=java.util.concurrent.CountDownLatch(1)
++        val deletionFinished=java.util.concurrent.CountDownLatch(1)
++        val pool=java.util.concurrent.Executors.newFixedThreadPool(2)
++        val migrating=PhoneArchive(target,key) { changed ->
++            if(changed==target) {staged.countDown();check(release.await(5,java.util.concurrent.TimeUnit.SECONDS))}
++        }
++        try {
++            val migration=pool.submit<Int> {migrating.migrate(source)}
++            assertTrue(staged.await(5,java.util.concurrent.TimeUnit.SECONDS))
++            assertTrue(file.exists()) // archive committed, original not yet removed
++            val deletion=pool.submit<Int> {
++                deletionStarted.countDown()
++                try {archive(target).deleteMatching(source){path,_->path.endsWith("sample.aac")}}
++                finally {deletionFinished.countDown()}
++            }
++            assertTrue(deletionStarted.await(5,java.util.concurrent.TimeUnit.SECONDS))
++            assertFalse(deletionFinished.await(150,java.util.concurrent.TimeUnit.MILLISECONDS))
++            release.countDown()
++            assertEquals(1,migration.get(5,java.util.concurrent.TimeUnit.SECONDS).toInt())
++            assertEquals(1,deletion.get(5,java.util.concurrent.TimeUnit.SECONDS).toInt())
++            assertFalse(file.exists());assertTrue(target.listFiles()!!.isEmpty())
++            assertEquals(0,archive(target).migrate(source))
++        } finally {release.countDown();pool.shutdownNow();pool.awaitTermination(5,java.util.concurrent.TimeUnit.SECONDS)}
++    }
++    @Test fun `deleting an unmigrated legacy source leaves nothing for a later migration`() {
++        val source=temp.newFolder();val file=File(source,"2026-11-02/123456_sample.aac");file.parentFile!!.mkdirs();file.writeText("synthetic audio")
++        val target=temp.newFolder()
++        assertEquals(1,archive(target).deleteMatching(source){path,_->path.endsWith("sample.aac")})
++        assertFalse(file.exists());assertEquals(0,archive(target).migrate(source))
++        assertTrue(target.listFiles()!!.isEmpty())
++    }
++
++}
+diff --git a/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedactionTest.kt b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedactionTest.kt
+new file mode 100644
+index 0000000..7a2c63e
+--- /dev/null
++++ b/android/app/src/test/kotlin/io/github/pablocollantes/releasethebee/store/CacheRedactionTest.kt
+@@ -0,0 +1,10 @@
++package io.github.pablocollantes.releasethebee.store
++import org.junit.Test
++import org.junit.Assert.*
++class CacheRedactionTest {
++    @Test fun `deletion also removes hidden migration copies and pending text`() {
++        val old="""{"entries":[{"id":"a","title":"remove sentinel"},{"id":"b","title":"keep sentinel"}],"pending":{"a":{"text":"remove sentinel"},"b":{"done":false}}}"""
++        val redacted=CacheRedaction.remove(old,listOf("a"))
++        assertFalse(redacted.contains("remove sentinel"));assertTrue(redacted.contains("keep sentinel"))
++    }
++}

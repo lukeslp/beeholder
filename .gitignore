@@ -1,0 +1,49 @@
+# Private captures and device credentials
+private/
+captures/
+/recordings/
+*.token
+*.pklg
+*btsnoop*
+*bugreport*
+device_secrets.json
+secrets.json
+.env
+.env.*
+# Local tooling
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Proprietary research artifacts and phone UI
+*.apk
+*.bin
+*.hex
+*.zip
+*.log
+*.aac
+*.wav
+*.m4a
+*.mp3
+*.xml
+*.pem
+*.key
+*.keystore
+*.jks
+.DS_Store
+*.sqlite
+*.sqlite3
+*.db
+*.jsonl
+*.srt
+*.vtt
+
+# Reviewed source XML; release_check.py keeps a narrower allowlist and scans it.
+!android/app/src/main/AndroidManifest.xml
+!android/app/src/debug/AndroidManifest.xml
+!android/collector-core/src/main/AndroidManifest.xml
+!android/app/src/main/res/values*/*.xml
+!android/app/src/main/res/drawable*/*.xml
+!android/app/src/main/res/mipmap*/*.xml
+!android/collector-core/src/main/res/drawable*/*.xml

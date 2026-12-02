@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "phase_id": "wake-phoneme-2026-11-05",
+  "protocol_sha256": "85b2c39b6c6a9fcd24454f62451c3972c3eb827c2795475744fb2ba63ee8b9db",
+  "candidate_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+  "development_report_sha256": "047d244aaa9cb66e9a6fa49aa226d46365f3d814e97230bb0e53c0a23f8a3dbc",
+  "final_dataset_sha256": "be0ff6babfd770a48ff686171f34c43795d7ab320a47559907745096f5d6778f",
+  "keywords": "HH EY1 JH IY1 P ER0 Z @hey_geepers\n",
+  "detector": {
+    "sample_rate": 16000,
+    "num_threads": 1,
+    "max_active_paths": 4,
+    "keywords_score": 1.0,
+    "keywords_threshold": 0.25,
+    "num_trailing_blanks": 1
+  },
+  "model_config": {
+    "model_type": "zipformer2",
+    "encoder": "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "decoder": "decoder-epoch-13-avg-2-chunk-16-left-64.onnx",
+    "joiner": "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "tokens": "tokens.txt",
+    "compile_time_tokens_type": "phone+ppinyin",
+    "compile_time_lexicon": "en.phone"
+  },
+  "reason": "Baseline achieved12/12 phrase-window successes and0 false activations on669.0203125seconds distinct development speech. No refinement is justified by development failures; preserve two unused slots and select the original frozen baseline.",
+  "selection_status": "proposed_for_independent_review_before_final"
+}

@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Independent package: no production Application, service, receiver or permissions. -->
+    <application android:theme="@android:style/Theme.DeviceDefault.DayNight" android:label="Synthetic collector UI" android:allowBackup="false">
+        <activity android:name="dev.lukesteuber.freebee.fixture.CollectorFixtureActivity" android:exported="true" />
+    </application>
+</manifest>

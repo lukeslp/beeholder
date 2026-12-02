@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "phase_id": "wake-phoneme-2026-11-05",
+  "assessment": "wake-prefix-coverage-admission-v1",
+  "positive_file_cases": 36,
+  "distinct_wake_prefix_sources": 9,
+  "development_overlap_wake_prefix_sources": 3,
+  "distinct_unseen_wake_prefix_sources": 6,
+  "distinct_unseen_wake_prefix_successes": 2,
+  "distinct_unseen_wake_prefix_success_rate": 0.3333333333333333,
+  "minimum_distinct_unseen_wake_prefix_sources": 30,
+  "independent_positive_coverage_met": false,
+  "positive_admission_passed": false,
+  "nominal_bench_gate_passed": false,
+  "activation_approved": false,
+  "reasons": [
+    "nominal_quality_gate_failed",
+    "fewer_than_30_distinct_unseen_wake_prefix_sources",
+    "distinct_unseen_wake_prefix_success_rate_below_90_percent"
+  ],
+  "physical_acceptance": "unavailable",
+  "limitations": [
+    "Distinct source hashes do not prove statistical independence.",
+    "No new model evaluation or tuning is performed by this assessment.",
+    "Synthetic acoustic sources do not establish owner/device acceptance."
+  ],
+  "report_sha256": "55351cfb6989518cd122ab6f999456dda321b67b8d917a1ff2851714c28e76c0",
+  "candidate_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+  "protocol_sha256": "85b2c39b6c6a9fcd24454f62451c3972c3eb827c2795475744fb2ba63ee8b9db",
+  "dataset_file_sha256": "be0ff6babfd770a48ff686171f34c43795d7ab320a47559907745096f5d6778f"
+}

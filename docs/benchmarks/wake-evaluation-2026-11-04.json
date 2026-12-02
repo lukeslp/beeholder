@@ -1,0 +1,743 @@
+{
+  "schema": 1,
+  "model_id": "sherpa-kws-gigaspeech-3.3M-int8-2024-01-01",
+  "runtime_version": "2.0.1",
+  "model_manifest_sha256": "6b8524d11734513295fce78e8262b71034542c850d1cba9e86312e54a5165ef3",
+  "profile_sha256": "86e3b312ed3389987ea4c18ca82754d20b91ac5f48a2859a44956c272289e036",
+  "dataset_sha256": "f80ce46b7309adf0969b48b07fbf7d6113a8aa59cb897cb31af350b7eebcd0e3",
+  "dataset_kind": "synthetic-macos-say",
+  "split": "held_out",
+  "parameters": {
+    "sample_rate": 16000,
+    "num_threads": 1,
+    "max_active_paths": 4,
+    "keywords_score": 1.5,
+    "keywords_threshold": 0.25,
+    "num_trailing_blanks": 2
+  },
+  "elapsed_seconds": 83.62742016700213,
+  "audio_seconds": 7409.872625,
+  "real_time_factor": 0.011285945710436842,
+  "max_rss_platform_units": 100909056,
+  "limits": [
+    "Synthetic speech is not owner or physical-device acceptance.",
+    "Repeated negative audio measures a stress duration, not independent speech coverage.",
+    "Detection time is the input clock, not measured acoustic-end latency.",
+    "A positive success is exactly one hit in the whole phrase-plus-request utterance; acoustic wake boundary and request-front trimming were not measured."
+  ],
+  "positive_cases": 30,
+  "positive_exactly_one_detection": 20,
+  "positive_detection_rate": 0.6666666666666666,
+  "negative_hours": 2.0195305381944446,
+  "negative_speech_hours": 2.0195305381944446,
+  "distinct_negative_speech_seconds": 149.6811875,
+  "false_activations": 51,
+  "false_activations_per_hour": 25.25339381379021,
+  "sample_requirement_met": false,
+  "bench_gate_passed": false,
+  "physical_acceptance": "unavailable",
+  "results": [
+    {
+      "id": "positive-0-0",
+      "positive": true,
+      "sha256": "7035e51b893739c16bcbd9e5437f3c4816ba881fc69eb70e872f01c17873125b",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.4643125,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-1",
+      "positive": true,
+      "sha256": "493ae8e3ba3217421fd675b74208f5856e01538eb8ed5da2472ff1ffb8a67f34",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 2.9913125,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-2",
+      "positive": true,
+      "sha256": "9180ac7bec6d7e2ce376b300a1df4c1069276eb09a76700f8969922d563f78f8",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.0280625,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-3",
+      "positive": true,
+      "sha256": "7fe855fbbf94382cf375ee181372b55e7c7a9b51a90fe763cb5632cea1260954",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.029375,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-4",
+      "positive": true,
+      "sha256": "66c77dc0c7ef6e51748edae4e33328397e635e65f966f6a8c432f6c29801807c",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.1044375,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-5",
+      "positive": true,
+      "sha256": "e552882edae74c5a19031008c6a6ae6812dc7d77178cb68f5de63af9714d707a",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 2.944875,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-6",
+      "positive": true,
+      "sha256": "3452941693181f8504fc39b0c8ea5aa7c1f171449c44a1addc832dcece4cb388",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.30675,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-7",
+      "positive": true,
+      "sha256": "bd5041aa63fee85766c7429a359c84194ff912bf3e4e9fb2777af31c7dfa24d7",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.052625,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-8",
+      "positive": true,
+      "sha256": "73206cfb413ce124bfa73953edc69cf48fe7fdec52b08a43ef1f363c8b6262be",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.82425,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-0-9",
+      "positive": true,
+      "sha256": "c53425a55c6f89789d70aef7e1508405c51cc9c456e467dd7463eeb24814ad12",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 2.9913125,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "positive-1-0",
+      "positive": true,
+      "sha256": "00b2aa38a33f9a13f9108f507a765784e4070c4285b51cf6efe6b5bea337012f",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.6085625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-1",
+      "positive": true,
+      "sha256": "96f13d845cb0ced440a33f7201c81d390367f3617a55665c6ad5f5f6e3b991ee",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.05375,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-2",
+      "positive": true,
+      "sha256": "c6f0c3031f2966a96cab5e1d65c7b826d263c0557982f5b9aa99d6e44c90d166",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.1359375,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-3",
+      "positive": true,
+      "sha256": "50c33b6766e968545d37bcc9b2a2424226a855c31aa605b586fe56a4057217a8",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.0796875,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-4",
+      "positive": true,
+      "sha256": "5e527916bc15efc9eeab5b077e87b82a3041734ecef1f80250c140f969c7e91a",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.2834375,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-5",
+      "positive": true,
+      "sha256": "b0e16d28594765d573b28ec898d097c34d7cd109cb23445ec387bdd7e354ae02",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.065375,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-6",
+      "positive": true,
+      "sha256": "46c6dd2f21b68e1869b8049c9e7f1603a65f41d8292ce341aa41762a49274ed7",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.472625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-7",
+      "positive": true,
+      "sha256": "6053bbd5d7898a11394d5d8c83381f2b0438b422822ca7f9784c4bf0c4bb2d09",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.3815625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-8",
+      "positive": true,
+      "sha256": "68f0beca082599b7db6caf5770c08b411de76dc08879a64d3bc442c944a3860b",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.8871875,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-1-9",
+      "positive": true,
+      "sha256": "de987f63da44313fdaef6ed6c74f097ef3cc6d0c89184457f2c0571a49e4e281",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.0885625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-0",
+      "positive": true,
+      "sha256": "0f0ad60076a882827a4cac1f15d77951bd73be6c0fed21f1ea132d2089458ce8",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.5418125,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-1",
+      "positive": true,
+      "sha256": "b1ffabd43ddf02de4415545430121ec93f9c8d3c2a35542018f903373f5b62b8",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 2.941625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-2",
+      "positive": true,
+      "sha256": "48f1d5ebb9198bb256e76416f0452a8071f27d7e49b1d406528ca65e01951121",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 2.860625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-3",
+      "positive": true,
+      "sha256": "081efe1ccdad38acac24e01d8f52d10da262af33cac4e268a8da5f301b0abb9b",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.118625,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-4",
+      "positive": true,
+      "sha256": "046195c19d34365d62a818bdc576a6ddc8e59c8824fc6df2917585dabfc029b0",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.11225,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-5",
+      "positive": true,
+      "sha256": "d568e79bb00966a7faec5c0240429d0d691b9e83bb63566b1a094335858a3dc5",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 2.9531875,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-6",
+      "positive": true,
+      "sha256": "502c4c64143af444f866212b54d5cec21995fb5620d71f77575176052ac1f727",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.34825,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-7",
+      "positive": true,
+      "sha256": "4257a90b45d7f87067f07fa09bef63905549e2f3e5d5c28f67a1c7bcf67839d2",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.0721875,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-8",
+      "positive": true,
+      "sha256": "6600ef2bfbf6805c0fc51ec20f8ef55905320f56727f449cda11db4cc3a96434",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.79725,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "positive-2-9",
+      "positive": true,
+      "sha256": "28e70cafda91fe810bb142745a868b60294b6227f8fb16e2019fccab11988983",
+      "repeat": 1,
+      "kind": "speech",
+      "seconds": 3.022875,
+      "detections": 1,
+      "first_detection_audio_seconds": 1.152
+    },
+    {
+      "id": "negative-0",
+      "positive": false,
+      "sha256": "d2d50768223665a7f70e2271954d1a356f2039953f59d7252c8194d3a44bf4cb",
+      "repeat": 49,
+      "kind": "speech",
+      "seconds": 2441.700625,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "negative-1",
+      "positive": false,
+      "sha256": "afa9ab62cff57f1620c5d366a893a982a7cbd0536622b03c4847be0bc3ab0db8",
+      "repeat": 46,
+      "kind": "speech",
+      "seconds": 2426.67825,
+      "detections": 37,
+      "first_detection_audio_seconds": 50.432
+    },
+    {
+      "id": "negative-2",
+      "positive": false,
+      "sha256": "2c3d321952b416323923a33a3e4316fd1a7cae66641555c6cf177e013da3586f",
+      "repeat": 51,
+      "kind": "speech",
+      "seconds": 2401.9310625,
+      "detections": 14,
+      "first_detection_audio_seconds": 42.112
+    },
+    {
+      "id": "startup-clicks",
+      "positive": false,
+      "sha256": "48b9f69df7459f8ee35fd83a6832b2eb727c99b7e71531ca895ba803548a8926",
+      "repeat": 1,
+      "kind": "non_speech",
+      "seconds": 12.0,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    },
+    {
+      "id": "aac-gap-silence",
+      "positive": false,
+      "sha256": "ca7a68d2a0d8bafc246304a6f46c893561650e144e16ef34a25cda6cf8041a59",
+      "repeat": 1,
+      "kind": "non_speech",
+      "seconds": 31.0,
+      "detections": 0,
+      "first_detection_audio_seconds": null
+    }
+  ],
+  "dataset": {
+    "split": "held_out",
+    "kind": "synthetic-macos-say",
+    "items": [
+      {
+        "id": "positive-0-0",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "7035e51b893739c16bcbd9e5437f3c4816ba881fc69eb70e872f01c17873125b",
+        "source_seconds": 3.4643125
+      },
+      {
+        "id": "positive-0-1",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "493ae8e3ba3217421fd675b74208f5856e01538eb8ed5da2472ff1ffb8a67f34",
+        "source_seconds": 2.9913125
+      },
+      {
+        "id": "positive-0-2",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "9180ac7bec6d7e2ce376b300a1df4c1069276eb09a76700f8969922d563f78f8",
+        "source_seconds": 3.0280625
+      },
+      {
+        "id": "positive-0-3",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "7fe855fbbf94382cf375ee181372b55e7c7a9b51a90fe763cb5632cea1260954",
+        "source_seconds": 3.029375
+      },
+      {
+        "id": "positive-0-4",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "66c77dc0c7ef6e51748edae4e33328397e635e65f966f6a8c432f6c29801807c",
+        "source_seconds": 3.1044375
+      },
+      {
+        "id": "positive-0-5",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "e552882edae74c5a19031008c6a6ae6812dc7d77178cb68f5de63af9714d707a",
+        "source_seconds": 2.944875
+      },
+      {
+        "id": "positive-0-6",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "3452941693181f8504fc39b0c8ea5aa7c1f171449c44a1addc832dcece4cb388",
+        "source_seconds": 3.30675
+      },
+      {
+        "id": "positive-0-7",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "bd5041aa63fee85766c7429a359c84194ff912bf3e4e9fb2777af31c7dfa24d7",
+        "source_seconds": 3.052625
+      },
+      {
+        "id": "positive-0-8",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "73206cfb413ce124bfa73953edc69cf48fe7fdec52b08a43ef1f363c8b6262be",
+        "source_seconds": 3.82425
+      },
+      {
+        "id": "positive-0-9",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "c53425a55c6f89789d70aef7e1508405c51cc9c456e467dd7463eeb24814ad12",
+        "source_seconds": 2.9913125
+      },
+      {
+        "id": "positive-1-0",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "00b2aa38a33f9a13f9108f507a765784e4070c4285b51cf6efe6b5bea337012f",
+        "source_seconds": 3.6085625
+      },
+      {
+        "id": "positive-1-1",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "96f13d845cb0ced440a33f7201c81d390367f3617a55665c6ad5f5f6e3b991ee",
+        "source_seconds": 3.05375
+      },
+      {
+        "id": "positive-1-2",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "c6f0c3031f2966a96cab5e1d65c7b826d263c0557982f5b9aa99d6e44c90d166",
+        "source_seconds": 3.1359375
+      },
+      {
+        "id": "positive-1-3",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "50c33b6766e968545d37bcc9b2a2424226a855c31aa605b586fe56a4057217a8",
+        "source_seconds": 3.0796875
+      },
+      {
+        "id": "positive-1-4",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "5e527916bc15efc9eeab5b077e87b82a3041734ecef1f80250c140f969c7e91a",
+        "source_seconds": 3.2834375
+      },
+      {
+        "id": "positive-1-5",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "b0e16d28594765d573b28ec898d097c34d7cd109cb23445ec387bdd7e354ae02",
+        "source_seconds": 3.065375
+      },
+      {
+        "id": "positive-1-6",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "46c6dd2f21b68e1869b8049c9e7f1603a65f41d8292ce341aa41762a49274ed7",
+        "source_seconds": 3.472625
+      },
+      {
+        "id": "positive-1-7",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "6053bbd5d7898a11394d5d8c83381f2b0438b422822ca7f9784c4bf0c4bb2d09",
+        "source_seconds": 3.3815625
+      },
+      {
+        "id": "positive-1-8",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "68f0beca082599b7db6caf5770c08b411de76dc08879a64d3bc442c944a3860b",
+        "source_seconds": 3.8871875
+      },
+      {
+        "id": "positive-1-9",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "de987f63da44313fdaef6ed6c74f097ef3cc6d0c89184457f2c0571a49e4e281",
+        "source_seconds": 3.0885625
+      },
+      {
+        "id": "positive-2-0",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "0f0ad60076a882827a4cac1f15d77951bd73be6c0fed21f1ea132d2089458ce8",
+        "source_seconds": 3.5418125
+      },
+      {
+        "id": "positive-2-1",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "b1ffabd43ddf02de4415545430121ec93f9c8d3c2a35542018f903373f5b62b8",
+        "source_seconds": 2.941625
+      },
+      {
+        "id": "positive-2-2",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "48f1d5ebb9198bb256e76416f0452a8071f27d7e49b1d406528ca65e01951121",
+        "source_seconds": 2.860625
+      },
+      {
+        "id": "positive-2-3",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "081efe1ccdad38acac24e01d8f52d10da262af33cac4e268a8da5f301b0abb9b",
+        "source_seconds": 3.118625
+      },
+      {
+        "id": "positive-2-4",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "046195c19d34365d62a818bdc576a6ddc8e59c8824fc6df2917585dabfc029b0",
+        "source_seconds": 3.11225
+      },
+      {
+        "id": "positive-2-5",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "d568e79bb00966a7faec5c0240429d0d691b9e83bb63566b1a094335858a3dc5",
+        "source_seconds": 2.9531875
+      },
+      {
+        "id": "positive-2-6",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "502c4c64143af444f866212b54d5cec21995fb5620d71f77575176052ac1f727",
+        "source_seconds": 3.34825
+      },
+      {
+        "id": "positive-2-7",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "4257a90b45d7f87067f07fa09bef63905549e2f3e5d5c28f67a1c7bcf67839d2",
+        "source_seconds": 3.0721875
+      },
+      {
+        "id": "positive-2-8",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "6600ef2bfbf6805c0fc51ec20f8ef55905320f56727f449cda11db4cc3a96434",
+        "source_seconds": 3.79725
+      },
+      {
+        "id": "positive-2-9",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "28e70cafda91fe810bb142745a868b60294b6227f8fb16e2019fccab11988983",
+        "source_seconds": 3.022875
+      },
+      {
+        "id": "negative-0",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 49,
+        "sha256": "d2d50768223665a7f70e2271954d1a356f2039953f59d7252c8194d3a44bf4cb",
+        "source_seconds": 49.830625
+      },
+      {
+        "id": "negative-1",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 46,
+        "sha256": "afa9ab62cff57f1620c5d366a893a982a7cbd0536622b03c4847be0bc3ab0db8",
+        "source_seconds": 52.753875
+      },
+      {
+        "id": "negative-2",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 51,
+        "sha256": "2c3d321952b416323923a33a3e4316fd1a7cae66641555c6cf177e013da3586f",
+        "source_seconds": 47.0966875
+      },
+      {
+        "id": "startup-clicks",
+        "positive": false,
+        "kind": "non_speech",
+        "repeat": 1,
+        "sha256": "48b9f69df7459f8ee35fd83a6832b2eb727c99b7e71531ca895ba803548a8926",
+        "source_seconds": 12.0
+      },
+      {
+        "id": "aac-gap-silence",
+        "positive": false,
+        "kind": "non_speech",
+        "repeat": 1,
+        "sha256": "ca7a68d2a0d8bafc246304a6f46c893561650e144e16ef34a25cda6cf8041a59",
+        "source_seconds": 31.0
+      }
+    ]
+  },
+  "dataset_file_sha256": "6b5bff0a05aa10dca3f1ab52a0aeed0eaf6d89fefe25f0ae948a55eb17a1088f",
+  "tuning_dataset": {
+    "split": "tuning",
+    "kind": "synthetic-macos-say",
+    "items": [
+      {
+        "id": "tuning-positive-0",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "8717aea11870963b615557a627f325ae80de4dac942f315ec853fd19a4286182",
+        "source_seconds": 2.9680625
+      },
+      {
+        "id": "tuning-negative-0",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "76a6e36d7e3f88eaf0fda91e341199901e6e6d9f604d1a24ab51635b306f0650",
+        "source_seconds": 3.920125
+      },
+      {
+        "id": "tuning-positive-1",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "ad718dcdcfc4de155d3f659038bfe1d30d267fe55161bef30e707791e64112d9",
+        "source_seconds": 3.0189375
+      },
+      {
+        "id": "tuning-negative-1",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "1135cfc319694aa7e5e13aaf100b2d7b80d328ce68d130cf9b050b2e9332e164",
+        "source_seconds": 4.2844375
+      },
+      {
+        "id": "tuning-positive-2",
+        "positive": true,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "3f214b61331b65fa33a25da97aab79d1cd102b3a6dda623df40a0aca8d153502",
+        "source_seconds": 2.837125
+      },
+      {
+        "id": "tuning-negative-2",
+        "positive": false,
+        "kind": "speech",
+        "repeat": 1,
+        "sha256": "b6a1582e9628f7b51765e692af22526ab83297fdfd1f30073a5eddf6210ad6d0",
+        "source_seconds": 3.974875
+      }
+    ]
+  },
+  "tuning_dataset_sha256": "11d95da5d59d916ce41c8588eb2c38d66b00f4d609b47462858a1792a7a655d1",
+  "negative_total_hours": 2.031474982638889,
+  "environment": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "python": "3.12.15",
+    "runtime_distribution": "sherpa-onnx",
+    "max_rss_unit": "bytes"
+  },
+  "receipt_note": "Dataset/exclusion identities and stricter distinct-speech coverage were attached after the single frozen-profile inference run; detections, audio durations and timing measurements were unchanged.",
+  "qualification_false_activations_per_hour": 1226.6070510697946
+}

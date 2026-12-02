@@ -1,0 +1,19 @@
+.native-readers { margin-block: 1rem; }
+.native-readers > p, .native-reader-dialog p { overflow-wrap: anywhere; }
+.native-readers button, .native-reader-dialog button, .native-reader-dialog select,
+.native-reader-dialog input:not([type="checkbox"]), .native-reader-dialog .check-label { min-height: 3rem; }
+.native-reader-dialog { width: min(46rem, calc(100% - 1.5rem)); }
+.native-reader-dialog form, .native-reader-settings { display: grid; gap: .65rem; min-width: 0; }
+.native-reader-dialog fieldset { min-width: 0; border: 1px solid var(--rule); padding: .6rem; }
+.native-reader-dialog .check-label { display: flex; align-items: center; gap: .6rem; padding: .25rem; }
+.native-reader-dialog .check-label span { overflow-wrap: anywhere; }
+.native-reader-source-choices { max-height: 18rem; overflow: auto; }
+.native-reader-preview { border-block-start: 1px solid var(--rule); padding-block-start: .75rem; }
+.native-reader-preview-source { margin-block: .75rem; border: 1px solid var(--rule); padding: .6rem; }
+.native-reader-preview-source .mono { font-size: .8rem; overflow-wrap: anywhere; }
+.native-reader-row h4 { margin: 0; overflow-wrap: anywhere; }
+.native-reader-dialog [hidden] { display: none !important; }
+.native-reader-dialog :focus-visible, .native-readers :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .native-reader-dialog fieldset, .native-reader-preview-source { border-color: CanvasText; }
+}

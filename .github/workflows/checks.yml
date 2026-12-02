@@ -1,0 +1,45 @@
+name: Offline checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      CONSENSUS_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.13"
+          enable-cache: false
+      - name: Install locked dependencies
+        run: uv sync --frozen
+      - name: Application and vendored parser tests
+        run: uv run --frozen pytest -q
+      - name: Pinned receiver tests
+        env:
+          PYTHONPATH: upstream/release-the-bee/receiver
+        run: uv run --frozen python -m unittest discover -s upstream/release-the-bee/receiver/tests
+      - name: Verify exact collector source and patch
+        # Fetches the pinned public source when absent, then checks it offline.
+        # No Android build, phone connection, model weights or credential is used.
+        run: uv run --frozen python tools/build_android.py --verify-source
+      - name: Release content and history
+        run: |
+          python3 tools/release_check.py --all
+          python3 tools/release_check.py --history

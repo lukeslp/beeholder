@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "phase_id": "wake-phoneme-2026-11-05",
+  "attempts": [
+    {
+      "attempt": 1,
+      "stage": "development",
+      "status": "complete",
+      "candidate_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+      "dataset_sha256": "1524375313cfeaefe2133d55de7c92b2e9e358efe3d44caddd0144dca5edb680",
+      "protocol_sha256": "85b2c39b6c6a9fcd24454f62451c3972c3eb827c2795475744fb2ba63ee8b9db",
+      "selection_sha256": null,
+      "report_sha256": "047d244aaa9cb66e9a6fa49aa226d46365f3d814e97230bb0e53c0a23f8a3dbc"
+    },
+    {
+      "attempt": 2,
+      "stage": "final",
+      "status": "complete",
+      "candidate_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+      "dataset_sha256": "be0ff6babfd770a48ff686171f34c43795d7ab320a47559907745096f5d6778f",
+      "protocol_sha256": "85b2c39b6c6a9fcd24454f62451c3972c3eb827c2795475744fb2ba63ee8b9db",
+      "selection_sha256": "f284121b95db91907da9505dfd2d082a9b5f0c12320c90a4b1b74de69c9da54d",
+      "report_sha256": "55351cfb6989518cd122ab6f999456dda321b67b8d917a1ff2851714c28e76c0"
+    }
+  ],
+  "protocol_sha256": "85b2c39b6c6a9fcd24454f62451c3972c3eb827c2795475744fb2ba63ee8b9db"
+}

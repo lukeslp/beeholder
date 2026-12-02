@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "phase_id": "wake-phoneme-2026-11-05",
+  "evaluation_contract": "source-components-phrase-window-v2",
+  "development_dataset_sha256": "1524375313cfeaefe2133d55de7c92b2e9e358efe3d44caddd0144dca5edb680",
+  "final_dataset_sha256": "be0ff6babfd770a48ff686171f34c43795d7ab320a47559907745096f5d6778f",
+  "baseline_catalog_sha256": "bc105e4bc062aa4da59fdb870735fadd0a54247a698df0e033733125202e20c3",
+  "archive_sha256": "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6",
+  "runtime_sha256": "a8d09d1d32f3eb8520482c6d3d43fae674681c5b050385967c70a3c2c9bf0ee7",
+  "model_config": {
+    "model_type": "zipformer2",
+    "encoder": "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "decoder": "decoder-epoch-13-avg-2-chunk-16-left-64.onnx",
+    "joiner": "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "tokens": "tokens.txt",
+    "compile_time_tokens_type": "phone+ppinyin",
+    "compile_time_lexicon": "en.phone"
+  },
+  "model_files": {
+    "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx": {
+      "sha256": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48",
+      "bytes": 4599656
+    },
+    "decoder-epoch-13-avg-2-chunk-16-left-64.onnx": {
+      "sha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21",
+      "bytes": 759829
+    },
+    "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx": {
+      "sha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1",
+      "bytes": 86629
+    },
+    "tokens.txt": {
+      "sha256": "2d3f32311f9b692b964da3c90e830258d3e78e013cb0c992dbfb15cd5a1a71b0",
+      "bytes": 1928
+    },
+    "en.phone": {
+      "sha256": "f7000ec3a90544c0c7c16090d8951779c2b322e14dad5006290f498567d439ea",
+      "bytes": 3330061
+    }
+  },
+  "allowed_keyword_sets": [
+    "HH EY1 JH IY1 P ER0 Z @hey_geepers\n",
+    "HH EY1 G IY1 P ER0 Z @hey_geepers\n"
+  ],
+  "allowed_final_keyword_sets": [
+    "HH EY1 JH IY1 P ER0 Z @hey_geepers\n"
+  ],
+  "allowed_parameters": {
+    "sample_rate": [
+      16000
+    ],
+    "num_threads": [
+      1
+    ],
+    "max_active_paths": [
+      4
+    ],
+    "keywords_score": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "keywords_threshold": [
+      0.1,
+      0.15,
+      0.25,
+      0.35
+    ],
+    "num_trailing_blanks": [
+      1,
+      2
+    ]
+  },
+  "attempt_limits": {
+    "development": 3,
+    "final": 1
+  },
+  "timing": {
+    "token_window_tolerance_seconds": 0.16,
+    "maximum_buffering_after_phrase_seconds": 0.8,
+    "positive_rule": "exactly one detection, all token times within annotated phrase window plus tolerance, and bounded input-clock buffering"
+  },
+  "gate": {
+    "minimum_positive_cases": 30,
+    "minimum_distinct_negative_speech_seconds": 7200,
+    "minimum_phrase_window_recall": 0.9,
+    "maximum_false_activations_per_distinct_speech_hour": 1
+  },
+  "status": "frozen-awaiting-independent-review",
+  "limitations": [
+    "Synthetic hey jeepers pronunciation; actual owner pronunciation unavailable.",
+    "Hard-G pronunciation is development-only; dual-keyword expansion is not authorized by this protocol.",
+    "No detector has run when freezing these inputs.",
+    "Corpus metadata binds exact source components; local receipts are not independent execution attestation."
+  ]
+}

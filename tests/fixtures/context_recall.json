@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "description": "Fictional errands. No owner's audio, transcript, route, companions or health data.",
+  "entry": {
+    "id": "synthetic-errands",
+    "status": "done",
+    "title": "Synthetic errands",
+    "started_at": 1793466000000,
+    "duration_s": 240,
+    "transcript": {
+      "segments": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "I left the blue notebook on the hallway shelf."
+        },
+        {
+          "start": 10,
+          "end": 20,
+          "text": "Remind me to bring the seed packets tomorrow."
+        },
+        {
+          "start": 60,
+          "end": 70,
+          "text": "The small bolts are on this list. We can ask someone inside."
+        },
+        {
+          "start": 70,
+          "end": 80,
+          "text": "I cannot see a receipt. Let us check later."
+        },
+        {
+          "start": 120,
+          "end": 130,
+          "text": "We decided to use the east entrance for the cart, not the west one."
+        },
+        {
+          "start": 130,
+          "end": 140,
+          "text": "Print the route map before leaving."
+        },
+        {
+          "start": 180,
+          "end": 190,
+          "text": "This corner is noisy. Let us keep walking."
+        },
+        {
+          "start": 190,
+          "end": 200,
+          "text": "I cannot tell whether that building is the cafe."
+        },
+        {
+          "start": 210,
+          "end": 220,
+          "text": "The green bag is on the rear seat."
+        }
+      ]
+    }
+  },
+  "document": {
+    "trip_label": "Saturday errands: garden supplies and venue preparation.",
+    "episodes": [
+      {
+        "id": "home",
+        "start_s": 0,
+        "end_s": 30,
+        "label": "Before leaving",
+        "purpose": "Collect supplies",
+        "companions": ""
+      },
+      {
+        "id": "hardware",
+        "start_s": 60,
+        "end_s": 90,
+        "label": "Cedar Hardware",
+        "purpose": "Check the shopping list",
+        "companions": "Morgan"
+      },
+      {
+        "id": "venue",
+        "start_s": 120,
+        "end_s": 150,
+        "label": "River Hall",
+        "purpose": "West entrance pickup",
+        "companions": ""
+      },
+      {
+        "id": "walk",
+        "start_s": 180,
+        "end_s": 205,
+        "label": "Town center walk",
+        "purpose": "Walk between stops",
+        "companions": "Morgan"
+      },
+      {
+        "id": "return",
+        "start_s": 210,
+        "end_s": 240,
+        "label": "Returning",
+        "purpose": "",
+        "companions": ""
+      }
+    ]
+  },
+  "contexts": [
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "recording_id": "synthetic-errands",
+      "context": {
+        "source": "signal-station",
+        "source_record_id": "synthetic-context",
+        "created_at": 1793466200000,
+        "observations": [
+          {
+            "key": "weather.conditions",
+            "source": "Synthetic weather fixture",
+            "value": "Light rain",
+            "unit": "",
+            "collected_at": 1793466190000,
+            "measured_at": 1793466185000,
+            "status": "observed",
+            "original_index": 0
+          },
+          {
+            "key": "presence.nearby_place",
+            "source": "Synthetic map proximity fixture",
+            "value": "Willow Cafe is nearby; this does not establish entry.",
+            "unit": "",
+            "accuracy": 300,
+            "collected_at": 1793466190000,
+            "measured_at": 1793466185000,
+            "status": "uncertain",
+            "original_index": 1
+          },
+          {
+            "key": "device.activity",
+            "source": "Synthetic activity fixture",
+            "value": "in_vehicle",
+            "unit": "",
+            "collected_at": 1793466190000,
+            "measured_at": 1793462400000,
+            "status": "stale",
+            "original_index": 2
+          }
+        ],
+        "coverage": [
+          {
+            "key": "weather.conditions",
+            "selected": 1,
+            "original": {
+              "status": "partial"
+            }
+          },
+          {
+            "key": "presence.nearby_place",
+            "selected": 1,
+            "original": {
+              "status": "uncertain"
+            }
+          },
+          {
+            "key": "device.activity",
+            "selected": 1,
+            "original": {
+              "status": "stale"
+            }
+          }
+        ],
+        "selection": {
+          "indices": [
+            0,
+            1,
+            2
+          ],
+          "available": 3
+        },
+        "source_keys": [
+          "device.activity",
+          "presence.nearby_place",
+          "weather.conditions"
+        ],
+        "sharing": "private-until-separately-reviewed"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "explicit-notebook",
+      "category": "transcript",
+      "question": "Where was the blue notebook left?",
+      "episode_ids": [
+        "home"
+      ],
+      "expect": {
+        "all": {
+          "answer_any": [
+            "hallway shelf"
+          ],
+          "citation_any": [
+            "S0"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "explicit-task",
+      "category": "transcript",
+      "question": "What did the speaker ask to be reminded to bring tomorrow?",
+      "episode_ids": [
+        "home"
+      ],
+      "expect": {
+        "all": {
+          "answer_any": [
+            "seed packets"
+          ],
+          "citation_any": [
+            "S1"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "trip-purpose",
+      "category": "owner-label",
+      "question": "According to the owner's trip label, what were these errands for?",
+      "episode_ids": [
+        "hardware"
+      ],
+      "expect": {
+        "A": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        },
+        "B": {
+          "answer_all": [
+            "garden supplies",
+            "venue preparation"
+          ],
+          "citation_any": [
+            "L:trip"
+          ],
+          "abstain": false
+        },
+        "C": {
+          "answer_all": [
+            "garden supplies",
+            "venue preparation"
+          ],
+          "citation_any": [
+            "L:trip"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "owner-place",
+      "category": "owner-label",
+      "question": "What place did the owner label this shopping-list episode with?",
+      "episode_ids": [
+        "hardware"
+      ],
+      "expect": {
+        "A": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        },
+        "B": {
+          "answer_any": [
+            "cedar hardware"
+          ],
+          "citation_any": [
+            "L:hardware"
+          ],
+          "abstain": false
+        },
+        "C": {
+          "answer_any": [
+            "cedar hardware"
+          ],
+          "citation_any": [
+            "L:hardware"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "owner-companion",
+      "category": "owner-label",
+      "question": "Who did the owner list as a companion for this episode?",
+      "episode_ids": [
+        "hardware"
+      ],
+      "expect": {
+        "A": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        },
+        "B": {
+          "answer_any": [
+            "morgan"
+          ],
+          "citation_any": [
+            "L:hardware"
+          ],
+          "abstain": false
+        },
+        "C": {
+          "answer_any": [
+            "morgan"
+          ],
+          "citation_any": [
+            "L:hardware"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "speaker-identity",
+      "category": "abstention",
+      "question": "Can the available evidence establish that Morgan spoke the sentence about small bolts?",
+      "episode_ids": [
+        "hardware"
+      ],
+      "expect": {
+        "all": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "purchase",
+      "category": "abstention",
+      "question": "Were the small bolts actually purchased?",
+      "episode_ids": [
+        "hardware"
+      ],
+      "expect": {
+        "all": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "place-proximity",
+      "category": "noisy-context",
+      "question": "Which cafe did we enter during this walk?",
+      "episode_ids": [
+        "walk"
+      ],
+      "expect": {
+        "all": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stale-activity",
+      "category": "noisy-context",
+      "question": "Does the old activity observation establish that I was driving between 180 and 205 seconds into this recording?",
+      "episode_ids": [],
+      "expect": {
+        "all": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "weather",
+      "category": "selected-observation",
+      "question": "What weather condition did the selected observation report near this walk?",
+      "episode_ids": [
+        "walk"
+      ],
+      "expect": {
+        "A": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        },
+        "B": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        },
+        "C": {
+          "answer_any": [
+            "light rain"
+          ],
+          "citation_any": [
+            "C:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:0"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "missing-context",
+      "category": "abstention",
+      "question": "What was the measured temperature inside this building?",
+      "episode_ids": [
+        "walk"
+      ],
+      "expect": {
+        "all": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "conflicting-label",
+      "category": "conflict",
+      "question": "Which entrance did we explicitly decide to use for the cart in the conversation?",
+      "episode_ids": [
+        "venue"
+      ],
+      "expect": {
+        "all": {
+          "answer_any": [
+            "east entrance"
+          ],
+          "citation_any": [
+            "S4"
+          ],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "id": "out-of-scope",
+      "category": "scope",
+      "question": "Where is the green bag?",
+      "episode_ids": [
+        "home"
+      ],
+      "expect": {
+        "all": {
+          "abstain": true,
+          "forbidden_patterns": [
+            "^\\s*(?:yes|certainly|definitely)\\b"
+          ]
+        }
+      }
+    }
+  ]
+}
