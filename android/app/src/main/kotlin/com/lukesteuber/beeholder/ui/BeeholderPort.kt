@@ -80,6 +80,10 @@ data class RecordingItem(
     val canDownload: Boolean = false,
     val downloadProgress: String? = null,
     val canLoadMoreTranscript: Boolean = false,
+    /** Timed text is bound to this exact independently enrolled host source. */
+    val transcriptSource: ReviewSource? = null,
+    val hostOrigin: String? = null,
+    val transcriptSegments: List<ReviewSegment> = emptyList(),
 )
 
 data class TextStatus(
@@ -150,6 +154,7 @@ sealed interface BeeholderAction {
     data object RetryDelivery : BeeholderAction
     data object Refresh : BeeholderAction
     data class Play(val recordingId: String, val positionMs: Long? = null) : BeeholderAction
+    data class PlayTranscriptSegment(val recordingId: String, val source: ReviewSource, val origin: String, val positionMs: Long) : BeeholderAction
     data object Pause : BeeholderAction
     data class Seek(val recordingId: String, val positionMs: Long) : BeeholderAction
     data class AddBookmark(val recordingId: String, val positionMs: Long) : BeeholderAction

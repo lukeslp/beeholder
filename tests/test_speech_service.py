@@ -10,7 +10,8 @@ import numpy as np
 import pytest
 
 from freebee.inference import ApiSpeech, InferenceError
-from freebee.inference_tunnel import bridge_source, direct_candidates
+from freebee import inference_tunnel
+from freebee.inference_tunnel import bridge_source, direct_candidates, lan_candidates
 from freebee.speech_service import MAX_BODY, DeadlineInput, make_server, validated_segments
 
 
@@ -112,6 +113,71 @@ def test_tunnel_refuses_inactive_or_ambiguous_source():
     assert bridge_source('bridge0', active) == '169.254.1.1'
     for value in (active.replace('active', 'inactive'), active + ' inet 169.254.1.2 netmask 0xffff0000\n', active.replace('bridge0:', 'en0:')):
         with pytest.raises(ValueError): bridge_source('bridge0', value)
+
+
+def test_lan_route_selects_only_private_lan_addresses_off_tunnels():
+    def route(address):
+        return ' interface: ' + {'192.168.0.7': 'utun4'}.get(address, 'en0') + '\n'
+    addresses = ['192.168.0.146', '192.168.0.7', '10.0.0.2', '100.64.0.5', '169.254.1.2', '8.8.8.8', '127.0.0.1']
+    assert lan_candidates(addresses, route) == ['10.0.0.2', '192.168.0.146']
+
+
+class _Exec(Exception):
+    pass
+
+
+def _fake_host(monkeypatch, bridge_active):
+    calls = []
+    ifconfig = 'bridge0: flags=UP\n inet 169.254.1.1 netmask 0xffff0000\n status: ' + ('active' if bridge_active else 'inactive') + '\n'
+    monkeypatch.setattr(inference_tunnel.subprocess, 'check_output', lambda *a, **k: ifconfig)
+    monkeypatch.setattr(inference_tunnel.socket, 'getaddrinfo',
+                        lambda *a, **k: [(0, 0, 0, '', ('169.254.1.2', 22)), (0, 0, 0, '', ('192.168.0.146', 22))])
+
+    class Result:
+        def __init__(self, stdout='', returncode=0):
+            self.stdout, self.returncode = stdout, returncode
+
+    def run(command, **kwargs):
+        if command[0] == '/sbin/route':
+            return Result(' interface: ' + ('bridge0' if command[-1].startswith('169.254.') else 'en0') + '\n')
+        calls.append(command)
+        return Result()
+
+    def execv(path, argv):
+        raise _Exec(argv)
+
+    monkeypatch.setattr(inference_tunnel.subprocess, 'run', run)
+    monkeypatch.setattr(inference_tunnel.os, 'execv', execv)
+    return calls
+
+
+BASE = ['--peer', 'inference-mac.local', '--user', 'owner', '--identity', '/nonexistent/key']
+
+
+def test_default_direct_route_never_falls_back_to_the_lan(monkeypatch):
+    calls = _fake_host(monkeypatch, bridge_active=False)
+    with pytest.raises(SystemExit, match='Direct inference link unavailable'):
+        inference_tunnel.main(BASE)
+    assert calls == []
+
+
+def test_prefer_direct_uses_the_direct_link_when_present(monkeypatch):
+    _fake_host(monkeypatch, bridge_active=True)
+    with pytest.raises(_Exec) as raised:
+        inference_tunnel.main([*BASE, '--route', 'prefer-direct'])
+    argv = raised.value.args[0]
+    assert argv[-1] == '169.254.1.2' and argv[argv.index('-b') + 1] == '169.254.1.1'
+    assert 'StrictHostKeyChecking=yes' in argv and 'HostKeyAlias=inference-mac.local' in argv
+
+
+def test_prefer_direct_falls_back_to_the_private_lan_with_host_key_checks(monkeypatch):
+    _fake_host(monkeypatch, bridge_active=False)
+    with pytest.raises(_Exec) as raised:
+        inference_tunnel.main([*BASE, '--route', 'prefer-direct'])
+    argv = raised.value.args[0]
+    assert argv[-1] == '192.168.0.146' and '-b' not in argv
+    assert 'StrictHostKeyChecking=yes' in argv and 'HostKeyAlias=inference-mac.local' in argv
+    assert '127.0.0.1:18451:127.0.0.1:18452' in argv and '127.0.0.1:11435:127.0.0.1:11434' in argv
 
 
 def test_idle_client_cannot_block_an_independent_health_request(endpoint):

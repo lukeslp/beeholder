@@ -10,8 +10,8 @@ them.
 - [Android first pairing](FIRST_PAIRING.md): capturing the device key during
   official pairing
 - [Inference and my own keys](INFERENCE.md): speech and summary backends
-- [Private inference over Thunderbolt](REMOTE_INFERENCE.md): running models on a
-  second Mac
+- [Private inference on a second Mac](REMOTE_INFERENCE.md): speech and summaries
+  over Thunderbolt or the private LAN
 - [Private host access](PRIVATE_ACCESS.md)
 - [Encrypted Bee recovery](RECOVERY.md)
 - [Private Android candidates and compatible upgrades](ANDROID_DELIVERY.md)

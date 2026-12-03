@@ -7,7 +7,7 @@ android {
     compileSdk = 36
     defaultConfig {
         minSdk = 33
-        buildConfigField("String", "VERSION_NAME", "\"0.6.2-beeholder.1\"")
+        buildConfigField("String", "VERSION_NAME", "\"0.7.2-beeholder.1\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {

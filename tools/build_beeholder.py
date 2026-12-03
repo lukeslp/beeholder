@@ -23,8 +23,8 @@ from build_env import build_environment, git_environment
 
 PACKAGE = "io.github.pablocollantes.releasethebee"
 NAMESPACE = "com.lukesteuber.beeholder"
-VERSION = "0.6.2-beeholder.1"
-VERSION_CODE = 32
+VERSION = "0.7.2-beeholder.1"
+VERSION_CODE = 35
 GRADLE = "8.14.3"
 ATTR = "{http://schemas.android.com/apk/res/android}"
 
