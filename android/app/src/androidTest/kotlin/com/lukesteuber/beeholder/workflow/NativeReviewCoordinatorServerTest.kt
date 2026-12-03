@@ -157,18 +157,61 @@ class NativeReviewCoordinatorServerTest {
             state=harness.act(ReviewAction.EditDraftSegment(initialDraft.id,0,edited),"persist edited segment") {
                 it.draft?.id==initialDraft.id && it.draft?.segments?.firstOrNull()?.text==edited && it.draft?.persisted==true && it.draft?.changed==true
             }
+            val wordsVersion=state.draft!!.editVersion
+            val reviewedSpeaker="Synthetic Speaker A"
+            state=harness.act(ReviewAction.EditDraftSpeaker(initialDraft.id,0,"  $reviewedSpeaker  "),"persist explicitly reviewed speaker") {
+                it.draft?.id==initialDraft.id && it.draft?.segments?.firstOrNull()?.speaker==reviewedSpeaker && it.draft?.persisted==true
+            }
             val editVersion=state.draft!!.editVersion
+            assertEquals(wordsVersion+1,editVersion)
+            assertEquals(initialDraft.source,state.draft!!.source)
+            assertEquals(original.map {it.startSeconds to it.endSeconds},state.draft!!.segments.map {it.startSeconds to it.endSeconds})
+            assertEquals(original.drop(1),state.draft!!.segments.drop(1))
             assertTrue(storage.walkTopDown().filter {it.isFile}.all {!it.readBytes().toString(Charsets.ISO_8859_1).contains(edited)})
+            assertTrue(storage.walkTopDown().filter {it.isFile}.all {!it.readBytes().toString(Charsets.ISO_8859_1).contains(reviewedSpeaker)})
+            val supersededWordsRequest=uuid()
+            state=harness.rejected(ReviewAction.SaveCorrection(ReviewMutation(initialDraft.source,supersededWordsRequest,true),initialDraft.id,wordsVersion),"reject correction reviewed before speaker edit")
+            assertNotEquals(supersededWordsRequest,state.operation?.requestId)
+            assertEquals(editVersion,state.draft!!.editVersion);assertEquals(reviewedSpeaker,state.draft!!.segments[0].speaker)
             harness.restart()
             harness.act(ReviewAction.Refresh,"restart refresh") {it.access==AccessState.READY && it.recordings.size==3}
             state=harness.act(ReviewAction.SelectRecording("workflow-correct"),"restore encrypted draft") {it.selectedId=="workflow-correct" && it.canMutate && it.draft?.persisted==true && it.draft?.id==initialDraft.id}
             val restored=state.draft!!;assertEquals(editVersion,restored.editVersion);assertEquals(edited,restored.segments[0].text);assertNull(restored.conflict)
+            assertEquals(reviewedSpeaker,restored.segments[0].speaker)
+            assertEquals(original.map {it.startSeconds to it.endSeconds},restored.segments.map {it.startSeconds to it.endSeconds})
             val correctionRequest=uuid()
             state=harness.operation(ReviewAction.SaveCorrection(ReviewMutation(restored.source,correctionRequest,true),restored.id,restored.editVersion),correctionRequest,"save edited correction") {
                 it.draft==null && source(it,"workflow-correct").revision!=restored.source.revision
             }
-            val correctedSource=source(state,"workflow-correct");assertNotEquals(restored.source.sourceRevision,correctedSource.sourceRevision)
+            var correctedSource=source(state,"workflow-correct");assertNotEquals(restored.source.sourceRevision,correctedSource.sourceRevision)
             assertTrue(harness.sourceChanges.any {it.first=="workflow-correct" && it.second==correctedSource.revision})
+            state=harness.act(ReviewAction.BeginEdit("workflow-correct"),"load saved words and speaker from server") {
+                it.draft?.persisted==true && it.draft?.segments?.firstOrNull()?.speaker==reviewedSpeaker
+            }
+            val speakerDraft=state.draft!!
+            assertEquals(correctedSource,speakerDraft.source);assertFalse(speakerDraft.changed)
+            assertEquals(edited,speakerDraft.segments[0].text)
+            state=harness.act(ReviewAction.EditDraftSpeaker(speakerDraft.id,0,""),"persist explicit unknown speaker") {
+                it.draft?.id==speakerDraft.id && it.draft?.segments?.firstOrNull()?.speaker==null && it.draft?.changed==true && it.draft?.persisted==true
+            }
+            val unknownDraft=state.draft!!
+            assertEquals(speakerDraft.editVersion+1,unknownDraft.editVersion)
+            assertEquals(edited,unknownDraft.segments[0].text)
+            assertEquals(speakerDraft.segments.map {it.startSeconds to it.endSeconds},unknownDraft.segments.map {it.startSeconds to it.endSeconds})
+            assertEquals(speakerDraft.segments.drop(1),unknownDraft.segments.drop(1))
+            val unknownRequest=uuid()
+            state=harness.operation(ReviewAction.SaveCorrection(ReviewMutation(unknownDraft.source,unknownRequest,true),unknownDraft.id,unknownDraft.editVersion),unknownRequest,"save reviewed unknown speaker") {
+                it.draft==null && source(it,"workflow-correct").revision!=unknownDraft.source.revision
+            }
+            correctedSource=source(state,"workflow-correct")
+            assertNotEquals(unknownDraft.source.sourceRevision,correctedSource.sourceRevision)
+            state=harness.act(ReviewAction.BeginEdit("workflow-correct"),"reload server-confirmed unknown speaker") {
+                it.draft?.persisted==true && it.draft?.source==correctedSource
+            }
+            val unknownReloaded=state.draft!!
+            assertNull(unknownReloaded.segments[0].speaker);assertEquals(edited,unknownReloaded.segments[0].text)
+            assertEquals(original.map {it.startSeconds to it.endSeconds},unknownReloaded.segments.map {it.startSeconds to it.endSeconds})
+            harness.act(ReviewAction.DiscardDraft(unknownReloaded.id),"close unchanged server-confirmed speaker draft") {it.draft==null && it.canMutate}
             state=harness.act(ReviewAction.LoadHistory("workflow-correct"),"load history") {it.historyLoaded && it.history.isNotEmpty()}
             var historyPages=1
             while(state.canLoadMoreHistory) {require(++historyPages<=10);state=harness.act(ReviewAction.LoadHistory("workflow-correct",true),"more history") {it.historyLoaded}}

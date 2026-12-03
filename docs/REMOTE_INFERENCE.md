@@ -1,4 +1,4 @@
-# Private inference over Thunderbolt
+# Private inference on a second Mac
 
 The host Mac remains the receiver, encrypted library and backup coordinator. The inference Mac
 performs speech and summary inference. The phone reaches the host Mac through its
@@ -54,6 +54,20 @@ freebee --config ABS_CONFIG --data-dir ABS_LIBRARY inference set summary \
 Since November 7 the summary base URL above is also the code default, shared by
 `tools/benchmark_context.py`, so a profile without an explicit base URL reaches the inference Mac
 through the tunnel rather than any Ollama on the host Mac.
+
+The tunnel's `--route` option chooses the path. `direct`, the default, is the
+Thunderbolt-only behavior above. `lan` uses only private IPv4 LAN addresses whose
+route stays off tunnel interfaces, so it never picks a tailnet, VPN or public
+address. `prefer-direct` tries Thunderbolt first and the LAN second. Every route
+keeps strict host-key checking against the peer's known name, and the speech and
+summary traffic stays inside SSH. The LAN route is the same pattern the Home kiosk
+voice path uses to reach this speech service. An established LAN tunnel stays on the
+LAN until it restarts, even if the cable comes back.
+
+Since December 2, the host Mac runs the tunnel with `--route prefer-direct`. The inference Mac was
+recabled to the host Mac's Thunderbolt port that evening, and after a restart the tunnel
+uses the direct link again. If the cable is missing when the tunnel restarts, it uses
+the LAN instead.
 
 Here `openai` is the speech wire format, not a cloud provider. These loopback
 endpoints intentionally forward to the owner's inference Mac; loopback alone does not

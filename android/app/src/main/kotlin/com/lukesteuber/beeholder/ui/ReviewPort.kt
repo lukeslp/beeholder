@@ -6,6 +6,8 @@ data class ReviewUiState(
     val accessDetail: String = "Import a separately reviewed Beeholder reviewer enrollment file in Settings.",
     /** Changes on removal/replacement. Presentation selections must not cross authority epochs. */
     val authorityKey: String? = null,
+    /** Nonsecret origin identity for independently authorized reader/reviewer source matching. */
+    val origin: String? = null,
     val capabilities: Set<ReviewCapability> = emptySet(),
     val canImport: Boolean = true,
     val canRefresh: Boolean = false,
@@ -54,6 +56,14 @@ data class ReviewTranscriptDraft(
     val conflict: String? = null,
     val persisted: Boolean = false,
 )
+
+/** Owner-entered label for one segment only; an empty label leaves its speaker unknown. */
+internal fun ReviewTranscriptDraft.withSpeakerCorrection(index: Int, value: String): ReviewTranscriptDraft {
+    require(index in segments.indices)
+    val speaker = value.trim().takeIf { it.isNotEmpty() }
+    require(speaker == null || speaker.length <= 100) { "Speaker labels must be at most 100 characters" }
+    return copy(segments = segments.mapIndexed { i, segment -> if (i == index) segment.copy(speaker = speaker) else segment })
+}
 data class ReviewTask(
     val id: String,
     val text: String,
@@ -171,6 +181,7 @@ sealed interface ReviewAction {
     data class LoadTasks(val recordingId: String, val more: Boolean = false) : ReviewAction
     data class BeginEdit(val recordingId: String) : ReviewAction
     data class EditDraftSegment(val draftId: String, val index: Int, val text: String) : ReviewAction
+    data class EditDraftSpeaker(val draftId: String, val index: Int, val speaker: String) : ReviewAction
     data class EditDraftTitle(val draftId: String, val title: String) : ReviewAction
     data class EditDraftSummary(val draftId: String, val summary: String) : ReviewAction
     data class DiscardDraft(val draftId: String) : ReviewAction

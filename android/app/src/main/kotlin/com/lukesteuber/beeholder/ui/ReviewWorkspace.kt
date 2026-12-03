@@ -58,6 +58,12 @@ internal fun ReviewWorkspace(
     importWatchFile: ((String) -> Unit)?,
     presentWatchSource: (String) -> Unit,
     header: (@Composable () -> Unit)? = null,
+    dailyReview: Boolean = false,
+    dailyRecordingId: String? = null,
+    initialSegmentIndex: Int = 0,
+    reviewAudio: RecordingItem? = null,
+    playReviewSegment: ((ReviewSource, Long) -> Unit)? = null,
+    pauseReviewAudio: (() -> Unit)? = null,
 ) {
     var destination by rememberSaveable { mutableStateOf(ReviewDestination.REVIEW) }
     var seenWatchDigest by rememberSaveable(state.authorityKey) { mutableStateOf<String?>(null) }
@@ -69,7 +75,7 @@ internal fun ReviewWorkspace(
         }
     }
     var chooseRecording by rememberSaveable(state.authorityKey) { mutableStateOf(false) }
-    val selected = state.recordings.firstOrNull { it.source.recordingId == state.selectedId }
+    val selected = state.recordings.firstOrNull { it.source.recordingId == state.selectedId && (!dailyReview || it.source.recordingId == dailyRecordingId) }
     // Large editable inputs live in the controller's encrypted draft pipeline, never a Bundle.
     val savedScreens = key(state.authorityKey) { rememberSaveableStateHolder() }
     // Each recording/destination owns its scroll and small form state. Server updates do not reset it.
@@ -80,7 +86,7 @@ internal fun ReviewWorkspace(
         ) {
             if (header != null) item("app-header") { header() }
             item("workspace-heading") {
-                Heading("Review workspace", large = true)
+                Heading(if (dailyReview) "Daily review" else "Review workspace", large = true)
                 Text(state.accessDetail)
                 Text("Separate reviewer access · no audio or capture authority", style = MaterialTheme.typography.bodySmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -88,7 +94,7 @@ internal fun ReviewWorkspace(
                     Action("Reviewer setup", "review-setup", outlined = true, onClick = onSettings)
                 }
             }
-            item("destinations") {
+            if (!dailyReview) item("destinations") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ReviewDestination.entries.forEach { item ->
                         Action(item.label(), "review-tab-${item.name.lowercase()}", outlined = destination != item,
@@ -115,22 +121,22 @@ internal fun ReviewWorkspace(
                     Heading(selected?.title ?: "Choose a recording")
                     selected?.let { Text("${it.dateLabel} · ID ${it.source.recordingId}", style = MaterialTheme.typography.bodySmall) }
                     Text("Only the existing recordings explicitly selected in this reviewer enrollment are available.", style = MaterialTheme.typography.bodySmall)
-                    Action(if (chooseRecording || selected == null) "Hide recording choices" else "Choose another recording", "choose-review-recording", outlined = true,
+                    if (!dailyReview) Action(if (chooseRecording || selected == null) "Hide recording choices" else "Choose another recording", "choose-review-recording", outlined = true,
                         enabled = state.recordings.isNotEmpty(), onClick = { chooseRecording = !chooseRecording })
                     if (state.recordings.isEmpty() && !state.loading) Text("No reviewer recordings loaded. Import or refresh reviewer access in Settings.")
                 }
             }
-            if (chooseRecording || selected == null) items(state.recordings, key = { "choice-${it.source.recordingId}" }) { recording ->
+            if (!dailyReview && (chooseRecording || selected == null)) items(state.recordings, key = { "choice-${it.source.recordingId}" }) { recording ->
                 Action("${recording.title} · ${recording.dateLabel} · ${recording.source.recordingId}", "select-review-${recording.source.recordingId}", outlined = true,
                     modifier = Modifier.fillMaxWidth(), onClick = { send(ReviewAction.SelectRecording(recording.source.recordingId)); chooseRecording = false })
             }
-            if (selected != null) when (destination) {
-                ReviewDestination.REVIEW -> reviewItems(state, selected, send)
+            if (selected != null) when (if (dailyReview) ReviewDestination.REVIEW else destination) {
+                ReviewDestination.REVIEW -> reviewItems(state, selected, send, dailyReview, reviewAudio, playReviewSegment, pauseReviewAudio, initialSegmentIndex)
                 ReviewDestination.HISTORY -> historyItems(state, selected, send)
                 ReviewDestination.CONTEXT -> contextItems(state, selected, send, importContextFile)
                 ReviewDestination.WATCH -> watchItems(state, selected, send, importWatchFile, presentWatchSource)
             }
-            item("review-limitations") {
+            if (!dailyReview) item("review-limitations") {
                 Text("Generated recall remains unavailable. Context is not added to recall automatically. Access creation stays in the owner console; no watch transmission occurs here.", style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -163,21 +169,24 @@ internal fun ReviewAccessSettings(state: ReviewUiState, send: (ReviewAction) -> 
     }
 }
 
-private fun LazyListScope.reviewItems(state: ReviewUiState, recording: ReviewRecording, send: (ReviewAction) -> Unit) {
+private fun LazyListScope.reviewItems(state: ReviewUiState, recording: ReviewRecording, send: (ReviewAction) -> Unit,
+    dailyReview: Boolean = false, reviewAudio: RecordingItem? = null,
+    playReviewSegment: ((ReviewSource, Long) -> Unit)? = null, pauseReviewAudio: (() -> Unit)? = null, initialSegmentIndex: Int = 0) {
     val id = recording.source.recordingId
     if (ReviewCapability.CORRECTIONS in state.capabilities) item("transcript-editor") {
         val draft = state.draft?.takeIf { it.source.recordingId == id }
         if (draft == null) Panel {
             Heading("Current transcript")
-            Text("Edit loads all current segments for this recording only. Segment times and speaker attribution are preserved. Playback does not start.")
+            Text("Edit loads this recording's current transcript. Correct words or speaker labels; segment times stay unchanged. Playback starts only when you choose Play.")
             Action("Edit current transcript", "begin-transcript-edit", !state.loading && state.canMutate, onClick = { send(ReviewAction.BeginEdit(id)) })
             state.draft?.let { other ->
-                Text("An encrypted draft for another recording is retained.")
-                Action("Return to retained draft", "return-review-draft", outlined = true, onClick = { send(ReviewAction.SelectRecording(other.source.recordingId)) })
+                Text(if (dailyReview) "An encrypted draft for another recording is retained. Open Advanced to finish or discard it before starting this correction."
+                    else "An encrypted draft for another recording is retained.")
+                if (!dailyReview) Action("Return to retained draft", "return-review-draft", outlined = true, onClick = { send(ReviewAction.SelectRecording(other.source.recordingId)) })
             }
-        } else TranscriptEditor(draft, state.canMutate && !state.loading, send)
+        } else TranscriptEditor(draft, state.canMutate && !state.loading, send, reviewAudio, playReviewSegment, pauseReviewAudio, initialSegmentIndex)
     } else item("no-corrections") { Text("Corrections were not granted. Import a separately reviewed enrollment to add that capability.") }
-    if (ReviewCapability.TASKS in state.capabilities) {
+    if (!dailyReview && ReviewCapability.TASKS in state.capabilities) {
         item("task-heading") {
             Heading("Tasks")
             Text("Loading tasks does not fetch every transcript. Source timing and changed-source warnings stay visible.")
@@ -191,13 +200,17 @@ private fun LazyListScope.reviewItems(state: ReviewUiState, recording: ReviewRec
 }
 
 @Composable
-private fun TranscriptEditor(draft: ReviewTranscriptDraft, canMutate: Boolean, send: (ReviewAction) -> Unit) {
-    var segmentIndex by rememberSaveable(draft.id) { mutableStateOf(0) }
+private fun TranscriptEditor(draft: ReviewTranscriptDraft, canMutate: Boolean, send: (ReviewAction) -> Unit,
+    reviewAudio: RecordingItem? = null, playReviewSegment: ((ReviewSource, Long) -> Unit)? = null, pauseReviewAudio: (() -> Unit)? = null, initialSegmentIndex: Int = 0) {
+    var segmentIndex by rememberSaveable(draft.id, initialSegmentIndex) { mutableStateOf(initialSegmentIndex.coerceAtLeast(0)) }
     var reviewVersion by rememberSaveable(draft.id) { mutableStateOf<Long?>(null) }
     var discard by rememberSaveable(draft.id) { mutableStateOf(false) }
     var reload by rememberSaveable(draft.id) { mutableStateOf(false) }
     val index = segmentIndex.coerceIn(0, (draft.segments.size - 1).coerceAtLeast(0))
     val segment = draft.segments.getOrNull(index)
+    // Keep IME whitespace while typing; the encrypted draft stores the normalized label.
+    // Editable content stays out of saved-instance Bundles.
+    var speakerInput by remember(draft.id, index) { mutableStateOf(segment?.speaker.orEmpty()) }
     Panel {
         Heading("Edit current transcript")
         Text(if (draft.persisted) "Encrypted draft retained on this phone" else "Draft persistence not confirmed", Modifier.testTag("review-draft-storage"))
@@ -209,6 +222,20 @@ private fun TranscriptEditor(draft: ReviewTranscriptDraft, canMutate: Boolean, s
         if (segment == null) Text("This transcript contains no editable segments. Title and summary can still be reviewed.") else {
             Text("Segment ${index + 1} of ${draft.segments.size} · ${segment.startSeconds}–${segment.endSeconds} seconds${segment.speaker?.let { " · speaker $it" } ?: ""}", Modifier.testTag("review-segment-bounds"))
             OutlinedTextField(segment.text, { send(ReviewAction.EditDraftSegment(draft.id, index, it)) }, label = { Text("Transcript segment ${index + 1}") }, modifier = Modifier.fillMaxWidth().testTag("review-segment-text"), enabled = canMutate && draft.conflict == null, minLines = 4)
+            Text(segment.speaker?.let { "Speaker: $it" } ?: "Speaker unknown", Modifier.testTag("review-speaker-status"))
+            OutlinedTextField(speakerInput, { if (it.length <= 100) { speakerInput = it; send(ReviewAction.EditDraftSpeaker(draft.id, index, it)) } },
+                label = { Text("Speaker label (optional)") }, supportingText = { Text("Use a label you know. Leave blank when uncertain. This changes only this segment.") },
+                modifier = Modifier.fillMaxWidth().testTag("review-segment-speaker"), enabled = canMutate && draft.conflict == null, singleLine = true)
+            Action("Leave speaker unknown", "review-speaker-unknown", canMutate && draft.conflict == null && segment.speaker != null,
+                outlined = true, onClick = { speakerInput = ""; send(ReviewAction.EditDraftSpeaker(draft.id, index, "")) })
+            if (playReviewSegment != null) {
+                val position = segmentPositionMs(segment)
+                Action("Play this segment from ${formatDuration(position ?: 0)}", "review-play-segment",
+                    position != null && reviewAudio?.canPlaySegment(draft.source, reviewAudio.hostOrigin, position) == true,
+                    outlined = true, onClick = { if (position != null) playReviewSegment(draft.source, position) })
+                if (reviewAudio?.canPlay != true) Text("Matching audio needs separate read access and a completed download. Your encrypted correction draft is kept.", style = MaterialTheme.typography.bodySmall)
+                if (pauseReviewAudio != null) Action("Pause audio", "review-pause-audio", outlined = true, onClick = pauseReviewAudio)
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Action("Previous segment", "review-previous-segment", index > 0, outlined = true, onClick = { segmentIndex = index - 1 })
                 Action("Next segment", "review-next-segment", index < draft.segments.lastIndex, outlined = true, onClick = { segmentIndex = index + 1 })
@@ -222,7 +249,7 @@ private fun TranscriptEditor(draft: ReviewTranscriptDraft, canMutate: Boolean, s
     }
     reviewVersion?.let { version ->
         val current = version == draft.editVersion && draft.conflict == null && canMutate
-        ConfirmReview("Save a new corrected revision?", "Review the exact current draft below. Segment bounds and speaker fields remain unchanged. The original current revision is checked again before saving.", "Save reviewed correction", { reviewVersion = null }, current,
+        ConfirmReview("Save a new corrected revision?", "Review the exact words and speaker labels below. Segment times remain unchanged; blank speakers stay unknown. The original current revision is checked again before saving. Separate audio access may need renewal after a revision changes.", "Save reviewed correction", { reviewVersion = null }, current,
             detail = {
                 Text("Title: ${draft.title}")
                 Text("Summary: ${draft.summary}")
@@ -230,7 +257,7 @@ private fun TranscriptEditor(draft: ReviewTranscriptDraft, canMutate: Boolean, s
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp).testTag("correction-segment-review"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(draft.segments.size, key = { it }) { i ->
                         val item = draft.segments[i]
-                        Text("${i + 1}. ${item.startSeconds}–${item.endSeconds}${item.speaker?.let { " · speaker $it" } ?: ""}: ${item.text}")
+                        Text("${i + 1}. ${item.startSeconds}–${item.endSeconds} · ${item.speaker?.let { "Speaker: $it" } ?: "Speaker unknown"}: ${item.text}")
                     }
                 }
                 if (!current) ErrorText("The draft or source changed after this review opened. Cancel and review again.")

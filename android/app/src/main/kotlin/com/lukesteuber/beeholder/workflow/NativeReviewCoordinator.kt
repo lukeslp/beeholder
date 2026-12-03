@@ -135,6 +135,14 @@ class NativeReviewCoordinator(private val context:Context,private val scope:Coro
                     is ReviewAction.BeginEdit -> beginEdit(action.recordingId)
                     is ReviewAction.EditDraftSegment -> editDraft(action.draftId) {draft ->require(action.index in draft.segments.indices && action.text.length<=10000)
                         draft.copy(segments=draft.segments.mapIndexed {i,s ->if(i==action.index)s.copy(text=action.text) else s})}.also {changedFields[action.draftId]=changedFields[action.draftId].orEmpty()+"segments";persistDraft()}
+                    is ReviewAction.EditDraftSpeaker -> {
+                        val draft=requireNotNull(ui.draft);require(draft.id==action.draftId)
+                        source(draft.source)
+                        // Reject invalid input before editDraft advances the encrypted-write version.
+                        val corrected=draft.withSpeakerCorrection(action.index,action.speaker)
+                        editDraft(action.draftId) {corrected}
+                        changedFields[action.draftId]=changedFields[action.draftId].orEmpty()+"segments";persistDraft()
+                    }
                     is ReviewAction.EditDraftTitle -> {require(action.title.length<=4096);editDraft(action.draftId) {it.copy(title=action.title)};changedFields[action.draftId]=changedFields[action.draftId].orEmpty()+"title";persistDraft()}
                     is ReviewAction.EditDraftSummary -> {require(action.summary.length<=128*1024);editDraft(action.draftId) {it.copy(summary=action.summary)};changedFields[action.draftId]=changedFields[action.draftId].orEmpty()+"summary";persistDraft()}
                     is ReviewAction.DiscardDraft -> {
@@ -639,7 +647,8 @@ class NativeReviewCoordinator(private val context:Context,private val scope:Coro
             val evidence=entry?.evidencePreview?.presentation()
             val watched=entry?.watchPreview?.let {p ->UiWatchPreview(p.source.presentation(),p.previewDigest,p.title,p.text,p.startSeconds,p.endSeconds,"The existing excerpt grant is checked again at confirmation; Open includes the full selected recording.",p.grantName ?: "Selected excerpt grant","Expires in ${p.expiresInSeconds.toInt()} seconds",previewSnapshot==p && android.os.SystemClock.elapsedRealtime()<previewDeadline)}
             uiSnapshot.copy(access=AccessState.READY,accessDetail="Selected existing recordings · separate native review permission · expires ${dateLabel(snapshot.expiresAtMs)}",
-                authorityKey="${snapshot.binding.localEpoch}/${snapshot.binding.readerId}/${snapshot.binding.readerEpoch}",capabilities=snapshot.capabilities.map {ReviewCapability.valueOf(it.uppercase())}.toSet(),canImport=true,canRefresh=true,loading=false,
+                authorityKey="${snapshot.binding.localEpoch}/${snapshot.binding.readerId}/${snapshot.binding.readerEpoch}",origin=snapshot.binding.origin,
+                capabilities=snapshot.capabilities.map {ReviewCapability.valueOf(it.uppercase())}.toSet(),canImport=true,canRefresh=true,loading=false,
                 recordings=entries.map {e ->ReviewRecording(e.source.presentation(),e.recording.title ?: "Recording · ${e.recording.id.takeLast(6)}",dateLabel(e.recording.startedAtMs),e.recording.durationSeconds)},
                 tasks=entry?.tasks.orEmpty().map {task ->UiTask(task.id,task.text,task.approved,task.dismissed,task.due,task.taskRevision,task.sourceChanged,if(task.sourceTimingAvailable)"Source ${task.sourceStart ?: 0.0} seconds" else "Source timing unavailable or changed")},
                 tasksLoaded=entry?.tasksLoaded==true,canLoadMoreTasks=entry?.nextTasks!=null,history=history,historyLoaded=entry?.historyLoaded==true,canLoadMoreHistory=entry?.nextHistory!=null,historyDetail=detail,

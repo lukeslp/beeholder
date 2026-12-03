@@ -114,6 +114,9 @@ private fun fixtureState(scenario: String): BeeholderUiState {
         canPlay = true, canDeleteLocal = true, canPin = true, canBookmark = true,
     )
     val records = when (scenario) {
+        "daily-review" -> listOf(earlier.copy(id="host-demo-seeds", hostSource=true, hostOrigin="https://synthetic.invalid",
+            transcriptSource=ReviewSource("demo-seeds", "a".repeat(64), "b".repeat(64)),
+            transcriptSegments=listOf(ReviewSegment(0.0,7.0,"Bring the seed packets.","speaker-1"), ReviewSegment(8.0,12.0,"Meet by the gate.",null))))
         "empty" -> emptyList()
         "interrupted" -> listOf(latest.copy(phoneSave = PhoneSaveState.INTERRUPTED, audio = AudioState.WITH_GAPS,
             warnings = listOf("Interrupted recording · retained prefix only", "Missing audio duration is unknown")), earlier)
@@ -135,6 +138,6 @@ private fun fixtureState(scenario: String): BeeholderUiState {
         connection = ConnectionStatus(LinkState.UNKNOWN, evidence = "Synthetic fixture has no device connection", delivery = "Synthetic receiver offline", canConnect = true, canDisconnect = true, canRetryDelivery = true),
         recordings = records, settings = SettingsStatus(storageDetail = "Synthetic library · 2 recordings · no real files", canConfigureButtonActions = true,
             diagnostics = listOf(DiagnosticItem("Fixture", "No BLE, receiver, Keystore or owner data"), DiagnosticItem("Scenario", scenario))),
-        loading = false, synthetic = true, review = if (scenario == "review") SyntheticReviewFixture.state() else ReviewUiState(),
+        loading = false, synthetic = true, review = if (scenario in setOf("review", "daily-review")) SyntheticReviewFixture.state() else ReviewUiState(),
     )
 }

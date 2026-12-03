@@ -356,6 +356,18 @@ class ProductionController(private val context:Context):BeeholderController,Auto
                 } else player?.play(action.recordingId,action.positionMs)
             }
             BeeholderAction.Pause -> player?.pause()
+            is BeeholderAction.PlayTranscriptSegment -> {
+                // Recheck the source at execution, not just when its row was rendered.
+                val entry=withContext(Dispatchers.IO) {nativeLibrary?.entry(action.recordingId.removePrefix("host-"))}
+                val row=entry?.recording;val ready=entry?.ready
+                if(action.recordingId=="host-${action.source.recordingId}" && row!=null && ready!=null &&
+                    row.binding.origin==action.origin && row.id==action.source.recordingId &&
+                    row.revision==action.source.revision && row.sourceRevision==action.source.sourceRevision &&
+                    ready.manifest.source.revision==row.revision && ready.manifest.source.sourceRevision==row.sourceRevision &&
+                    !entry.downloading && action.positionMs in 0 until ready.manifest.durationMs) {
+                    player?.playHost(ready,action.recordingId,action.positionMs)
+                } else notice("This transcript's matching audio is unavailable or changed. Refresh the selected source before listening.")
+            }
             is BeeholderAction.Seek -> if(mutable.value.player.recordingId==action.recordingId)player?.seek(action.positionMs.coerceIn(0,mutable.value.player.durationMs))
             is BeeholderAction.SetPinned -> withSource(action.recordingId) {storage,row ->storage.setPinned(row.recordingId,row.generation,action.pinned)}
             is BeeholderAction.AddBookmark -> if(item(action.recordingId)?.canBookmark==true)withSource(action.recordingId) {_,row ->review?.bookmark(row.recordingId,row.generation,action.positionMs)}
@@ -461,7 +473,9 @@ class ProductionController(private val context:Context):BeeholderController,Auto
             retentionLabel="Offline copy is available until read access expires or is removed; remote revocation is learned on reconnect",
             hostSource=true,canDownload=snapshot?.audio==true && row.audioAvailable && !entry.downloading,
             downloadProgress=if(entry.downloading)entry.progress?.let {"${it.savedBytes} / ${it.source.byteLength} encrypted bytes saved"} ?: "Preparing source-aligned audio" else null,
-            canLoadMoreTranscript=entry.nextTranscript!=null)
+            canLoadMoreTranscript=entry.nextTranscript!=null,
+            transcriptSource=ReviewSource(row.id,row.revision,row.sourceRevision),hostOrigin=row.binding.origin,
+            transcriptSegments=entry.transcript.map {ReviewSegment(it.startSeconds,it.endSeconds,it.text,it.speaker)})
     }
     private fun item(id:String)=mutable.value.recordings.firstOrNull {it.id==id}
     private suspend fun withSource(id:String,operation:(EncryptedRecordingStore,RecordingMetadata)->Unit) {

@@ -3,6 +3,49 @@
 Dated status notes from my own test phones and Macs. Each entry describes the deployment at that checkpoint; later entries
 supersede earlier ones. The [roadmap](ROADMAP.md) covers what comes next.
 
+## December 2: capture path restored, code35 on Pixel10
+
+Nothing had reached the host Mac since November 10. A November 15 workspace sweep removed
+the Python environment the receiver, the inference Mac tunnel and backup ran from. A logged-out
+Homebrew Tailscale daemon left the private HTTPS route without a Serve mapping, and
+Tailscale on the Pixel10 had stopped. The handoff lists each fix.
+The receiver runs the November 8 decoder release again (`55d7ea65`). The phone delivered
+14 recordings from November 10, and all 14 now have transcripts and summaries. Four of
+them first failed while the tunnel was down; one explicit retry each fixed them.
+
+The inference Mac was not cabled to the host Mac at first, so the tunnel ran over the private LAN with
+the new `--route prefer-direct` option and strict host-key checking. That evening I
+recabled the inference Mac to the host Mac's free Thunderbolt port. A restart moved the tunnel back to
+the direct link, and speech and summaries answer through it. The daily backup verified
+again (snapshot `20261203T000846-d7fae3ea`, receipt checked on the inference Mac) once two things
+were in place: the cable, and the receipt step's pinned guard module, which the sweep
+had also deleted. The previous verified backup was from November 15.
+
+Pixel10 then moved from code34 to code35 / `0.7.2-beeholder.1` through a compatible
+in-place update. Signer and UID were verified, and all 307,219 checkpointed encrypted
+source files were byte-identical afterward, with no extras or missing files. The phone
+was freshly muted with an empty queue before the update. Afterward, one ordinary
+Connect brought back a fresh muted link with all five command capabilities and no Record
+request. Code35 adds the neutral "your Mac" labels to the daily review merged from code34.
+It passed 507 JVM tests with lint at 0 errors / 18 warnings; emulator checks were not
+rerun. The Transcript review panel did not appear, because the November 8 read access
+has expired, so I have not seen the new label on the device. Samsung and Pixel9a remain
+code29, and Gadget is unchanged. No firmware, key or bond changed.
+
+## November 8, later: code34 daily review
+
+Pixel10 moved from code32 to code34 / `0.7.1-beeholder.1` through compatible 32→33
+and 33→34 updates, built from `codex/beeholder-daily-review`. Signer and UID were
+verified, and all 263,272 checkpointed encrypted source files were byte-identical
+afterward, with no extras or missing files. Recordings gains a Transcript review
+panel with timed rows, Play from a chosen segment, and word or speaker correction
+with Leave unknown. The build passed 507 JVM tests, 25 emulator checks, 1,032 Python
+tests and 76 receiver tests, with lint at 0 errors / 22 warnings. Owner listening,
+word and speaker review and assistive-input acceptance stayed open. The
+[daily review record](technical/2026-11-08-daily-review.md) has the details. This
+branch was not merged into `main` until December 2, so `main` kept describing
+code32 in the meantime.
+
 ## November 8
 
 Pixel10 runs code32 / `0.6.2-beeholder.1`.

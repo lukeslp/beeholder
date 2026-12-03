@@ -12,8 +12,8 @@ android {
         minSdk = 33
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 32
-        versionName = "0.6.2-beeholder.1"
+        versionCode = 35
+        versionName = "0.7.2-beeholder.1"
     }
     signingConfigs {
         providers.gradleProperty("beeholderSigningStore").orNull?.let { path ->

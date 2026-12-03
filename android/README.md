@@ -1,6 +1,22 @@
 # Beeholder Android
 
-Pixel10 runs code32 / `0.6.2-beeholder.1`; standby Pixel9a and Samsung remain 29.
+Pixel10 runs code35 / `0.7.2-beeholder.1` (December 2). It is the code34 daily review
+with neutral "your Mac" host labels; standby Pixel9a and Samsung remain 29.
+
+The compatible daily-review update was code34 / `0.7.1-beeholder.1`.
+Code33 introduced the connected review path; code34 puts selected transcript
+shortcuts at the top of Recordings, ahead of the retained phone archive.
+Recordings now presents source-bound timed transcript rows, deliberate per-segment
+playback and a direct correction/speaker-review entry. Labels can be left unknown;
+corrections retain timestamps and use encrypted drafts plus explicit revision review.
+Audio still requires separate reader authority and a completed matching download.
+The per-recording encrypted HOST limit is 1 GiB (total cache 2 GiB), allowing the selected
+long source while retaining free-space and source checks. Nothing downloads or plays
+merely because text is opened. The watch source-presentation path stays text-only.
+[Daily review evidence and deployment status](../docs/technical/2026-11-08-daily-review.md)
+separate candidate tests, installation and human listening/correction acceptance.
+
+Pixel10's preceding baseline is code32 / `0.6.2-beeholder.1`; standby Pixel9a and Samsung remain 29.
 Its preserving install and [measured controls](../docs/technical/2026-11-08-code32-update.md)
 are verified; physical double/hold acceptance remains open. Code32 adds a separate
 command-receipt lock to the code31 recovery implementation described below.

@@ -8,7 +8,7 @@ internal object SyntheticReviewFixture {
     private val source = ReviewSource("demo-seeds", "a".repeat(64), "b".repeat(64))
     private val other = ReviewSource("demo-garden", "c".repeat(64), "d".repeat(64))
     fun state() = ReviewUiState(
-        access = AccessState.READY, accessDetail = "Synthetic reviewer capabilities · no real authority", authorityKey = "synthetic-reviewer",
+        access = AccessState.READY, accessDetail = "Synthetic reviewer capabilities · no real authority", authorityKey = "synthetic-reviewer", origin = "https://synthetic.invalid",
         capabilities = ReviewCapability.entries.toSet(), canRefresh = true, canMutate = true,
         recordings = listOf(ReviewRecording(source, "Synthetic seed review", "Synthetic date · 2026-11-05", 41.0), ReviewRecording(other, "Synthetic garden review", "Synthetic date · 2026-11-04", 153.0)),
     )
@@ -31,6 +31,7 @@ internal object SyntheticReviewFixture {
             is ReviewAction.SelectRecording -> state.copy(selectedId = action.recordingId, tasks = emptyList(), tasksLoaded = false, history = emptyList(), historyLoaded = false, historyDetail = null, episodes = null, contexts = emptyList(), contextsLoaded = false, contextImport = null, evidence = null, watch = ReviewWatchState(), error = null)
             is ReviewAction.BeginEdit -> state.copy(draft = draft(selected(state)))
             is ReviewAction.EditDraftSegment -> state.copy(draft = state.draft?.let { if (it.id == action.draftId) it.copy(segments = it.segments.mapIndexed { index, segment -> if (index == action.index) segment.copy(text = action.text) else segment }, editVersion = it.editVersion + 1, changed = true) else it })
+            is ReviewAction.EditDraftSpeaker -> state.copy(draft = state.draft?.let { if (it.id == action.draftId) it.withSpeakerCorrection(action.index, action.speaker).copy(editVersion = it.editVersion + 1, changed = true) else it })
             is ReviewAction.EditDraftTitle -> state.copy(draft = state.draft?.let { if (it.id == action.draftId) it.copy(title = action.title, editVersion = it.editVersion + 1, changed = true) else it })
             is ReviewAction.EditDraftSummary -> state.copy(draft = state.draft?.let { if (it.id == action.draftId) it.copy(summary = action.summary, editVersion = it.editVersion + 1, changed = true) else it })
             is ReviewAction.DiscardDraft -> state.copy(draft = null)

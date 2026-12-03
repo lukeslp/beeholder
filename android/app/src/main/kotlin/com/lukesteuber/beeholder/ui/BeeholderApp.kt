@@ -89,6 +89,7 @@ fun BeeholderApp(
     var screen by rememberSaveable { mutableStateOf("recordings") }
     var settingsReturnScreen by rememberSaveable { mutableStateOf("recordings") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var dailySegmentIndex by rememberSaveable { mutableStateOf(0) }
     var restoreFocusId by rememberSaveable { mutableStateOf<String?>(null) }
     var seenWatchDigest by rememberSaveable { mutableStateOf<String?>(null) }
     var presentedReviewId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -116,6 +117,7 @@ fun BeeholderApp(
         when (screen) {
             "settings" -> screen = settingsReturnScreen
             "review-source" -> screen = "advanced"
+            "daily-review" -> screen = "detail"
             else -> navigateHome()
         }
     }
@@ -132,6 +134,7 @@ fun BeeholderApp(
             else -> "Recordings"
         }
         "review-source" -> "Advanced"
+        "daily-review" -> "Recording"
         else -> "Recordings"
     }
     val beeSelected = screen == "bee" || screen == "settings" && settingsReturnScreen == "bee"
@@ -173,6 +176,16 @@ fun BeeholderApp(
                                 controller.dispatch(BeeholderAction.Review(ReviewAction.PresentWatchSource(id)))
                                 screen = "review-source"
                             }, header = pageHeader)
+                        "daily-review" -> ReviewWorkspace(state.review, { controller.dispatch(BeeholderAction.Review(it)) },
+                            onSettings = openSettings, importContextFile = null, importWatchFile = null,
+                            presentWatchSource = {}, header = pageHeader, dailyReview = true, dailyRecordingId = selectedId?.removePrefix("host-"), initialSegmentIndex = dailySegmentIndex,
+                            reviewAudio = state.recordings.firstOrNull { item ->
+                                state.review.draft?.source?.let { item.matchesReview(it, state.review.origin) } == true
+                            }, playReviewSegment = { source, position ->
+                                state.recordings.firstOrNull { it.canPlaySegment(source, state.review.origin, position) }?.let { item ->
+                                    controller.dispatch(BeeholderAction.PlayTranscriptSegment(item.id, source, requireNotNull(item.hostOrigin), position))
+                                }
+                            }, pauseReviewAudio = { controller.dispatch(BeeholderAction.Pause) })
                         "review-source" -> ReviewSourceScreen(state.review, presentedReviewId, presentedReviewAuthority,
                             acknowledgedPresentations, { key, action ->
                                 acknowledgedPresentations = (acknowledgedPresentations + key).takeLast(100)
@@ -182,10 +195,16 @@ fun BeeholderApp(
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 pageHeader?.invoke()
                                 Heading("Recording unavailable")
-                                Text("This recording is no longer in the phone library.")
+                                Text(if (selectedId?.startsWith("host-") == true) "This host source changed or its read access is unavailable. Your original audio and correction history are retained. Refresh selected recordings or renew read access in Settings."
+                                    else "This recording is no longer in the phone library.")
                                 Action("Back to recordings", onClick = navigateHome)
                             }
-                        } else RecordingScreen(recording, state.player, controller::dispatch, pageHeader)
+                        } else RecordingScreen(recording, state.player, controller::dispatch, pageHeader, state.review,
+                            onReview = { source, index ->
+                                dailySegmentIndex = index
+                                controller.dispatch(BeeholderAction.Review(ReviewAction.SelectRecording(source.source.recordingId)))
+                                screen = "daily-review"
+                            }, onReviewSetup = openSettings)
                         else -> RecordingsScreen(state, libraryScroll, restoreFocusId, { restoreFocusId = null }, controller::dispatch, openBee, pageHeader) {
                             selectedId = it
                             controller.dispatch(BeeholderAction.OpenRecording(it))
@@ -275,10 +294,24 @@ private fun RecordingsScreen(
     ) {
         if (header != null) item(key = "app-header") { header() }
         item(key = "heading") {
+          Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Heading("Recordings", large = true)
                 TextButton(onClick = { send(BeeholderAction.Refresh) }, modifier = Modifier.heightIn(min = 48.dp).testTag("refresh-library")) { Text("Refresh library") }
             }
+            val selectedTranscripts = state.recordings.filter { it.hostSource }.take(3)
+            if (selectedTranscripts.isNotEmpty() || state.settings.canRefreshRead) Panel {
+                Heading("Transcript review")
+                Text("Selected recordings on your Mac · choose one to read and review", style = MaterialTheme.typography.bodySmall)
+                if (state.settings.canRefreshRead) Action("Refresh selected transcripts", "refresh-daily-transcripts", !state.loading,
+                    outlined = true, onClick = { send(BeeholderAction.RefreshReadAccess) })
+                if (selectedTranscripts.isEmpty()) Text("Refresh to load your enrolled recordings. Opening the app does not fetch transcript text.", style = MaterialTheme.typography.bodySmall)
+                selectedTranscripts.forEach { recording ->
+                    Action("Open transcript · ${recording.dateLabel}", "open-daily-${recording.id}", outlined = true,
+                        onClick = { open(recording.id) })
+                }
+            }
+          }
         }
         item(key = "device-summary") {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -442,7 +475,8 @@ private fun RecordingCard(item: RecordingItem, player: PlayerStatus, latest: Boo
 }
 
 @Composable
-private fun RecordingScreen(item: RecordingItem, player: PlayerStatus, send: (BeeholderAction) -> Unit, header: (@Composable () -> Unit)? = null) {
+private fun RecordingScreen(item: RecordingItem, player: PlayerStatus, send: (BeeholderAction) -> Unit, header: (@Composable () -> Unit)? = null,
+    review: ReviewUiState = ReviewUiState(), onReview: (ReviewRecording, Int) -> Unit = { _, _ -> }, onReviewSetup: () -> Unit = {}) {
     var deleteOpen by rememberSaveable(item.id) { mutableStateOf(false) }
     LazyColumn(
         Modifier.fillMaxSize().testTag("recording-detail"), contentPadding = PaddingValues(20.dp),
@@ -468,11 +502,46 @@ private fun RecordingScreen(item: RecordingItem, player: PlayerStatus, send: (Be
             }
         }
         item(key = "transcript") {
-            TextPanel("Transcript", item.transcript) {
+            if (item.transcriptSegments.isEmpty()) TextPanel("Transcript", item.transcript) {
                 if (item.canLoadMoreTranscript) Action("Load more transcript", "load-more-transcript", onClick = {
                     send(BeeholderAction.LoadMoreTranscript(item.id))
                 })
             }
+            else Panel {
+                Heading("Transcript")
+                Text(item.transcript.detail)
+                Text("Choose a timestamp to listen. Opening text does not start audio.", style = MaterialTheme.typography.bodySmall)
+            }
+            if (item.hostSource) {
+                val reviewer = item.reviewSource(review)
+                if (reviewer != null) Action("Review transcript & speakers", "daily-review-transcript", onClick = { onReview(reviewer, 0) })
+                else {
+                    Text("Corrections need separate reviewer access for this exact source. Saved audio remains available independently.", style = MaterialTheme.typography.bodySmall)
+                    Action("Set up transcript review", "daily-review-setup", outlined = true, onClick = onReviewSetup)
+                }
+            }
+        }
+        items(item.transcriptSegments.size, key = { "transcript-segment-$it" }) { index ->
+            val segment = item.transcriptSegments[index]
+            val position = segmentPositionMs(segment)
+            val source = item.transcriptSource
+            Panel(compact = true) {
+                Heading("Segment ${index + 1} · ${formatDuration(position ?: 0)}")
+                Text(segment.speaker?.let { "Speaker: $it" } ?: "Speaker unknown", style = MaterialTheme.typography.labelLarge)
+                androidx.compose.foundation.text.selection.SelectionContainer { Text(segment.text) }
+                Action("Play segment ${index + 1} from ${formatDuration(position ?: 0)}", "play-transcript-$index",
+                    source != null && position != null && item.canPlaySegment(source, item.hostOrigin, position), outlined = true,
+                    onClick = { if (source != null && position != null && item.hostOrigin != null)
+                        send(BeeholderAction.PlayTranscriptSegment(item.id, source, item.hostOrigin, position)) })
+                if (!item.canPlay) Text("Download the matching audio above to listen to this segment.", style = MaterialTheme.typography.bodySmall)
+                item.reviewSource(review)?.let { reviewer ->
+                    Action("Correct words or speaker in segment ${index + 1}", "review-transcript-$index", outlined = true,
+                        onClick = { onReview(reviewer, index) })
+                }
+            }
+        }
+        if (item.transcriptSegments.isNotEmpty() && item.canLoadMoreTranscript) item("transcript-paging") {
+            Action("Load more transcript", "load-more-transcript", onClick = { send(BeeholderAction.LoadMoreTranscript(item.id)) })
         }
         item(key = "summary") { TextPanel("Summary", item.summary) }
         item(key = "bookmarks") {

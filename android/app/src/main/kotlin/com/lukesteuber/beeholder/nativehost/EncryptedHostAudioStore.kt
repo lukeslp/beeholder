@@ -22,7 +22,7 @@ interface HostAudioReader:AutoCloseable {
 
 /** Derived HOST WAV only. This directory never contains phone capture or transport receipts. */
 class EncryptedHostAudioStore(root:File,key:SecretKey,private val authority:NativeAuthorityStore,
-    val maxRecordingBytes:Long=512L*1024*1024,private val maxCacheBytes:Long=2L*1024*1024*1024,
+    val maxRecordingBytes:Long=1024L*1024*1024,private val maxCacheBytes:Long=2L*1024*1024*1024,
     private val reserveFreeBytes:Long=64L*1024*1024,private val availableBytes:()->Long={root.usableSpace},syncDirectory:((File)->Unit)?=null) {
     companion object {const val CHUNK_BYTES=256*1024;private const val MANIFEST_LIMIT=1024*1024;private const val MAX_SOURCES=4096}
     private data class Chunk(val offset:Long,val size:Int,val hash:String)
