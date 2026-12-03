@@ -1,7 +1,7 @@
 # Physical acceptance record
 
 Later version-specific checks are appended below, including the
-[November 7 returned code29 recording](#november-7--returned-code29-recording).
+[November 7 returned code29 recording](#november-7-returned-code29-recording).
 The configuration and baseline immediately below remain historical November 3 evidence.
 
 November 3, 2026. These are bounded observations on the provisioned Frontier unit,
@@ -215,7 +215,7 @@ button available. If hardware state is unknown, a closed receiver or USB route i
 not a mute confirmation. Preserve queued audio; do not clear app data, unpair or
 reset to recover a test.
 
-## November 7 — returned code29 recording
+## November 7: returned code29 recording
 
 Read-only investigation on the host Mac of the attached identity-verified Pixel10,
 Beeholder 29, found one new long recording after the earlier offline trial. The

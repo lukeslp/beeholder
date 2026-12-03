@@ -2,8 +2,9 @@
 
 Local capture, captions, search and controls for the Bee Frontier wearable, with the
 stock Bee firmware left intact. An Android phone collects audio over Bluetooth LE and
-an Apple Silicon Mac stores, transcribes and summarizes it. The runtime path has no
-Amazon or Bee service client; a full offline acceptance test is still open.
+an Apple Silicon Mac stores, transcribes and summarizes it. Nothing in the normal
+recording path talks to Amazon or Bee servers or the official app, though I haven't yet
+run the test that proves a full session works offline.
 
 This is independent research. It is not affiliated with, endorsed by or supported by
 Amazon or Bee. It only works with a Bee you own that was first paired through the
@@ -11,6 +12,9 @@ official app, and it does not change or replace the firmware.
 
 The Android app is [Beeholder](docs/OWNED_ANDROID_APP.md), which also names this
 repository. The Mac command-line tool is `freebee`.
+
+No hardware? The web console runs on synthetic test data (generated, not real
+recordings); see [docs/images/README.md](docs/images/README.md).
 
 ## Status
 
@@ -23,8 +27,10 @@ It works on my own devices. It is not yet ready for anyone else's daily use.
   and reconnects.
 - Spoken-word accuracy, sustained wireless use, outage recovery, battery and
   thermal behavior are still open.
-- Generated recall and the **hey geepers** wake phrase are built but disabled. Both
-  failed their synthetic quality gates.
+- Generated recall (answers to questions about past recordings, with citations) and
+  the **hey geepers** wake phrase are built but disabled. Both failed their quality
+  gates on synthetic test data.
+- A closed connection does not confirm that the microphone is electrically muted.
 - No custom firmware, firmware recovery or provisioning without the official app
   is established.
 
@@ -37,7 +43,8 @@ The [deployment log](docs/DEPLOYMENT_LOG.md) has dated per-device results, and t
   provisioning and bond.
 - **Beeholder** (Android) runs the collector. Its **Bee** section holds connection,
   Record/Mute and diagnostics; **Recordings** holds saved audio, receipts and review.
-  Audio waits in a Keystore-encrypted outbox until the Mac acknowledges it. The
+  Audio waits in an outbox encrypted with the Android Keystore until the Mac
+  acknowledges it. The
   collector began as an adaptation of Release the Bee and now lives under
   [android/](android/README.md).
 - **The Mac** receives recordings over authenticated private HTTPS (I use Tailscale
@@ -52,25 +59,26 @@ The [deployment log](docs/DEPLOYMENT_LOG.md) has dated per-device results, and t
   own keys for speech and summaries. Reviewed task exports as Markdown, JSON or
   calendar files.
 - Virtual episodes, trip labels and a bounded recall-context preview. You can select
-  time ranges, owner assertions and imported observations, then inspect the exact
-  input and omissions before any model call
+  time ranges, labels you add and imported observations, then inspect the exact model
+  input and what was left out before any model call
   ([usage and synthetic comparison](docs/EPISODES.md)).
 - Separate phone, BLE, capture, delivery and worker state. A capture command counts
-  as done only after a settled state-write acknowledgment from the Bee, tracked
-  separately from early audio.
+  as done only after the Bee confirms its new state, which is tracked separately from
+  the first audio to arrive.
 - Keychain-backed encryption on the Mac for audio, metadata, tasks, search snapshots
   and runtime credentials. Decoding and search run in memory.
-- Exact excerpt previews, expiring and revocable read-only grants, and scoped MCP
-  access. Source changes invalidate access. There is no owner-credential fallback,
+- Previews that show exactly which excerpt would be shared, expiring and revocable
+  read-only grants, and scoped access through MCP (Model Context Protocol). Source changes invalidate access. There is no owner-credential fallback,
   automatic client registration or action execution from transcript text.
-- Assignable double-press and hold actions on the Bee button, with short notes
-  ([button actions](docs/BUTTON_ACTIONS.md)). Physical gesture testing is pending.
-- A Dick Tracy phone adapter can attach a selected excerpt to an existing watch
-  reply. Open and Bookmark need a separate review in the owner's browser. Physical
-  watch testing is pending.
+- (Physical gesture testing pending.) Assignable double-press and hold actions on the
+  Bee button, with short notes ([button actions](docs/BUTTON_ACTIONS.md)).
+- (Physical watch testing pending.) A Dick Tracy phone adapter can attach a selected
+  excerpt to an existing watch reply. Open and Bookmark need a separate review in the
+  owner's browser.
 
 The web console has **Sessions**, **Access** and **Storage** views, capture
-controls, BLE/Rx/Queue/ASR state and expandable **Diag** output. Session actions
+controls, connection, receive, queue and speech-recognition (ASR) state, and
+expandable **Diag** (diagnostic) output. Session actions
 include Edit, Grant, Link, Bookmark and exports. **Episodes & context** holds ranges
 and input previews; bookmarks and diagnostic metadata are under **Meta**.
 
@@ -110,7 +118,8 @@ To try the console with synthetic data and no hardware, follow
 
 ## Requirements
 
-- A Bee Frontier you own, already paired through the official app. My reference
+- A Bee Frontier you own, already paired through the official app. That first pairing
+  provisions the device key and bonds the Bee to one phone. My reference
   unit is **Frontier D / hardware revision 4 / firmware 1.0.12**.
 - An Android 13+ phone for Beeholder.
 - An Apple Silicon Mac with Python 3.11+ and [uv](https://docs.astral.sh/uv/). The
@@ -171,15 +180,16 @@ official-app and initial-provisioning boundaries and the remaining offline test.
 
 ## Limits
 
-- Read-only MCUboot queries found active, confirmed **1.0.12** and inactive,
-  bootable **1.0.11**. Neither exact image was in the inspected official APK, so
+- Read-only queries to the Bee's bootloader (MCUboot) found two firmware slots: the
+  active one confirmed on **1.0.12**, and an inactive, bootable one on **1.0.11**. Neither exact image was in the inspected official APK, so
   there is no complete recovery path and no custom firmware.
 - Initial provisioning still needs the official app. A second phone could not
   connect or bond; a restriction to the already bonded phone is inferred, not a
   verified policy ([second-phone note](docs/technical/2026-11-07-second-phone.md)).
 - One long run does not establish repeatability or daily-use reliability.
   Controlled battery, thermal, microphone-state and radio-loss measurements are open.
-- Encryption does not protect an unlocked process or erase copies already received.
+- Encryption (see Features) does not protect an unlocked process or erase copies
+  already received.
   Research captures, downloads and phone archives have separate lifetimes. Losing
   the Keychain keys makes their vaults unreadable.
 - The [first-pairing analysis](docs/PAIRING_SECURITY.md) describes an allowed initial

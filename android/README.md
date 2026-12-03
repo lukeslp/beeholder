@@ -274,8 +274,8 @@ acceptance steps; source tests and installation do not establish those outcomes.
    with an exact origin is required. **USB localhost origin (development only)**
    starts off and applies only to the chosen import; it does not configure a
    tunnel or change collector delivery. Reader tokens are not pasted into a field.
-3. Use **Refresh selected host recordings** to recheck the selected catalogue.
-   Import also initiates its first catalogue refresh. Opening a host detail loads
+3. Use **Refresh selected host recordings** to recheck the selected catalog.
+   Import also initiates its first catalog refresh. Opening a host detail loads
    its selected summary and first 100 transcript segments; **Load more transcript**
    requests another page without replacing text already loaded. Listing records
    does not fetch every transcript or download their audio.

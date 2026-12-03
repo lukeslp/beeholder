@@ -5,7 +5,7 @@ state text. These checks describe observed paths; they are not a conformance cla
 The browser checks use synthetic data. Private speech, credentials and reply history
 are excluded from screenshots and shared evidence.
 
-**Current evidence override — November 5:** actual desktop Chrome page zoom at 200%
+**Current evidence override (November 5):** actual desktop Chrome page zoom at 200%
 passed the named synthetic search/edit/grant/session tasks, with the original100%
 zoom and dimensions restored. Tab-scoped reduced-motion preference and normal
 edit/preview/navigation also passed. [The acceptance record](ACCESS_ACCEPTANCE.md)
@@ -24,7 +24,7 @@ disabled with a visible update requirement in the accessibility tree. These are
 layout/status observations; actual zoom, touch and assistive-input acceptance remain
 open, and the model quality gate independently keeps wake activation disabled.
 
-November 3 addition: [episodes/context](EPISODES.md) uses labelled native fields,
+November 3 addition: [episodes/context](EPISODES.md) uses labeled native fields,
 fieldsets, explicit whole-session/range selection, checkboxes and collapsed exact
 input/manifest details. In the isolated API fixture, Tab moved from trip label to
 the first start field; Cancel restored saved data and focus to Edit ranges. Save

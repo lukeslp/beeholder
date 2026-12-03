@@ -72,7 +72,7 @@ checks remain release priorities. This proposal does not close or replace them.
   It does not autoplay. The timestamp is a heuristic pointer, not a verified quote.
 - Return to review preserves the mode, row identity, position and focus. Refresh
   the queue after approval/dismissal without pulling focus out of the source session.
-  On return, if the original row is gone, focus a predictable neighbour or the empty
+  On return, if the original row is gone, focus a predictable neighbor or the empty
   heading. Existing dismissal Undo remains reachable in the source session.
 - Explicit loading, empty, failure and missing-source states. A failed refresh must
   not look like an empty queue. Refresh must preserve active edits.

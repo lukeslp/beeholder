@@ -1,4 +1,4 @@
-# New phoneme wake-word phase — 2026-11-05
+# New phoneme wake-word phase, 2026-11-05
 
 **Measured outcome: failed; activation remains disabled.** The sole final run
 achieved 24/36 nominal phrase-window successes (66.7%) with zero false
@@ -109,7 +109,7 @@ Exact native integration contract if subsequently qualified:
 | Setting | Required value |
 | --- | --- |
 | Encoder | `encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx` |
-| Decoder | `decoder-epoch-13-avg-2-chunk-16-left-64.onnx` — float decoder, not the old int8 filename |
+| Decoder | `decoder-epoch-13-avg-2-chunk-16-left-64.onnx`; float decoder, not the old int8 filename |
 | Joiner | `joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx` |
 | Tokens | `tokens.txt` from this archive, not the old BPE vocabulary |
 | Model type | `zipformer2` |

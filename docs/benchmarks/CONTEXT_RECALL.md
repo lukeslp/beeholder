@@ -1,4 +1,4 @@
-# Synthetic recall comparison — November 3, 2026
+# Synthetic recall comparison, November 3, 2026
 
 I ran 39 requests through the shipped evidence builder and one local Ollama model:
 13 questions, three input conditions, `qwen3:8b` requested and reported throughout.

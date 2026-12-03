@@ -6,7 +6,7 @@ provisioning were not changed. The original23 baseline used no coordinator
 Connect/Record/Mute. The later24 experiment exit uses ordinary Connect as
 recorded below.
 
-## Code27 hardware result — the physical button works on fresh links
+## Code27 hardware result: the physical button works on fresh links
 
 **Measured installation (22:14–22:20 UTC).** The fresh mute/drain/idle gate passed
 before Disconnect. A new checkpoint, `20261106T221306-be94036e`, verified 53
@@ -55,7 +55,7 @@ the firmware rule. Playback of trial 2 and the phone's per-recording the host Ma
 receipt were not separately checked by the owner. Pixel9a and Samsung were later
 upgraded 23 → 27 as disconnected standbys; their button tests with Bee remain open.
 
-## Code27 candidate — ordinary Connect fetches the nonce while muted
+## Code27 candidate: ordinary Connect fetches the nonce while muted
 
 **Measured, Pixel10 Bluetooth stack history (read-only `dumpsys bluetooth_manager`,
 retained privately with the address redacted).** The window starts at a stack restart
@@ -95,7 +95,7 @@ and nothing else. That is the order the experimental setup chose; the second
 mute lands inside the session. A rejected, short or unanswered nonce on a muted
 link mutes again and stays connected without a session, instead of reconnecting in
 a loop. Muting first means an ignored nonce request never delays the mute.
-Paused links keep the old behaviour, with no session and a button that does
+Paused links keep the old behavior, with no session and a button that does
 nothing. A link that connected while paused opens its session at the first mute
 after resuming. A link that pauses after its session opened still has a live
 button. If Bee unmutes itself while paused, the idle link mutes it again, because
@@ -123,7 +123,7 @@ disconnect/wait/Connect once more to show it is not a carried-over link. Exit is
 Disconnect, which leaves Bee muted. A reverting build can replace code27 compatibly.
 No firmware, bond or key change is involved.
 
-## Code26 hardware outcome — rejected a two-byte mute reply
+## Code26 hardware outcome: rejected a two-byte mute reply
 
 **Measured installation:** qualified26 /0.5.6-beeholder.1 replaced24 on Pixel10
 after fresh mute/drain/processing-idle and independent pinned checkpoint
@@ -172,7 +172,7 @@ acceptance based on payload length or claim an unobserved codec/state value.
 No retry, firmware write, bond reset or provisioning change is authorized by this
 finding. The observed rollback remains Disconnect→ordinary Connect.
 
-## Historical hardware outcome — candidate 24 failed; ordinary mode restored
+## Historical hardware outcome: candidate 24 failed; ordinary mode restored
 
 On the owner's return, Pixel10 still showed23 with fresh mute, nonce not ready,
 state events0 and no pending handshake/write/settle. The owner had deliberately
@@ -196,7 +196,7 @@ ACK, contrary to pinned Release the Bee commit`2cf0544`,
 `26449318152e967488396c4a582c5cb907c4b81e`). Pinned FreeBee
 `upstream/beefree/docs/PROTOCOL.md:47–50` also specifies a one-byte set-state reply
 and a two-byte GetDeviceState `[state,codec]`. Candidate24 incorrectly requires
-one byte for the latter. Our independent Frontier1.0.12 record in
+one byte for the latter. My independent Frontier1.0.12 record in
 My firmware-artifact notes document state 0/codec1 from state query/event; it does not
 preserve the actual set-state ACK payload length. The failed snapshot did not
 retain pre- versus post-MUTE phase or payload length, so those are unavailable.

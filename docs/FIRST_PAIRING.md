@@ -4,7 +4,7 @@ Prepared and executed November 2, 2026. The official app was absent at the start
 
 ## Why capture first
 
-Existing local companion projects need the legitimate signed key material the official app sends during provisioning. Capture before normal use so we can inspect the actual shipping protocol and update offer. Never paste a token, raw HCI log, bugreport, or captured conversation into chat or version control.
+Existing local companion projects need the legitimate signed key material the official app sends during provisioning. Capture before normal use so I can inspect the actual shipping protocol and update offer. Never paste a token, raw HCI log, bugreport, or captured conversation into chat or version control.
 
 The procedure is grounded in [AOSP Bluetooth debugging](https://source.android.com/docs/core/connect/bluetooth/verifying_debugging), [FreeBee's framed HCI parser](https://github.com/lucataco/beefree/blob/c2ec7628bd3d2ffb3cb3ad9761bec44c5bc743f8/mac/src/beekit/hcilog.py), and [RTB capture instructions](https://github.com/pablo-collantes/Release-the-Bee/blob/2cf054485c2b59e735cf82bb79ca6b54ee65047a/tools/README.md). Vendor/model Android menus and log paths vary.
 

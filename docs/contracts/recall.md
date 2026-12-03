@@ -4,7 +4,7 @@ Generated recall is disabled by default. Verbatim quotes, episode selection,
 owner labels and the exact evidence preview remain useful while the gate is
 closed. The historical November 4 evaluation failed and remains preserved.
 The [new frozen typed phase](../technical/2026-11-05-recall-typed-quality-phase.md)
-also failed its sole final:38/40 contracts,26/30 usable answerable cases,8/10
+also failed its sole final: 38/40 contracts, 26/30 usable answerable cases, 8/10
 correct insufficient-evidence cases and zero unsupported accepted claims.
 The production profile is unchanged; generated recall remains disabled.
 
