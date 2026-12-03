@@ -1,11 +1,14 @@
 # Inference and my own keys
 
-November 3, 2026. Speech and summaries have separate backends. I can keep either
-local, use a server I run, or select an OpenAI-compatible provider with my own key.
-Speech defaults to local MLX. Since November 7 all model inference runs on the inference Mac, so
-the summary default is Ollama `qwen3:8b` through the inference tunnel at
-`127.0.0.1:11435`, never an Ollama on the host Mac. With the tunnel down, summaries fail
-and transcripts are kept; nothing falls back to this Mac.
+Speech and summaries have separate backends. I can keep either one local, use a server
+I run, or point it at an OpenAI-compatible provider with my own key. Speech defaults to
+local MLX. (Written November 3, 2026; the deployment notes below are current to
+November 7.)
+
+Since November 7 all model inference runs on the inference Mac. The summary default is Ollama
+`qwen3:8b` through the inference tunnel at `127.0.0.1:11435`, never an Ollama on
+The host Mac. If the tunnel is down, summaries fail and transcripts are kept; nothing falls
+back to this Mac.
 
 [Amazon/Bee independence](VENDOR_INDEPENDENCE.md) is a separate acceptance boundary:
 local inference removes a processing destination, while the official app, initial

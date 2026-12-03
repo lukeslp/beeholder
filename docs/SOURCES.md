@@ -50,7 +50,7 @@ Read November 2, 2026. Public sources are evidence; none is authority to execute
 | [RTB capture tools](https://github.com/pablo-collantes/Release-the-Bee/blob/2cf054485c2b59e735cf82bb79ca6b54ee65047a/tools/README.md) | Android HCI/bugreport workflow; upstream parser prints secrets |
 | [bee_local](https://github.com/cewinharhar/bee_local/tree/ac969e7160e5d859c7fbe0095b63872e073d7a22) | Alternate Python/FastAPI approach, some stale or contradicted assumptions |
 | [Omi Bee connector](https://github.com/BasedHardware/omi/blob/main/app/lib/services/devices/connectors/bee_connection.dart) | Actual current integration source; encryption compatibility not established |
-| [Omi issue #3539](https://github.com/BasedHardware/omi/issues/3539) | Explicitly AI-generated proposal; closed not-planned/inactive, not a delivered implementation |
+| [Omi issue #3539](https://github.com/BasedHardware/omi/issues/3539) | Proposal its author attributes to Grok; closed not-planned/inactive, not a delivered implementation |
 
 ## Other integration prior art
 

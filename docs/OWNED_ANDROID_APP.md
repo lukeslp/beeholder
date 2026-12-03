@@ -51,7 +51,7 @@ receipt-update stability, return focus, explicit delete and 320dp/2× font layou
 That checkpoint remains an immutable fallback. The second candidate is
 code18 / `0.5.1-beeholder.1`; its signed build passes **279 JVM tests and 21
 emulator checks**, with lint **0 errors /18 warnings**. The latter include a
-real synthetic Python receiver → Android catalogue/transcript/ranged download,
+real synthetic Python receiver → Android catalog/transcript/ranged download,
 encrypted restart, HOST Media3 seeking/resume/revocation and local playback after
 HOST revocation. The original predecessor UID/Keystore probe still verifies. Implementation is not a full quality, physical or accessibility pass.
 No physical phone, microphone, deployed receiver, owner recording or inference
@@ -117,7 +117,7 @@ storage or authorization contract.
   not provide a new-recording player. Do not restore the plaintext FileSink.
 - **Observed, source:** native library/audio requests use the collector credential;
   collector-only mode correctly avoids owner-library reads. The native RTB
-  player therefore cannot become our owner/offline player merely by unhiding it.
+  player therefore cannot become my owner/offline player merely by unhiding it.
 
 Primary source anchors: current pinned Android source's service/RtbService.kt,
 sink/DiskOutbox.kt, sink/PhoneArchive.kt, ui/EntryActivity.kt, data/Library.kt;
@@ -225,13 +225,13 @@ Download host audio → Play**. Import uses SAF to choose JSON, not a pasted tok
 HTTPS and the exact enrolled origin are required. The default-off **USB localhost
 origin (development only)** choice permits an explicit localhost import only;
 it creates no tunnel and changes no collector destination. Import initiates an
-initial catalogue refresh; the Refresh action rechecks it deliberately. After
+initial catalog refresh; the Refresh action rechecks it deliberately. After
 import, the owner removes unnecessary private transfer-file copies. File cleanup
 does not revoke the server reader.
 
-Catalogue listing does not retrieve all transcripts. Opening a host detail loads
+Catalog listing does not retrieve all transcripts. Opening a host detail loads
 the selected summary and first 100 transcript segments; each Load more action
-adds another page while preserving prior text. Catalogue/text are held in memory,
+adds another page while preserving prior text. Catalog/text are held in memory,
 without a new phone text cache. After process restart, committed encrypted HOST
 downloads can be rediscovered, but their title/date remain unavailable until
 metadata is refreshed.
@@ -374,20 +374,20 @@ success remains a manual check.
 
 ## Implementation sequence and identity
 
-1. **Own project and interfaces — implemented candidate:** tracked owned Android app module,
+1. **Own project and interfaces (implemented candidate):** tracked owned Android app module,
    Kotlin/Compose UI, and a narrow attributed collector-core library. App-owned
    capture controller, recording repository, receipt and player interfaces replace
    inherited screens/global product navigation. The pinned toolchain and resolved
    dependency locks are tracked in the Android project.
-2. **Durable phone library — first candidate implemented:** versioned encrypted recording metadata and
+2. **Durable phone library (first candidate implemented):** versioned encrypted recording metadata and
    source retention must commit before intermediate/final ACK pruning. Preserve
    full session IDs, frozen requests, offsets, final markers, epochs and tombstones.
    Recover interrupted migration without exposing an uncommitted catalog.
-3. **Owned local slice — physical acceptance open:** capture → mute → see Saved on phone → Play
+3. **Owned local slice (physical acceptance open):** capture → mute → see Saved on phone → Play
    with host unreachable; later show an exact host receipt without losing local
    playback. Keep ASR/summary optional and independent. Provide useful native
    errors and retry without ADB or terminal instructions in ordinary use.
-4. **Host read enrollment — implemented candidate:** selected existing recordings,
+4. **Host read enrollment (implemented candidate):** selected existing recordings,
    current transcripts/summaries and deliberate audio downloads use separately
    enrolled, revocable read authority. Code19 separately enrolls explicit reviewer
    permissions for history/copy, corrections/tasks, context and existing watch

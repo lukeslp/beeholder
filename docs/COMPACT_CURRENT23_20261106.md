@@ -36,7 +36,7 @@ visible-target and post-frame acknowledgement checks remain.
 The exact predecessor APK reproduces an actual native reachability failure at
 synthetic 200% text with a long status notice: the recording's Play control
 cannot be displayed despite scrolling. The case returns to the list's first
-item generically; it does not fail merely because the predecessor lacks our
+item generically; it does not fail merely because the predecessor lacks my
 header key.
 
 The candidate passes 374 JVM tests and lint with 0 errors and 17 warnings. All 65 distinct

@@ -1,4 +1,4 @@
-# Beeholder daily review — November8
+# Beeholder daily review, November 8
 
 Code34 /0.7.1-beeholder.1 connects the existing native reader and reviewer paths.
 A selected host recording exposes timed, lazy transcript rows, explicit Play from
@@ -47,9 +47,9 @@ acceptance are recorded separately below.
 
 Code33 introduced review; code34 adds a Transcript review panel at the top of
 Recordings so a selected host source is reachable ahead of a large local archive.
-Refresh selected transcripts explicitly loads the enrolled catalogue after restart;
+Refresh selected transcripts explicitly loads the enrolled catalog after restart;
 startup still does not fetch transcript bodies. Added regressions cover80 earlier
-phone recordings and enrolled access with an empty in-memory catalogue. The final
+phone recordings and enrolled access with an empty in-memory catalog. The final
 code34 build passed507JVM/25fresh-fixtureemulator checks and preserved all263272
 original source hashes again. Reader/reviewer encrypted authority hashes are also
 unchanged across33→34. The distinct-version guard refused replacing33 with different
@@ -70,7 +70,7 @@ speaker unknown; Review correction shows the exact revision before Save.
 
 Live code34 check: ordinary Connect restored fresh known mute, zero queued bytes
 and zero active capture without a Record request. The new top-level shortcut
-refreshed the selected catalogue and opened the exact enrolled source on Pixel10.
+refreshed the selected catalog and opened the exact enrolled source on Pixel10.
 Its deliberate658MiB encrypted audio download is in progress; opening text did not
 start playback, and no real correction or speaker assertion was saved. Owner
 listening/semantic confirmation and post-save reader renewal remain open.

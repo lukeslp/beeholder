@@ -110,7 +110,7 @@ then retry enrollment for the same restored directory. If SSH remains blocked,
 run that enrollment command from the signed-in desktop. Never send a Keychain
 password through chat or alter Keychain access policy to bypass the refusal.
 
-## Measured complete-kit drill — November 5
+## Measured complete-kit drill, November 5
 
 The complete kit built from integrated source 6564134 was independently checked on
 The inference Mac (60 files), installed into a fresh offline CPython3.12 environment with the

@@ -1,6 +1,6 @@
 # What I’m doing next
 
-## Current baseline — November 8
+## Current baseline, November 8
 
 Pixel10 runs code32; standby phones remain 29. The selected long source now has a
 saved transcript and summary after the deployed decoder repair. Original audio
@@ -9,7 +9,7 @@ owner listening acceptance, and the last two full idle gates passed. Physical
 multi-click/hold, broad spoken-word quality, interruptions and all-day battery
 acceptance remain open. My private build ledger owns measured execution.
 
-## Recommended next work — November 8
+## Recommended next work, November 8
 
 | Priority | Useful day-to-day result | Acceptance |
 |---|---|---|
@@ -31,7 +31,7 @@ construction should make that result easy to review, followed by study-note prev
 and explicit Home input. No new study export or Home execution was enabled by the
 merge/cleanup. Stock firmware remains intact.
 
-## Earlier baseline — November 7
+## Earlier baseline, November 7
 
 My private build ledger is the authoritative execution record. Beeholder code29
 is installed on Pixel10, Pixel9a and Samsung. Pixel10 remains the working Bee
@@ -45,7 +45,7 @@ recovery. The complete offline kit restored 41 journals/50 objects on the infere
 newer code29 checkpoint verified 58 journals/67 objects. These are different checks.
 Desktop recovery-key enrollment remains open.
 
-## Recommended next work — November 7
+## Recommended next work, November 7
 
 This is a proposed order based on daily usefulness, not a new deployment or
 acceptance result. A subsequent [code29 trial](technical/2026-11-07-offline-capture.md)
@@ -128,7 +128,7 @@ Selecting a lifetime and confirming any deletion remain explicit owner actions. 
 permissions also remain separate decisions; existing reader/reviewer authority
 must not be widened implicitly.
 
-## Historical sequence — November 3
+## Historical sequence, November 3
 
 Updated November 3, 2026, against the recorded v7 collector installation. The compact console,
 encrypted phone outbox/Mac vault, acknowledged delivery, scoped retrieval and Gadget

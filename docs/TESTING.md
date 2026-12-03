@@ -1,25 +1,26 @@
 # Test FreeBee
 
-November 4 wake preparation adds a separate
-diagnostic and wake-only checklist.
-Begin there for the reported dark LED/nonresponsive button. A paired label or
-receiver connection does not prove current microphone behavior; do not substitute
-repeated button gestures, a reset or key replacement for the diagnostic sequence.
-The commands below include historical installed-build behavior. Verify the actual
-collector version before using new Listen/Arm controls.
+These are the steps I use to set up and test FreeBee with a real phone and Bee. They are
+instructions, not a record that every check has passed. Use short, nonprivate speech,
+and keep recordings, transcripts, credentials and raw phone logs out of issues and chat.
 
-The console has Sessions, Access and Storage views. Android collects Bee audio;
-the Mac processes it locally. The current receiver binds `127.0.0.1:8740` and uses
-a USB tunnel. Phone capture can queue encrypted audio while that receiver is absent;
-there is no deployed remote WSS receiver or on-phone transcription in this setup.
+The console has Sessions, Access and Storage views. Android collects Bee audio and the
+Mac processes it locally. The receiver binds `127.0.0.1:8740` and is reached through a
+USB tunnel. While the receiver is away, the phone queues encrypted audio; this setup has
+no deployed remote WSS receiver and no on-phone transcription.
 
-These are test instructions, not a claim that every manual check has passed. Use
-short, nonprivate speech. Keep recordings, transcripts, credentials and raw phone
-logs out of issues and chat.
+Before you start:
 
-Check the current software prerequisites before an interruption test.
-The latest physical receiver record uses `b400a63`; source checks on a later checkout
-do not establish deployment or hardware acceptance.
+- If the LED is dark or the button does not respond, begin with the
+  diagnostic and wake-only checklist
+  added on November 4. A paired label or a receiver connection does not prove the
+  microphone works now. Do not substitute repeated button gestures, a reset or a key
+  replacement for that diagnostic sequence.
+- Some commands below describe earlier installed builds. Check the collector version on
+  the phone before using the newer Listen and Arm controls.
+- Check the current software prerequisites before an interruption test.
+  The latest physical receiver record uses `b400a63`; source checks on a later checkout
+  do not establish deployment or hardware acceptance.
 
 ## Start and target the phone
 

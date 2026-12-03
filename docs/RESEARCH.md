@@ -141,7 +141,7 @@ At launch, Amazon described free summaries/recaps with 14-day memory and Bee Pro
 
 Trail of Bits' September 9, 2026 report reviewed the apps, servers, and AMI builder. Its limitations explicitly exclude wearable firmware, physical tampering, and Bluetooth link-layer security beyond server key derivation. Appendix C marks 17 findings resolved, two partly resolved, and two unresolved; all seven high-severity findings are resolved. The BLE key-ownership issue is marked resolved; unscoped developer tokens remain unresolved by design. This is historical review evidence, not a check of today's deployment or an audit of the tested unit. [Primary report, pages 19 and 84-87](https://assets.aboutamazon.com/1a/90/702935c1490dbc001b39ce86f334/2026-09-amazonbeeprivatecompute-securityreview.pdf)
 
-A replacement companion changes the data boundary: it can retain raw audio, unlike the official deletion-oriented product. It should make capture state clear, keep keys out of logs, and expose explicit retention and deletion controls. These are design requirements for our implementation, not claims about a tested app here.
+A replacement companion changes the data boundary: it can retain raw audio, unlike the official deletion-oriented product. It should make capture state clear, keep keys out of logs, and expose explicit retention and deletion controls. These are design requirements for my implementation, not claims about a tested app here.
 
 ## Making it more useful: proposed order
 

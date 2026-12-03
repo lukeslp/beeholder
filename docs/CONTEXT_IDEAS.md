@@ -9,25 +9,25 @@ location collection, imports or new inference destination.
 
 ## Ranked possibilities
 
-1. **Opportunity — make episodes the useful unit (inferred).** The long capture
+1. **Opportunity: make episodes the useful unit (inferred).** The long capture
    produced 3:14:26.816 of audio and 11,440 transcript words. The current summary
    call has an 8,192-token context configuration. Virtual episodes such as travel,
    a stop and a conversation would let retrieval select relevant evidence and let
    summaries cover bounded sections. Audio can stay in its original encrypted
    recording; episodes reference source ranges instead of copying or rewriting it.
-2. **Opportunity — preserve purpose and owner labels (observed).** A short description
+2. **Opportunity: preserve purpose and owner labels (observed).** A short description
    of an outing supplies intent and social context that audio or coordinates may
    never establish. Retrospective labels are the cheapest way to test whether context
    improves answers. Over time, passive context should carry routine work; manual
    labels remain useful corrections and recovery when sensors are missing or wrong.
-3. **Opportunity — use sparse phone observations (inferred).** Optional measured
+3. **Opportunity: use sparse phone observations (inferred).** Optional measured
    location, activity transitions, place labels and deliberate bookmarks can propose
    episode boundaries. Each needs its time, source, accuracy/age and missing coverage.
    Selected calendar items, photos or receipts could add evidence later. Their value
    should be measured separately; a whole-phone import is unnecessary for an initial
    test. Audio-derived speech-density or ambient-change candidates need no new
    sensor permission, but cannot establish a place or speaker identity.
-4. **Blind spot — extra context can create false certainty or exceed the budget
+4. **Blind spot: extra context can create false certainty or exceed the budget
    (observed/inferred).** BLE arrival time, AAC sample time and location measurement
    time are different clocks. A location radius may cover several shops; in-vehicle
    activity does not identify the driver; a companion label does not identify a
