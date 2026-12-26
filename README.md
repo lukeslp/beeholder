@@ -34,8 +34,7 @@ It works on my own devices. It is not yet ready for anyone else's daily use.
 - No custom firmware, firmware recovery or provisioning without the official app
   is established.
 
-The [deployment log](docs/DEPLOYMENT_LOG.md) has dated per-device results, and the
-[roadmap](docs/ROADMAP.md) covers what comes next.
+See the [roadmap](docs/ROADMAP.md) for the next steps.
 
 ## How it fits together
 
@@ -236,7 +235,7 @@ Git.
   [private access](docs/PRIVATE_ACCESS.md), [inference](docs/INFERENCE.md)
 - Research: [research notes](docs/RESEARCH.md), [sources](docs/SOURCES.md),
   [firmware](docs/FLASHING.md), [physical acceptance](docs/HARDWARE_ACCEPTANCE.md)
-- Project history: [roadmap](docs/ROADMAP.md), [deployment log](docs/DEPLOYMENT_LOG.md),
+- Project history: [roadmap](docs/ROADMAP.md),
   [naming](docs/NAMING.md)
 
 Everything under docs/, grouped by purpose, is listed in [docs/README.md](docs/README.md).

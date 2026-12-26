@@ -47,3 +47,6 @@ __pycache__/
 !android/app/src/main/res/drawable*/*.xml
 !android/app/src/main/res/mipmap*/*.xml
 !android/collector-core/src/main/res/drawable*/*.xml
+
+# Local working files
+/docs/DEPLOYMENT_LOG.md

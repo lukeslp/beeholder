@@ -52,7 +52,6 @@ them.
 ## Hardware results
 
 - [Physical acceptance record](HARDWARE_ACCEPTANCE.md)
-- [Deployment log](DEPLOYMENT_LOG.md)
 - Technical notes in [technical/](technical/), dated November 4 to 8, 2026
 
 ## Project record
