@@ -90,7 +90,7 @@ Searched official Bee/Amazon documentation, developer source, GitHub projects/is
 | [Nordic nRF54L15](https://www.nordicsemi.com/Products/nRF54L15) | Conditional platform reference; exact physical silicon is still unverified |
 | [Amazon Frontier/Eclipse announcement](https://www.aboutamazon.com/news/devices/amazon-personal-ai-bee-frontier-bee-eclipse) | Current marketed capabilities; used to avoid presenting summaries/MCP as new ideas |
 | [Official developer docs](https://docs.bee.computer/) | Account-backed CLI/MCP/export path, separate from direct local capture |
-| Signal Station source at 5c9f760 | README, licensing, connection-generation handshake, stale callback gate, provenance repair and bounded excerpts |
+| Signal Station companion source, revision `5c9f760` | README, licensing, connection-generation handshake, stale callback gate, provenance repair and bounded excerpts |
 | [Signal Station download page](https://dr.eamer.dev/downloads/apps/signal-station/) | Public deployment description; its artifacts and the repository README identify different release checkpoints |
 | [Dick Tracy Watch](https://dr.eamer.dev/dicktracy/) | Public app description and Agent Command source kit |
 | [Dick Tracy 06d5502 source kit](https://dr.eamer.dev/downloads/dick-tracy-watch/agent-command/06d5502/dick-tracy-watch-0.11.0-agent-dev-source.zip) | README, MIT notices, host/agent contracts and verification record; archive SHA-256 recorded in NEXT_STEPS |
